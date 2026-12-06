@@ -1,0 +1,80 @@
+# Klang
+
+En lille dansk PWA til intonationstræning i sang. Syv åbne øvelser, referenceafspilning, pitchgraf i realtid, automatisk scoring og lokal historik. Ingen konto, backend, lydoptagelser eller eksterne analysetjenester.
+
+## Kør lokalt
+
+Node 22+ og npm:
+
+```sh
+npm ci
+npm run dev
+npm test
+npm run build
+npm run test:e2e
+```
+
+Udviklingsserver: port 3000. Mikrofonen kræver HTTPS eller localhost. På iPhone: åbn den publicerede HTTPS-adresse i Safari → Del → Føj til hjemmeskærm. Giv mikrofonadgang, første gang du synger. Første besøg kræver netværk; efter caching fungerer selve appen offline. Historik er browser-/origin-specifik, og hjemmeskærmsappen kan have separat lager fra Safari. Eksportér historik som JSON før browsersletning eller skift af enhed. V1 har ikke import eller synkronisering.
+
+## Arkitektur
+
+React + TypeScript + Vite. Web Audio genererer reference med triangle oscillator, og analyserer mikrofonen uden forbindelse til højttaleren. Pitchy 4 bruger McLeod Pitch Method (MPM). `vite-plugin-pwa` genererer manifest og service worker. Skrifttyper, ikoner og kode caches lokalt.
+
+- `src/core/exercises.ts`: faste øvelser, tonefunktioner og deterministisk transponering.
+- `src/core/pitch.ts`: pitchdetektor og signalfiltrering.
+- `src/core/audio.ts`: reference, tilladelse, nedtælling, analyse, afbrydelse og oprydning.
+- `src/core/scoring.ts`: ren, versioneret scoring uden UI-afhængigheder.
+- `src/core/storage.ts`: versioneret localStorage, validering og JSON-eksport.
+- `src/components/History.tsx`: kurver og tabel for hvert toneforløb.
+- `src/App.tsx`: det samlede øvelsesflow.
+
+Alle toner ligger inden for brugerens register. Registeret skal spænde over mindst syv halvtoner, så alle øvelser er mulige. MIDI 36–84 understøttes som grænser. Toneforløbet placeres centralt og er identisk, så længe indstillingen er den samme. Noteetiketter bruger international notation (B = dansk H).
+
+## Måle- og scoringprotokol v1
+
+1. Afspil og visualisér hele referencen.
+2. Brugeren starter mikrofonen med en knap. Tre sekunders visuel nedtælling, ingen reference under sang.
+3. Analyser 4096 samples ad gangen ved enhedens sample rate. Det giver ca. 85–93 ms analysevindue ved 48/44,1 kHz. Livefeedback og ansatsmåling har derfor en lille, enhedsafhængig forsinkelse. Dette er ikke laboratoriepræcis ansatsmåling.
+4. Forkast signaler med RMS < 0,008, MPM-clarity < 0,9 eller pitch uden for 65–1500 Hz. Der anvendes ingen oktavfoldning og ingen kunstig fastlåsning til måltonen.
+5. Del tidslinjen i faste 50 ms bins. Første sample i hver bin tæller; manglende bins er tavshed. Dette forhindrer ekstra frames i at hæve vægten. Meget langsomme enheder kan få lavere dækning.
+6. **Præcision:** middelværdi af absolut afvigelse i cents fra hver planlagt tone efter et fast indsvingsrum.
+7. **Stabilitet:** pooled RMS-afvigelse omkring den enkelte tones egen middelværdi, efter indsvingsrummet. En stabil forkert tone har god stabilitet, men dårlig præcision.
+8. **Ansats:** middelværdi af absolut centafvigelse i de første 250 ms fra første detekterede stemme i hver planlagt tone. Måler pitch ved ansats, ikke reaktionstid.
+9. Delpoint: `max(0, 100 − 1.25 × cents)` for præcision/ansats, `max(0, 100 − 2 × cents)` for stabilitet. Vægtet sum × tonedækning, afrundet til 0–100. Tavshed giver 0 og null-målinger. Afbrudte forsøg gemmes ikke.
+
+| Øvelse | Præcision | Stabilitet | Ansats | Indsvingsrum pr. tone |
+|---|---:|---:|---:|---:|
+| Find en tone | 85 % | 15 % | 0 % | 0,60 s |
+| Hold tonen | 45 % | 55 % | 0 % | 0,40 s |
+| Ram tonen direkte | 40 % | 10 % | 50 % | 0 s |
+| Lille interval | 70 % | 15 % | 15 % | 0,15 s |
+| Stort interval | 65 % | 15 % | 20 % | 0,15 s |
+| Tre toner | 70 % | 15 % | 15 % | 0,12 s |
+| Melodi | 70 % | 15 % | 15 % | 0,10 s |
+
+Sammenligningsnøglen indeholder scoringversion, øvelse, måltoner og varigheder. Grafen blander aldrig forskellige nøgler. Skiftende udstyr, støj og mikrofonafstand kan påvirke resultater; brug samme opsætning til sammenligning. Scoren er et transparent træningsmål, ikke klinisk valideret. Naturlig vibrato tæller som variation i stabilitetsøvelsen. En ændring af scoringsregler eller detector-tærskler skal øge `SCORING_VERSION`.
+
+## Tests
+
+`npm test`: 106 tests ved første implementering, inklusive rene og harmoniske toner over hele registeret ved 44,1/48 kHz, detuning, baggrundsstøj, tavshed, ugyldige signaler, monotonicitet, oktavfejl, manglende toner, frame-duplikater, ansats, stabilitet, registergrænser og lagringsfejl. En end-to-end algoritmetest går fra syntetiske bølgeformer gennem Pitchy til melodiscore.
+
+`npm run test:e2e`: Chromium-browser, syntetisk mikrofon via Web Audio (ægte analyser/pitchdetektor/scoring), reference → nedtælling → resultat → persisted historik, mikrofonafvisning, stop, offline/reload, responsive størrelser fra 320 px til desktop og runtimefejl. Installer Chromium med `npx playwright install chromium` eller brug `/usr/bin/chromium` lokalt. CI installerer Playwrights Chromium.
+
+**Manuel fysisk iPhone-test er stadig nødvendig:** tillad/afvis mikrofon; syng enkelttone og melodi; skift app under et forsøg; installér på hjemmeskærmen; genåbn offline; kontrollér historie efter genstart. Browseremulering og syntetisk lyd erstatter ikke en rigtig sangstemme og iOS-lydhardware.
+
+## GitHub Pages
+
+Workflowet `.github/workflows/deploy.yml` kører tests, bygger med korrekt repository-basepath, tester produktionsbuildet i browser og deployer `dist` ved push til `main`. PRs testes uden deployment.
+
+1. Opret et tomt repository og push koden til `main`.
+2. Vælg **Settings → Pages → Source → GitHub Actions**.
+3. Push en ændring eller start workflowet manuelt.
+
+For lokal kontrol af repository-stien:
+
+```sh
+BASE_PATH=/klang/ npm run build
+TEST_BASE_PATH=/klang/ npm run test:e2e
+```
+
+Den færdige app kan også hostes som statiske filer på anden HTTPS-hosting. Historik følger ikke med til en ny adresse. Ingen hemmeligheder eller miljøvariabler behøves.
