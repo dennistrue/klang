@@ -1613,3 +1613,15 @@ dialog > p {
     align-self: center;
   }
 }
+@media (max-width: 360px) {
+  .progress-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .progress-card h2 br {
+    display: none;
+  }
+  .stats {
+    justify-content: flex-start;
+    gap: 42px;
+  }
+}

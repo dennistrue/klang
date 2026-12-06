@@ -38,6 +38,7 @@ test("seven unlocked exercises and usable mobile layouts", async ({ page }) => {
     page.getByRole("heading", { name: "Find tonen. Styrk din stemme." }),
   ).toBeVisible();
   await expect(page.locator(".exercise-card")).toHaveCount(7);
+  await page.evaluate(() => document.fonts.ready);
   for (const width of [1440, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     expect(
