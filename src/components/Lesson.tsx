@@ -16,16 +16,16 @@ import {
   CircleHelp,
 } from "lucide-react";
 import {
-  EXERCISES,
   centsBetween,
   durationOf,
   hzToMidi,
   noteName,
   targetAt,
-  makeTargets,
 } from "../core/exercises";
-import type { Exercise, VoiceRange } from "../core/exercises";
+import type { Exercise, Target as TargetNote } from "../core/exercises";
 import { comparisonKey } from "../core/scoring";
+import type { Metrics } from "../core/scoring";
+import { ROUND_LENGTH } from "../core/rounds";
 import type { Attempt } from "../core/storage";
 import { usePractice } from "../hooks/usePractice";
 import { PitchChart } from "./PitchChart";
@@ -60,22 +60,24 @@ function ScoringInfo({ exercise }: { exercise: Exercise }) {
 }
 export function Lesson({
   exercise,
-  range,
+  targets,
+  roundIndex,
   history,
   onSaved,
   onExit,
-  onNext,
+  onContinue,
   onHistory,
 }: {
   exercise: Exercise;
-  range: VoiceRange;
+  targets: TargetNote[];
+  roundIndex: number;
   history: Attempt[];
   onSaved: () => void;
   onExit: () => void;
-  onNext: (id: string) => void;
+  onContinue: (result: Metrics) => void;
   onHistory: () => void;
 }) {
-  const practice = usePractice(exercise, range, onSaved);
+  const practice = usePractice(exercise, targets, onSaved);
   const {
     phase,
     time,
@@ -84,16 +86,13 @@ export function Lesson({
     result,
     error,
     saveWarning,
-    targets,
     busy,
     reset,
     listen,
     sing,
   } = practice;
   const matching = () =>
-    history.filter(
-      (a) => a.key === comparisonKey(exercise, makeTargets(exercise, range)),
-    );
+    history.filter((a) => a.key === comparisonKey(exercise, targets));
   const [previous, setPrevious] = useState(matching);
   const heading = useRef<HTMLHeadingElement>(null);
   const screen =
@@ -110,7 +109,6 @@ export function Lesson({
   const current = targetAt(targets, time),
     last = frames.at(-1),
     cents = last?.hz && current ? centsBetween(last.hz, current.midi) : null;
-  const next = EXERCISES[EXERCISES.indexOf(exercise) + 1];
   const improvement =
     result && previous.length
       ? result.score - previous.at(-1)!.metrics.score
@@ -154,18 +152,39 @@ export function Lesson({
         <div className="lesson-progress">
           <div className="lesson-meta">
             <span>{exercise.title}</span>
-            <span>{step} af 3</span>
+            <span>
+              Forløb {roundIndex + 1} af {ROUND_LENGTH}
+            </span>
           </div>
           <div
             className="step-track"
             role="progressbar"
-            aria-label="Øvelsens trin"
+            aria-label="Rundens forløb"
             aria-valuemin={0}
-            aria-valuemax={3}
-            aria-valuenow={step}
+            aria-valuemax={ROUND_LENGTH}
+            aria-valuenow={roundIndex + (screen === "result" ? 1 : 0)}
           >
-            {[1, 2, 3].map((n) => (
-              <span key={n} className={n <= step ? "filled" : ""} />
+            {Array.from({ length: ROUND_LENGTH }, (_, n) => (
+              <span
+                key={n}
+                className={
+                  n < roundIndex || (n === roundIndex && screen === "result")
+                    ? "filled"
+                    : n === roundIndex
+                      ? "current"
+                      : ""
+                }
+              />
+            ))}
+          </div>
+          <div className="lesson-step-label">
+            {["Lyt", "Syng", "Resultat"].map((label, i) => (
+              <span
+                key={label}
+                aria-current={i + 1 === step ? "step" : undefined}
+              >
+                {label}
+              </span>
             ))}
           </div>
         </div>
@@ -472,31 +491,25 @@ export function Lesson({
         {screen === "result" && (
           <>
             <div className="result-actions">
-              <button className="primary full" onClick={retry}>
+              <button
+                className="primary full"
+                onClick={() => onContinue(result!)}
+              >
+                {roundIndex + 1 === ROUND_LENGTH
+                  ? "Se rundens resultat"
+                  : "Næste forløb"}
+              </button>
+              <button className="secondary full" onClick={retry}>
                 <RotateCcw size={18} /> Prøv igen
               </button>
-              {next ? (
-                <button
-                  className="secondary full"
-                  onClick={() => onNext(next.id)}
-                >
-                  Næste øvelse
-                </button>
-              ) : (
-                <button className="secondary full" onClick={onExit}>
-                  Til øvelser
-                </button>
-              )}
             </div>
             <div className="result-links">
               <button className="text-button" onClick={onHistory}>
                 Se din udvikling
               </button>
-              {next && (
-                <button className="text-button" onClick={onExit}>
-                  Til øvelser
-                </button>
-              )}
+              <button className="text-button" onClick={onExit}>
+                Til øvelser
+              </button>
             </div>
           </>
         )}

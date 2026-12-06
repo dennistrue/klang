@@ -585,6 +585,157 @@ h1:focus {
 .step-track > span.filled {
   background: #aacd7e;
 }
+.step-track > span.current {
+  background: #d3c4e6;
+}
+.lesson-step-label {
+  display: flex;
+  gap: 16px;
+  margin-top: 9px;
+  color: #8b9484;
+  font-size: 11px;
+}
+.lesson-step-label [aria-current="step"] {
+  color: #547932;
+  font-weight: 750;
+}
+.round-summary .score-area {
+  color: #86a05d;
+}
+.round-summary .lesson-footer {
+  position: static;
+}
+.round-results {
+  border: 1px solid #e2e8db;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.round-results > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #fffefa;
+}
+.round-results > div + div {
+  border-top: 1px solid #edf0e7;
+}
+.round-result-number {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #edf4e4;
+  color: #719148;
+}
+.round-results > div > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+.round-results strong {
+  font-size: 14px;
+}
+.round-results > div > div > span {
+  color: #7b8874;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.round-results b {
+  margin-left: auto;
+  color: #648e3f;
+  font-size: 20px;
+  white-space: nowrap;
+}
+.round-results small {
+  font-size: 10px;
+  font-weight: 500;
+  color: #8d9982;
+}
+.range-test-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 0 0 24px;
+  padding: 24px;
+  border: 1px solid #e2d9ed;
+  border-radius: 22px;
+  background: #f2edf8;
+  color: #615272;
+}
+.range-test-entry > span:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.range-test-entry strong {
+  font-family: "Manrope Variable";
+  font-size: 18px;
+}
+.range-test-entry > span:first-child > span {
+  font-size: 13px;
+  color: #85748f;
+}
+.range-test-entry-action {
+  font-size: 13px;
+  font-weight: 750;
+  border-radius: 12px;
+  padding: 10px 15px;
+  background: #e5daef;
+}
+.range-recording {
+  text-align: center;
+  margin: 30px 0;
+}
+.range-wave {
+  display: grid;
+  place-items: center;
+  width: 130px;
+  height: 130px;
+  margin: 25px auto 40px;
+  border-radius: 50%;
+  background: #eef4e6;
+  color: #8caf65;
+  box-shadow: 0 0 0 14px #f4f7ef;
+}
+.range-result {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 35px 0 25px;
+  color: #859872;
+}
+.range-result > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 25px 8px;
+  border: 1px solid #e2e9da;
+  background: #f1f6e9;
+  border-radius: 22px;
+  max-width: 200px;
+}
+.range-result > div:last-child {
+  background: #f2edf8;
+  border-color: #e6deee;
+  color: #9583a8;
+}
+.range-result span {
+  font-size: 12px;
+}
+.range-result strong {
+  font-family: "Manrope Variable";
+  font-size: clamp(36px, 8vw, 52px);
+  line-height: 1.15;
+  letter-spacing: -2px;
+}
 .lesson-main {
   flex: 1;
   min-width: 0;

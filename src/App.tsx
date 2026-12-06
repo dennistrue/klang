@@ -10,7 +10,8 @@ import { EXERCISES, noteName } from "./core/exercises";
 import type { VoiceRange } from "./core/exercises";
 import { loadHistory, loadRange } from "./core/storage";
 import { Library } from "./components/Library";
-import { Lesson } from "./components/Lesson";
+import { PracticeRound } from "./components/PracticeRound";
+import { RangeTest } from "./components/RangeTest";
 import { Settings } from "./components/Settings";
 import { History } from "./components/History";
 import "./styles.css";
@@ -43,7 +44,7 @@ export default function App() {
   const refreshHistory = () => setStored(loadHistory());
   if (exercise)
     return (
-      <Lesson
+      <PracticeRound
         key={exercise.id}
         exercise={exercise}
         range={range}
@@ -52,6 +53,16 @@ export default function App() {
         onExit={() => navigate("oevelser", true)}
         onNext={(id) => navigate(`oevelse/${id}`, true)}
         onHistory={() => navigate(`udvikling/${exercise.id}`, true)}
+      />
+    );
+  if (section === "registertest")
+    return (
+      <RangeTest
+        onExit={() => navigate("indstillinger", true)}
+        onApply={(value) => {
+          setRange(value);
+          navigate("indstillinger", true);
+        }}
       />
     );
   const page =

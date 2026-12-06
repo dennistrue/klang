@@ -40,6 +40,13 @@ export function Settings({
           <p>Et behageligt leje er en god begyndelse.</p>
         </div>
       </div>
+      <a className="range-test-entry" href="#registertest">
+        <span>
+          <strong>Find dit stemmeregister</strong>
+          <span>To korte stemmeprøver. Et register, der passer til dig.</span>
+        </span>
+        <span className="range-test-entry-action">Start test</span>
+      </a>
       <section className="settings-card">
         <h2>Dit stemmeregister</h2>
         <p>

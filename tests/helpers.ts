@@ -1,0 +1,46 @@
+import type { Page } from "@playwright/test";
+export async function synthesizeMic(
+  page: Page,
+  hz: number | number[] = 277.18263,
+) {
+  await page.addInitScript(
+    ({ hz }) => {
+      const state = window as unknown as { stoppedTracks: number };
+      state.stoppedTracks = 0;
+      let recording = 0;
+      Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+        value: async () => {
+          const context = new AudioContext(),
+            oscillator = context.createOscillator(),
+            gain = context.createGain(),
+            destination = context.createMediaStreamDestination();
+          oscillator.frequency.value = Array.isArray(hz)
+            ? hz[Math.min(recording++, hz.length - 1)]
+            : hz;
+          gain.gain.value = 0.2;
+          oscillator.connect(gain);
+          gain.connect(destination);
+          await context.resume();
+          oscillator.start();
+          destination.stream.getTracks().forEach((track) => {
+            const original = track.stop.bind(track);
+            track.stop = () => {
+              original();
+              state.stoppedTracks++;
+              oscillator.stop();
+              void context.close();
+            };
+          });
+          return destination.stream;
+        },
+      });
+    },
+    { hz },
+  );
+}
+
+export async function fixedRoundOrder(page: Page) {
+  await page.addInitScript(() => {
+    Math.random = () => 0.999999;
+  });
+}

@@ -1,4 +1,6 @@
 import { test, expect } from "@playwright/test";
+import { fixedRoundOrder } from "./helpers";
+test.beforeEach(async ({ page }) => fixedRoundOrder(page));
 import { PitchDetector } from "pitchy";
 import { pianoSample } from "../src/core/piano";
 import { EXERCISES, makeTargets, midiToHz } from "../src/core/exercises";

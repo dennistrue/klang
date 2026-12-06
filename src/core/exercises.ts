@@ -65,7 +65,7 @@ export const EXERCISES: Exercise[] = [
     title: "Det store interval",
     description: "Find sikkerhed i springet.",
     instruction:
-      "Gengiv kvintspringet. Forbered næste tone, og ram den uden at glide op til den.",
+      "Gengiv springet. Forbered næste tone, og ram den uden at glide op til den.",
     level: "Let øvet",
     offsets: [0, 7],
     seconds: 1.5,

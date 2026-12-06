@@ -13,9 +13,8 @@ import {
   Music4,
   Activity,
 } from "lucide-react";
-import { EXERCISES, makeTargets, noteName } from "../core/exercises";
+import { EXERCISES, noteName } from "../core/exercises";
 import type { VoiceRange } from "../core/exercises";
-import { comparisonKey } from "../core/scoring";
 import type { Attempt } from "../core/storage";
 const icons = [Target, Waves, Zap, Activity, MoveUpRight, Music2, Music4];
 const groups = [
@@ -141,7 +140,7 @@ export function Library({
             <Headphones size={18} />
           </button>
           <span className="start-caption">
-            {resume.title} · I dit stemmeregister
+            {resume.title} · 5 forløb i dit register
           </span>
         </div>
         <SoundBuddy />
@@ -183,9 +182,7 @@ export function Library({
               {EXERCISES.filter((e) => group.ids.includes(e.id)).map((e) => {
                 const index = EXERCISES.indexOf(e),
                   Icon = icons[index],
-                  attempts = history.filter(
-                    (a) => a.key === comparisonKey(e, makeTargets(e, range)),
-                  );
+                  attempts = history.filter((a) => a.exerciseId === e.id);
                 return (
                   <button
                     className="exercise-option"
@@ -200,16 +197,10 @@ export function Library({
                       <strong>{e.title}</strong>
                       <span>{e.description}</span>
                       <small>
-                        {e.offsets.length}{" "}
-                        {e.offsets.length === 1 ? "tone" : "toner"} ·{" "}
-                        {(e.offsets.length * e.seconds).toLocaleString("da-DK")}{" "}
-                        sek.
+                        5 forløb · {e.offsets.length}{" "}
+                        {e.offsets.length === 1 ? "tone" : "toner"} pr. forløb
                         {attempts.length > 0 && (
-                          <b>
-                            {" "}
-                            · Bedst:{" "}
-                            {Math.max(...attempts.map((a) => a.metrics.score))}
-                          </b>
+                          <b> · {attempts.length} forsøg</b>
                         )}
                       </small>
                     </span>

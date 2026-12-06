@@ -1,38 +1,7 @@
 import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
-async function synthesizeMic(page: Page, hz = 277.18263) {
-  await page.addInitScript(
-    ({ hz }) => {
-      const state = window as unknown as { stoppedTracks: number };
-      state.stoppedTracks = 0;
-      Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
-        value: async () => {
-          const context = new AudioContext(),
-            oscillator = context.createOscillator(),
-            gain = context.createGain(),
-            destination = context.createMediaStreamDestination();
-          oscillator.frequency.value = hz;
-          gain.gain.value = 0.2;
-          oscillator.connect(gain);
-          gain.connect(destination);
-          await context.resume();
-          oscillator.start();
-          destination.stream.getTracks().forEach((track) => {
-            const original = track.stop.bind(track);
-            track.stop = () => {
-              original();
-              state.stoppedTracks++;
-              oscillator.stop();
-              void context.close();
-            };
-          });
-          return destination.stream;
-        },
-      });
-    },
-    { hz },
-  );
-}
+import { synthesizeMic, fixedRoundOrder } from "./helpers";
+test.beforeEach(async ({ page }) => fixedRoundOrder(page));
 async function choose(page: Page, title = "Find en tone") {
   await page.goto("./");
   await page
@@ -143,8 +112,8 @@ test("listen, sing, result, repeat and next are separate steps with real audio s
   await expect(page.locator(".result-badge")).toContainText(
     /siden sidst|bedste score/,
   );
-  await page.getByRole("button", { name: "Næste øvelse" }).click();
-  await expect(page.locator(".lesson-meta")).toContainText("Hold tonen");
+  await page.getByRole("button", { name: "Næste forløb" }).click();
+  await expect(page.locator(".lesson-meta")).toContainText("Forløb 2 af 5");
   await expect(
     page.getByRole("heading", { name: "Lyt til tonen" }),
   ).toBeVisible();

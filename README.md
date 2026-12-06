@@ -1,6 +1,6 @@
 # Klang
 
-En lille dansk PWA til intonationstræning i sang. Syv åbne øvelser, referenceafspilning, pitchgraf i realtid, automatisk scoring og lokal historik. Ingen konto, backend, lydoptagelser eller eksterne analysetjenester.
+En lille dansk PWA til intonationstræning i sang. Syv åbne øvelsestyper med fem forløb i hver runde, guidet registertest, referenceafspilning, pitchgraf i realtid, automatisk scoring og lokal historik. Ingen konto, backend, lydoptagelser eller eksterne analysetjenester.
 
 ## Kør lokalt
 
@@ -21,6 +21,8 @@ Udviklingsserver: port 3000. Mikrofonen kræver HTTPS eller localhost. På iPhon
 React + TypeScript + Vite. Web Audio afspiller optagede klavertoner som reference, og analyserer mikrofonen uden forbindelse til højttaleren. Pitchy 4 bruger McLeod Pitch Method (MPM). `vite-plugin-pwa` genererer manifest og service worker. Skrifttyper, ikoner og kode caches lokalt.
 
 - `src/core/exercises.ts`: faste øvelser, tonefunktioner og deterministisk transponering.
+- `src/core/rounds.ts`: fem faste varianter pr. øvelsestype; Fisher–Yates blander rækkefølgen.
+- `src/core/range.ts`: robust måling af lav og høj stemmetone.
 - `src/core/pitch.ts`: pitchdetektor og signalfiltrering.
 - `src/core/audio.ts`: reference, tilladelse, nedtælling, analyse, afbrydelse og oprydning.
 - `src/core/piano.ts`: samplebaseret klaver med 17 lokale optagelser (ca. 1,25 MB), cachede/dekodede lydbuffere, pitchtransponering og blød noteafslutning.
@@ -31,7 +33,13 @@ React + TypeScript + Vite. Web Audio afspiller optagede klavertoner som referenc
 - `src/components/Library.tsx`, `Lesson.tsx`, `Settings.tsx`: øvelsesmenu, dedikerede træningsskærme og indstillinger.
 - `src/hooks/usePractice.ts`: styring af lydforløb, afbrydelse og lagring af gennemførte forsøg.
 
-Alle toner ligger inden for brugerens register. Registeret skal spænde over mindst syv halvtoner, så alle øvelser er mulige. MIDI 36–84 understøttes som grænser. Toneforløbet placeres centralt og er identisk, så længe indstillingen er den samme. Noteetiketter bruger international notation (B = dansk H).
+Alle toner ligger inden for brugerens register. Registeret skal spænde over mindst syv halvtoner, så alle øvelser er mulige. MIDI 36–84 understøttes som grænser. Hver øvelsestype har fem forskellige, faste toneforløb for det valgte register. En runde indeholder alle fem i blandet rækkefølge uden gentagelser. Enkelttoner fordeles i registeret; flertonemønstre transponeres centralt. Den første variant bevarer V1-tonerne og deres historik. Efter hvert forløb kan brugeren gentage de samme toner eller fortsætte. Alle gennemførte forsøg gemmes straks, også ved en afbrudt runde. Rundens afslutning viser gennemsnittet af det seneste forsøg i hvert forløb; selve rundesammendraget er midlertidigt. Historikken grupperer fortsat efter præcise toner, varighed og scoringversion. Noteetiketter bruger international notation (B = dansk H).
+
+## Registertest
+
+Indstillinger → Find dit stemmeregister. Brugeren synger først sin laveste behagelige tone og derefter sin højeste, hver i fire sekunder efter tre sekunders nedtælling. Appen bruger samme mikrofon- og pitchpipeline som træningen. Ingen reference afspilles under målingen, og målingerne gemmes ikke som træningsforsøg.
+
+De første 400 ms ignoreres. Mindst 20 forskellige 50 ms bins med gyldig stemme kræves (ét sekund). Forskellen mellem 10.- og 90.-percentil skal være højst 70 cents; ellers skal tonen måles igen. Medianen afrundes til nærmeste halvtone. Resultatet er et forslag baseret på to stabile toner, ikke en automatisk afdækning af hele stemmens fysiologiske rækkevidde. Brugeren kan lytte til grænserne med klaver og godkende dem eller måle igen. Et register under syv halvtoner afvises uden at udvide det kunstigt. Afbrydelse eller fejl ændrer ikke det eksisterende register.
 
 ## Måle- og scoringprotokol v1
 
@@ -59,11 +67,13 @@ Sammenligningsnøglen indeholder scoringversion, øvelse, måltoner og varighede
 
 ## Tests
 
-`npm test`: 106 tests ved første implementering, inklusive rene og harmoniske toner over hele registeret ved 44,1/48 kHz, detuning, baggrundsstøj, tavshed, ugyldige signaler, monotonicitet, oktavfejl, manglende toner, frame-duplikater, ansats, stabilitet, registergrænser og lagringsfejl. En end-to-end algoritmetest går fra syntetiske bølgeformer gennem Pitchy til melodiscore.
+`npm test`: 126 tests, inklusive rene og harmoniske toner over hele registeret ved 44,1/48 kHz, detuning, baggrundsstøj, tavshed, ugyldige signaler, monotonicitet, oktavfejl, manglende toner, frame-duplikater, ansats, stabilitet, registergrænser og lagringsfejl. Rundevarianter testes for alle understøttede registerkombinationer, unikhed og uændrede historiknøgler. Registermålingen testes med vibrato, oktavudfald, glid, tavshed, utilstrækkelig dækning og ugyldige data. En end-to-end algoritmetest går fra syntetiske bølgeformer gennem Pitchy til melodiscore.
 
-`npm run test:e2e`: Chromium-browser, syntetisk mikrofon via Web Audio (ægte analyser/pitchdetektor/scoring), 8 browserforløb dækker øvelsesmenu → lyt → syng → resultat, gentagelse og næste øvelse, mikrofonafvisning, stop og browserens tilbageknap (med kontrol af frigivet mikrofon), bevarelse af V1-historik, offline/reload på øvelsesruter, responsive størrelser fra 320 px til desktop og runtimefejl. Installer Chromium med `npx playwright install chromium` eller brug `/usr/bin/chromium` lokalt. CI installerer Playwrights Chromium.
+`npm run test:e2e`: Chromium-browser, syntetisk mikrofon via Web Audio (ægte analyser/pitchdetektor/scoring), 8 browserforløb dækker øvelsesmenu → lyt → syng → resultat, gentagelse og næste forløb, mikrofonafvisning, stop og browserens tilbageknap (med kontrol af frigivet mikrofon), bevarelse af V1-historik, offline/reload på øvelsesruter, responsive størrelser fra 320 px til desktop og runtimefejl. Installer Chromium med `npx playwright install chromium` eller brug `/usr/bin/chromium` lokalt. CI installerer Playwrights Chromium.
 
 Fire ekstra browserforløb kontrollerer klaverafspilning uden oscillatorer, at alle toner stopper ved referenceafslutningen, at alle 49 MIDI-toner fra C2 til C6 kan renderes offline inden for 12 cents i et tidligt stabilt målevindue, genforsøg efter en lydfilfejl og afbrydelse under indlæsning.
+
+Fire yderligere browserforløb dækker en komplet runde offline med fem særskilte historiknøgler, registertest og klaverpreview offline, eksplicit anvendelse og lagring af registeret, afvisning af for smalle registre samt afbrydelse med frigivelse af mikrofonen.
 
 **Manuel fysisk iPhone-test er stadig nødvendig:** tillad/afvis mikrofon; syng enkelttone og melodi; skift app under et forsøg; installér på hjemmeskærmen; genåbn offline; kontrollér historie efter genstart. Browseremulering og syntetisk lyd erstatter ikke en rigtig sangstemme og iOS-lydhardware.
 

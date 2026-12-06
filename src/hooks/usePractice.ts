@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { AudioEngine, audioError } from "../core/audio";
-import { durationOf, makeTargets, noteName } from "../core/exercises";
-import type { Exercise, VoiceRange } from "../core/exercises";
+import { durationOf, noteName } from "../core/exercises";
+import type { Exercise, Target } from "../core/exercises";
 import { comparisonKey, scoreAttempt, SCORING_VERSION } from "../core/scoring";
 import type { Metrics, PitchFrame } from "../core/scoring";
 import { saveAttempt } from "../core/storage";
@@ -15,7 +15,7 @@ export type Phase =
   | "result";
 export function usePractice(
   exercise: Exercise,
-  range: VoiceRange,
+  targets: Target[],
   onSaved: () => void,
 ) {
   const [engine] = useState(() => new AudioEngine());
@@ -26,8 +26,7 @@ export function usePractice(
     [result, setResult] = useState<Metrics | null>(null),
     [error, setError] = useState(""),
     [saveWarning, setSaveWarning] = useState("");
-  const targets = makeTargets(exercise, range),
-    key = comparisonKey(exercise, targets);
+  const key = comparisonKey(exercise, targets);
   const busy = ["reference", "permission", "countdown", "singing"].includes(
     phase,
   );
