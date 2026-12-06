@@ -18,11 +18,12 @@ Udviklingsserver: port 3000. Mikrofonen kræver HTTPS eller localhost. På iPhon
 
 ## Arkitektur
 
-React + TypeScript + Vite. Web Audio genererer reference med triangle oscillator, og analyserer mikrofonen uden forbindelse til højttaleren. Pitchy 4 bruger McLeod Pitch Method (MPM). `vite-plugin-pwa` genererer manifest og service worker. Skrifttyper, ikoner og kode caches lokalt.
+React + TypeScript + Vite. Web Audio afspiller optagede klavertoner som reference, og analyserer mikrofonen uden forbindelse til højttaleren. Pitchy 4 bruger McLeod Pitch Method (MPM). `vite-plugin-pwa` genererer manifest og service worker. Skrifttyper, ikoner og kode caches lokalt.
 
 - `src/core/exercises.ts`: faste øvelser, tonefunktioner og deterministisk transponering.
 - `src/core/pitch.ts`: pitchdetektor og signalfiltrering.
 - `src/core/audio.ts`: reference, tilladelse, nedtælling, analyse, afbrydelse og oprydning.
+- `src/core/piano.ts`: samplebaseret klaver med 17 lokale optagelser (ca. 1,25 MB), cachede/dekodede lydbuffere, pitchtransponering og blød noteafslutning.
 - `src/core/scoring.ts`: ren, versioneret scoring uden UI-afhængigheder.
 - `src/core/storage.ts`: versioneret localStorage, validering og JSON-eksport.
 - `src/components/History.tsx`: kurver og tabel for hvert toneforløb.
@@ -62,6 +63,8 @@ Sammenligningsnøglen indeholder scoringversion, øvelse, måltoner og varighede
 
 `npm run test:e2e`: Chromium-browser, syntetisk mikrofon via Web Audio (ægte analyser/pitchdetektor/scoring), 8 browserforløb dækker øvelsesmenu → lyt → syng → resultat, gentagelse og næste øvelse, mikrofonafvisning, stop og browserens tilbageknap (med kontrol af frigivet mikrofon), bevarelse af V1-historik, offline/reload på øvelsesruter, responsive størrelser fra 320 px til desktop og runtimefejl. Installer Chromium med `npx playwright install chromium` eller brug `/usr/bin/chromium` lokalt. CI installerer Playwrights Chromium.
 
+Fire ekstra browserforløb kontrollerer klaverafspilning uden oscillatorer, at alle toner stopper ved referenceafslutningen, at alle 49 MIDI-toner fra C2 til C6 kan renderes offline inden for 12 cents i et tidligt stabilt målevindue, genforsøg efter en lydfilfejl og afbrydelse under indlæsning.
+
 **Manuel fysisk iPhone-test er stadig nødvendig:** tillad/afvis mikrofon; syng enkelttone og melodi; skift app under et forsøg; installér på hjemmeskærmen; genåbn offline; kontrollér historie efter genstart. Browseremulering og syntetisk lyd erstatter ikke en rigtig sangstemme og iOS-lydhardware.
 
 ## GitHub Pages
@@ -80,3 +83,9 @@ TEST_BASE_PATH=/klang/ npm run test:e2e
 ```
 
 Den færdige app kan også hostes som statiske filer på anden HTTPS-hosting. Historik følger ikke med til en ny adresse. Ingen hemmeligheder eller miljøvariabler behøves.
+
+## Klavertoner og licens
+
+Referencen bruger **Salamander Grand Piano**, optaget af **Alexander Holm** (Yamaha C5), hentet fra [Tonejs/audio](https://github.com/Tonejs/audio/tree/master/salamander). Lydene er licenseret under [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/). Den oprindelige licensinformation ligger i `public/audio/piano/SOURCE-LICENSE.txt`, og kreditering findes også i appens indstillinger.
+
+MP3-filerne er uændrede. Ved afspilning transponeres nærmeste sample højst én halvtone. Der korrigeres desuden for en lille målt stemningsafvigelse pr. sample (`piano-samples.json`): median af MPM-afvigelser med klarhed ≥0,95 i 4096-sample-vinduer ved 48 kHz, målt hvert 50 ms fra 150–750 ms. Naturlig variation og overtoner i et akustisk klaver bevares. Gain er 0,8 med 3 ms indfasning og 120 ms udtoning før hver tones slutning. Hele klaverbanken precaches til offlinebrug. Toner, øvelsesvarighed og scoring er uændrede.

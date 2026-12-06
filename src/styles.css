@@ -2034,3 +2034,14 @@ td {
     padding-top: calc(12px + env(safe-area-inset-top));
   }
 }
+
+.audio-credit {
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--muted);
+  padding: 4px 8px;
+}
+.audio-credit a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

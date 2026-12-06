@@ -1,14 +1,17 @@
-import { durationOf, midiToHz } from "./exercises";
+import { durationOf } from "./exercises";
 import type { Target } from "./exercises";
 import { BUFFER_SIZE, VoiceDetector } from "./pitch";
 import type { PitchFrame } from "./scoring";
+import { Piano } from "./piano";
+import type { PianoVoice } from "./piano";
 export class AudioEngine {
   private context?: AudioContext;
   private stream?: MediaStream;
   private source?: MediaStreamAudioSourceNode;
   private analyser?: AnalyserNode;
   private timer?: ReturnType<typeof setInterval>;
-  private oscillators: OscillatorNode[] = [];
+  private voices: PianoVoice[] = [];
+  private piano = new Piano();
   private generation = 0;
   private detector = new VoiceDetector();
   private async unlock() {
@@ -20,15 +23,8 @@ export class AudioEngine {
   stop() {
     this.generation++;
     clearInterval(this.timer);
-    this.oscillators.forEach((o) => {
-      try {
-        o.stop();
-        o.disconnect();
-      } catch {
-        /* already stopped */
-      }
-    });
-    this.oscillators = [];
+    this.voices.forEach((voice) => voice.stop());
+    this.voices = [];
     this.source?.disconnect();
     this.analyser?.disconnect();
     this.stream?.getTracks().forEach((t) => t.stop());
@@ -50,30 +46,21 @@ export class AudioEngine {
     const generation = this.generation;
     const ctx = await this.unlock();
     if (generation !== this.generation) return;
+    try {
+      await this.piano.prepare(ctx, targets);
+    } catch (error) {
+      if (generation !== this.generation) return;
+      throw error;
+    }
+    if (generation !== this.generation) return;
     const start = ctx.currentTime + 0.08,
       duration = durationOf(targets);
-    for (const t of targets) {
-      const osc = ctx.createOscillator(),
-        gain = ctx.createGain();
-      osc.type = "triangle";
-      osc.frequency.value = midiToHz(t.midi);
-      gain.gain.setValueAtTime(0, start + t.start);
-      gain.gain.linearRampToValueAtTime(0.18, start + t.start + 0.025);
-      gain.gain.setValueAtTime(0.18, start + t.start + t.duration - 0.09);
-      gain.gain.linearRampToValueAtTime(
-        0,
-        start + t.start + t.duration - 0.025,
-      );
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(start + t.start);
-      osc.stop(start + t.start + t.duration);
-      osc.onended = () => {
-        osc.disconnect();
-        gain.disconnect();
-      };
-      this.oscillators.push(osc);
+    const voices = await this.piano.play(ctx, targets, start);
+    if (generation !== this.generation) {
+      voices.forEach((voice) => voice.stop());
+      return;
     }
+    this.voices = voices;
     this.timer = setInterval(() => {
       if (ctx.state !== "running") {
         this.stop();

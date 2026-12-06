@@ -121,11 +121,8 @@ test("listen, sing, result, repeat and next are separate steps with real audio s
   await expect(
     page.getByRole("heading", { name: "Lad stemmen finde tonen" }),
   ).toBeVisible({ timeout: 6000 });
-  await page.screenshot({
-    path: "test-results/singing-mobile.png",
-    fullPage: true,
-    animations: "disabled",
-  });
+  // Capturing the live screen can stall the renderer and create missing audio bins.
+  // Capture the result after timing-sensitive pitch collection has finished instead.
   await expect(page.locator(".result")).toBeVisible({ timeout: 10000 });
   expect(
     Number(await page.locator(".score-ring strong").textContent()),

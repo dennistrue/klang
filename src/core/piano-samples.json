@@ -1,0 +1,87 @@
+[
+  {
+    "midi": 36,
+    "file": "C2.mp3",
+    "tuningCents": 3.11
+  },
+  {
+    "midi": 39,
+    "file": "Ds2.mp3",
+    "tuningCents": 4
+  },
+  {
+    "midi": 42,
+    "file": "Fs2.mp3",
+    "tuningCents": 0.21
+  },
+  {
+    "midi": 45,
+    "file": "A2.mp3",
+    "tuningCents": 1.67
+  },
+  {
+    "midi": 48,
+    "file": "C3.mp3",
+    "tuningCents": -2.36
+  },
+  {
+    "midi": 51,
+    "file": "Ds3.mp3",
+    "tuningCents": 0.08
+  },
+  {
+    "midi": 54,
+    "file": "Fs3.mp3",
+    "tuningCents": 0.35
+  },
+  {
+    "midi": 57,
+    "file": "A3.mp3",
+    "tuningCents": 4.78
+  },
+  {
+    "midi": 60,
+    "file": "C4.mp3",
+    "tuningCents": 2.04
+  },
+  {
+    "midi": 63,
+    "file": "Ds4.mp3",
+    "tuningCents": 5.86
+  },
+  {
+    "midi": 66,
+    "file": "Fs4.mp3",
+    "tuningCents": -0.07
+  },
+  {
+    "midi": 69,
+    "file": "A4.mp3",
+    "tuningCents": 6.09
+  },
+  {
+    "midi": 72,
+    "file": "C5.mp3",
+    "tuningCents": 6.69
+  },
+  {
+    "midi": 75,
+    "file": "Ds5.mp3",
+    "tuningCents": 5.26
+  },
+  {
+    "midi": 78,
+    "file": "Fs5.mp3",
+    "tuningCents": 4.63
+  },
+  {
+    "midi": 81,
+    "file": "A5.mp3",
+    "tuningCents": 7.26
+  },
+  {
+    "midi": 84,
+    "file": "C6.mp3",
+    "tuningCents": 10.04
+  }
+]

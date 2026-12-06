@@ -175,6 +175,25 @@ export function Settings({
           </button>
         )}
       </section>
+      <p className="audio-credit">
+        Klavertoner:{" "}
+        <a
+          href="https://github.com/Tonejs/audio/tree/master/salamander"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Salamander Grand Piano
+        </a>{" "}
+        af Alexander Holm ·{" "}
+        <a
+          href="https://creativecommons.org/licenses/by/3.0/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          CC BY 3.0
+        </a>
+        . Tilpasset stemning, lydstyrke og udklingning.
+      </p>
     </section>
   );
 }
