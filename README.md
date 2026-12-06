@@ -26,7 +26,9 @@ React + TypeScript + Vite. Web Audio genererer reference med triangle oscillator
 - `src/core/scoring.ts`: ren, versioneret scoring uden UI-afhængigheder.
 - `src/core/storage.ts`: versioneret localStorage, validering og JSON-eksport.
 - `src/components/History.tsx`: kurver og tabel for hvert toneforløb.
-- `src/App.tsx`: det samlede øvelsesflow.
+- `src/App.tsx`: appens navigation med hash-ruter til øvelser, udvikling og indstillinger.
+- `src/components/Library.tsx`, `Lesson.tsx`, `Settings.tsx`: øvelsesmenu, dedikerede træningsskærme og indstillinger.
+- `src/hooks/usePractice.ts`: styring af lydforløb, afbrydelse og lagring af gennemførte forsøg.
 
 Alle toner ligger inden for brugerens register. Registeret skal spænde over mindst syv halvtoner, så alle øvelser er mulige. MIDI 36–84 understøttes som grænser. Toneforløbet placeres centralt og er identisk, så længe indstillingen er den samme. Noteetiketter bruger international notation (B = dansk H).
 
@@ -58,7 +60,7 @@ Sammenligningsnøglen indeholder scoringversion, øvelse, måltoner og varighede
 
 `npm test`: 106 tests ved første implementering, inklusive rene og harmoniske toner over hele registeret ved 44,1/48 kHz, detuning, baggrundsstøj, tavshed, ugyldige signaler, monotonicitet, oktavfejl, manglende toner, frame-duplikater, ansats, stabilitet, registergrænser og lagringsfejl. En end-to-end algoritmetest går fra syntetiske bølgeformer gennem Pitchy til melodiscore.
 
-`npm run test:e2e`: Chromium-browser, syntetisk mikrofon via Web Audio (ægte analyser/pitchdetektor/scoring), reference → nedtælling → resultat → persisted historik, mikrofonafvisning, stop, offline/reload, responsive størrelser fra 320 px til desktop og runtimefejl. Installer Chromium med `npx playwright install chromium` eller brug `/usr/bin/chromium` lokalt. CI installerer Playwrights Chromium.
+`npm run test:e2e`: Chromium-browser, syntetisk mikrofon via Web Audio (ægte analyser/pitchdetektor/scoring), 8 browserforløb dækker øvelsesmenu → lyt → syng → resultat, gentagelse og næste øvelse, mikrofonafvisning, stop og browserens tilbageknap (med kontrol af frigivet mikrofon), bevarelse af V1-historik, offline/reload på øvelsesruter, responsive størrelser fra 320 px til desktop og runtimefejl. Installer Chromium med `npx playwright install chromium` eller brug `/usr/bin/chromium` lokalt. CI installerer Playwrights Chromium.
 
 **Manuel fysisk iPhone-test er stadig nødvendig:** tillad/afvis mikrofon; syng enkelttone og melodi; skift app under et forsøg; installér på hjemmeskærmen; genåbn offline; kontrollér historie efter genstart. Browseremulering og syntetisk lyd erstatter ikke en rigtig sangstemme og iOS-lydhardware.
 
