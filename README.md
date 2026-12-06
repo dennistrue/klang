@@ -42,15 +42,15 @@ Alle toner ligger inden for brugerens register. Registeret skal spænde over min
 8. **Ansats:** middelværdi af absolut centafvigelse i de første 250 ms fra første detekterede stemme i hver planlagt tone. Måler pitch ved ansats, ikke reaktionstid.
 9. Delpoint: `max(0, 100 − 1.25 × cents)` for præcision/ansats, `max(0, 100 − 2 × cents)` for stabilitet. Vægtet sum × tonedækning, afrundet til 0–100. Tavshed giver 0 og null-målinger. Afbrudte forsøg gemmes ikke.
 
-| Øvelse | Præcision | Stabilitet | Ansats | Indsvingsrum pr. tone |
-|---|---:|---:|---:|---:|
-| Find en tone | 85 % | 15 % | 0 % | 0,60 s |
-| Hold tonen | 45 % | 55 % | 0 % | 0,40 s |
-| Ram tonen direkte | 40 % | 10 % | 50 % | 0 s |
-| Lille interval | 70 % | 15 % | 15 % | 0,15 s |
-| Stort interval | 65 % | 15 % | 20 % | 0,15 s |
-| Tre toner | 70 % | 15 % | 15 % | 0,12 s |
-| Melodi | 70 % | 15 % | 15 % | 0,10 s |
+| Øvelse            | Præcision | Stabilitet | Ansats | Indsvingsrum pr. tone |
+| ----------------- | --------: | ---------: | -----: | --------------------: |
+| Find en tone      |      85 % |       15 % |    0 % |                0,60 s |
+| Hold tonen        |      45 % |       55 % |    0 % |                0,40 s |
+| Ram tonen direkte |      40 % |       10 % |   50 % |                   0 s |
+| Lille interval    |      70 % |       15 % |   15 % |                0,15 s |
+| Stort interval    |      65 % |       15 % |   20 % |                0,15 s |
+| Tre toner         |      70 % |       15 % |   15 % |                0,12 s |
+| Melodi            |      70 % |       15 % |   15 % |                0,10 s |
 
 Sammenligningsnøglen indeholder scoringversion, øvelse, måltoner og varigheder. Grafen blander aldrig forskellige nøgler. Skiftende udstyr, støj og mikrofonafstand kan påvirke resultater; brug samme opsætning til sammenligning. Scoren er et transparent træningsmål, ikke klinisk valideret. Naturlig vibrato tæller som variation i stabilitetsøvelsen. En ændring af scoringsregler eller detector-tærskler skal øge `SCORING_VERSION`.
 
