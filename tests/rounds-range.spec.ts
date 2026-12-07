@@ -58,7 +58,7 @@ test("a five-sequence round works offline, stores distinct histories and starts 
     await page.getByRole("button", { name: "Syng nu", exact: true }).click();
     await expect(page.locator(".result")).toBeVisible({ timeout: 10000 });
     const score = Number(
-      await page.locator(".score-ring strong").textContent(),
+      await page.locator(".score-value strong").textContent(),
     );
     expect(score).toBeGreaterThanOrEqual(95);
     scores.push(score);
@@ -76,7 +76,7 @@ test("a five-sequence round works offline, stores distinct histories and starts 
     page.getByRole("heading", { name: "Runden er gennemført!" }),
   ).toBeVisible();
   await expect(page.locator(".round-results > div")).toHaveCount(5);
-  await expect(page.locator(".score-ring strong")).toHaveText(
+  await expect(page.locator(".score-value strong")).toHaveText(
     String(Math.round(scores.reduce((a, b) => a + b) / 5)),
   );
   const attempts = await history(page);

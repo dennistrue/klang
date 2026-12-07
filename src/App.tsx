@@ -4,7 +4,6 @@ import {
   ChartNoAxesCombined,
   SlidersHorizontal,
   Music2,
-  ShieldCheck,
 } from "lucide-react";
 import { EXERCISES, noteName } from "./core/exercises";
 import type { VoiceRange } from "./core/exercises";
@@ -15,7 +14,6 @@ import { RangeTest } from "./components/RangeTest";
 import { FollowTone } from "./components/FollowTone";
 import { Settings } from "./components/Settings";
 import { History } from "./components/History";
-import { Demo } from "./components/Demo";
 import { AudioCalibration } from "./components/AudioCalibration";
 import { invalidateSync } from "./core/sync";
 import { loadPracticeMode, savePracticeMode } from "./core/practice";
@@ -56,7 +54,6 @@ export default function App() {
     if (exercise) setLastExercise(exercise.id);
   }, [exercise]);
   const refreshHistory = () => setStored(loadHistory());
-  if (section === "demo") return <Demo />;
   if (section === "synk")
     return <AudioCalibration onExit={() => navigate("indstillinger", true)} />;
   if (section === "oevelse" && id === "follow")
@@ -129,17 +126,6 @@ export default function App() {
             <span>Indstillinger</span>
           </a>
         </nav>
-        <div className="rail-bottom">
-          <AudioLines size={30} />
-          <p>
-            Din stemme.
-            <br />
-            Dit tempo.
-          </p>
-          <span>
-            <ShieldCheck size={14} /> Kun på din enhed
-          </span>
-        </div>
       </aside>
       <main className="app-main">
         <header className="mobile-header">
@@ -170,7 +156,6 @@ export default function App() {
               setMode(value);
               savePracticeMode(value);
             }}
-            history={stored.attempts}
             range={range}
             onSelect={(id) => navigate(`oevelse/${id}`)}
           />

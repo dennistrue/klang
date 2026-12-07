@@ -294,26 +294,6 @@ h1:focus {
   border-color: var(--line);
   color: var(--text-primary);
 }
-.rail-bottom {
-  margin-top: auto;
-  padding: 28px 14px 4px;
-  color: var(--text-secondary);
-}
-.rail-bottom p {
-  font-size: 22px;
-  font-family: "Manrope Variable";
-  font-weight: 650;
-  letter-spacing: -0.7px;
-  line-height: 1.35;
-  margin: 14px 0 23px;
-}
-.rail-bottom > span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  color: var(--text-secondary);
-}
 .app-main {
   min-width: 0;
   padding: 40px 48px 45px;
@@ -354,214 +334,6 @@ h1:focus {
 .desktop-range {
   align-self: flex-end;
   margin-bottom: 3px;
-}
-.start-card {
-  position: relative;
-  background: var(--surface);
-  border: 1px solid var(--surface-raised);
-  border-bottom: 4px solid var(--surface-raised);
-  border-radius: 25px;
-  padding: 26px 28px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  overflow: hidden;
-}
-.start-copy {
-  position: relative;
-  z-index: 1;
-  flex: 1;
-}
-.start-copy h2 {
-  margin-top: 15px;
-  font-size: 26px;
-}
-.start-copy > p {
-  font-size: 14px;
-  color: var(--text-secondary);
-  max-width: 295px;
-  margin-top: 9px;
-}
-.start-copy .primary {
-  margin-top: 22px;
-  background: var(--surface);
-  border-color: var(--surface-raised);
-  box-shadow: 0 4px 0 var(--line);
-  min-width: 204px;
-}
-.start-copy .primary:hover {
-  background: var(--surface);
-}
-.start-caption {
-  display: block;
-  color: var(--text-secondary);
-  font-size: 11px;
-  margin-top: 13px;
-}
-.practice-stats {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 35px;
-  margin: 21px 0 32px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 13px;
-  color: var(--text-secondary);
-}
-.practice-stats > div {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.practice-stats strong {
-  font-size: 16px;
-  color: var(--text-primary);
-}
-.stat-icon {
-  display: grid;
-  place-items: center;
-  color: var(--text-secondary);
-  background: var(--surface-raised);
-  border-radius: 8px;
-  width: 28px;
-  height: 28px;
-  margin-right: 2px;
-}
-.stat-icon.purple {
-  color: var(--text-secondary);
-  background: var(--surface);
-}
-.library-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 23px;
-}
-.library-title h2 {
-  font-size: 23px;
-}
-.library-title > span {
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-.exercise-groups {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-.exercise-group {
-  --accent: var(--surface-raised);
-  --accent-ink: var(--text-secondary);
-}
-.exercise-group.purple {
-  --accent: var(--surface);
-  --accent-ink: var(--text-secondary);
-}
-.exercise-group.peach {
-  --accent: var(--surface-raised);
-  --accent-ink: var(--text-secondary);
-}
-.group-heading {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  margin-bottom: 12px;
-  padding: 0 2px;
-}
-.group-number {
-  height: 28px;
-  width: 28px;
-  display: grid;
-  place-items: center;
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-radius: 9px;
-  font-size: 13px;
-  font-weight: 750;
-}
-.group-heading h3 {
-  font-size: 14px;
-  letter-spacing: 0;
-}
-.group-heading p {
-  font-size: 12px;
-  color: var(--text-secondary);
-  margin-top: 2px;
-}
-.exercise-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.exercise-option {
-  display: flex;
-  align-items: center;
-  gap: 17px;
-  text-align: left;
-  background: var(--surface);
-  border: 1.5px solid var(--surface-raised);
-  box-shadow: 0 3px 0 var(--surface-raised);
-  border-radius: 18px;
-  padding: 17px 19px;
-  width: 100%;
-  min-height: 102px;
-}
-.exercise-option:hover {
-  border-color: var(--accent-ink);
-  background: var(--surface);
-  transform: translateY(-1px);
-}
-.exercise-icon {
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  flex-shrink: 0;
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-radius: 16px;
-  box-shadow: inset 0 -3px 0
-    color-mix(in srgb, var(--text-primary) 2%, transparent);
-}
-.exercise-copy {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.exercise-copy strong {
-  font-family: "Manrope Variable";
-  font-size: 16px;
-  font-weight: 750;
-  letter-spacing: -0.3px;
-}
-.exercise-copy > span {
-  color: var(--text-secondary);
-  font-size: 13px;
-}
-.exercise-copy small {
-  color: var(--text-secondary);
-  font-size: 11px;
-  margin-top: 3px;
-}
-.exercise-copy small b {
-  color: var(--text-secondary);
-  font-weight: 600;
-}
-.option-chevron {
-  color: var(--text-secondary);
-  margin-left: auto;
-}
-.library-footnote {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  color: var(--text-secondary);
-  font-size: 13px;
-  margin: 35px 0 0;
 }
 .lesson {
   max-width: 650px;
@@ -608,17 +380,6 @@ h1:focus {
 }
 .step-track > span.current {
   background: var(--line);
-}
-.lesson-step-label {
-  display: flex;
-  gap: 16px;
-  margin-top: 9px;
-  color: var(--text-secondary);
-  font-size: 11px;
-}
-.lesson-step-label [aria-current="step"] {
-  color: var(--text-primary);
-  font-weight: 750;
 }
 .round-summary .score-area {
   color: var(--text-secondary);
@@ -1104,36 +865,6 @@ h1:focus {
   margin: 22px 0 28px;
   gap: 20px;
 }
-.score-ring {
-  padding: 9px;
-  width: 176px;
-  height: 176px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 10px var(--surface);
-}
-.score-ring > div {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  border-radius: 50%;
-  background: var(--canvas);
-}
-.score-ring strong {
-  font-family: "Manrope Variable";
-  font-size: 65px;
-  font-weight: 750;
-  line-height: 1.1;
-  letter-spacing: -3px;
-  color: var(--text-secondary);
-}
-.score-ring span {
-  font-size: 12px;
-  color: var(--text-secondary);
-  margin-top: 6px;
-}
 .result-badge {
   display: flex;
   align-items: center;
@@ -1554,12 +1285,6 @@ td {
   .app-rail {
     padding-top: 44px;
   }
-  .start-card {
-    padding: 29px 30px;
-  }
-  .start-copy h2 {
-    font-size: 28px;
-  }
   .lesson {
     padding-top: 32px;
   }
@@ -1578,17 +1303,8 @@ td {
     padding-left: 12px;
     gap: 10px;
   }
-  .start-card {
-    padding: 23px;
-  }
-  .start-copy h2 {
-    font-size: 24px;
-  }
   .desktop-range {
     display: none;
-  }
-  .start-copy > p {
-    max-width: 240px;
   }
 }
 @media (max-width: 760px) {
@@ -1598,8 +1314,7 @@ td {
   .app-rail {
     display: contents;
   }
-  .app-rail > .brand,
-  .rail-bottom {
+  .app-rail > .brand {
     display: none;
   }
   .app-nav {
@@ -1671,119 +1386,6 @@ td {
   }
   .page-heading p {
     font-size: 14px;
-  }
-  .start-card {
-    padding: 21px 20px;
-    gap: 0;
-    border-radius: 23px;
-    min-height: 242px;
-  }
-  .start-copy .pill {
-    font-size: 8px;
-    letter-spacing: 0.6px;
-    padding: 6px 8px;
-  }
-  .start-copy h2 {
-    font-size: 23px;
-    line-height: 1.2;
-    max-width: 180px;
-    letter-spacing: -0.7px;
-    margin-top: 15px;
-  }
-  .start-copy > p {
-    max-width: 190px;
-    font-size: 12px;
-    line-height: 1.6;
-    margin-top: 9px;
-  }
-  .start-copy .primary {
-    font-size: 13px;
-    min-width: 0;
-    padding: 11px 15px;
-    min-height: 47px;
-    margin-top: 18px;
-    gap: 12px;
-  }
-  .start-copy .primary svg {
-    width: 17px;
-  }
-  .start-caption {
-    font-size: 9px;
-    margin-top: 12px;
-    max-width: 230px;
-  }
-  .practice-stats {
-    font-size: 11px;
-    gap: 20px;
-    padding: 14px 0;
-    margin: 13px 0 25px;
-  }
-  .practice-stats > div {
-    gap: 6px;
-  }
-  .practice-stats strong {
-    font-size: 15px;
-  }
-  .stat-icon {
-    height: 26px;
-    width: 26px;
-  }
-  .library-title {
-    margin-bottom: 23px;
-  }
-  .library-title h2 {
-    font-size: 21px;
-  }
-  .library-title > span {
-    font-size: 11px;
-  }
-  .group-heading {
-    gap: 10px;
-  }
-  .group-heading h3 {
-    font-size: 13px;
-  }
-  .group-heading p {
-    font-size: 11px;
-  }
-  .exercise-groups {
-    gap: 24px;
-  }
-  .exercise-list {
-    gap: 11px;
-  }
-  .exercise-option {
-    gap: 13px;
-    padding: 15px 14px;
-    border-radius: 17px;
-    min-height: 100px;
-  }
-  .exercise-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
-  }
-  .exercise-icon svg {
-    width: 23px;
-  }
-  .exercise-copy strong {
-    font-size: 15px;
-    line-height: 1.35;
-  }
-  .exercise-copy > span {
-    font-size: 12px;
-    line-height: 1.5;
-  }
-  .exercise-copy small {
-    font-size: 10px;
-    margin-top: 1px;
-  }
-  .option-chevron {
-    width: 16px;
-  }
-  .library-footnote {
-    font-size: 12px;
-    margin-top: 31px;
   }
   .lesson {
     padding: 12px 23px 0;
@@ -1917,17 +1519,6 @@ td {
   .score-area {
     margin: 25px 0 22px;
     gap: 22px;
-  }
-  .score-ring {
-    width: 150px;
-    height: 150px;
-    padding: 8px;
-  }
-  .score-ring strong {
-    font-size: 57px;
-  }
-  .score-ring span {
-    font-size: 11px;
   }
   .result-badge {
     font-size: 12px;
@@ -2077,40 +1668,6 @@ td {
   .page-heading h1 {
     font-size: 29px;
   }
-  .start-card {
-    padding-left: 17px;
-  }
-  .start-copy h2 {
-    max-width: 170px;
-    font-size: 21px;
-  }
-  .start-copy > p {
-    max-width: 168px;
-  }
-  .start-caption {
-    font-size: 8px;
-  }
-  .practice-stats {
-    gap: 14px;
-    font-size: 10px;
-  }
-  .exercise-option {
-    gap: 10px;
-    padding: 14px 11px;
-  }
-  .exercise-icon {
-    width: 42px;
-    height: 45px;
-  }
-  .exercise-copy strong {
-    font-size: 14px;
-  }
-  .exercise-copy > span {
-    font-size: 11px;
-  }
-  .exercise-copy small {
-    font-size: 9px;
-  }
   .lesson {
     padding-left: 18px;
     padding-right: 18px;
@@ -2184,15 +1741,13 @@ td {
   --purple: var(--surface);
   --peach: var(--surface);
 }
-.primary,
-.start-copy .primary {
+.primary {
   background: var(--action);
   color: var(--on-action);
   border-color: var(--text-primary);
   box-shadow: 0 4px 0 var(--text-muted);
 }
-.primary:hover,
-.start-copy .primary:hover {
+.primary:hover {
   background: var(--action-hover);
 }
 .secondary {
@@ -2203,11 +1758,6 @@ td {
 }
 .secondary:hover {
   background: var(--surface);
-}
-.start-card {
-  background: linear-gradient(125deg, var(--surface), var(--surface) 75%);
-  border-color: var(--surface-raised);
-  border-bottom-color: var(--surface-raised);
 }
 .pill {
   background: color-mix(in srgb, var(--line) 50.2%, transparent);
@@ -2221,18 +1771,6 @@ td {
   background: var(--surface);
   color: var(--text-primary);
 }
-.exercise-group {
-  --accent: var(--surface);
-  --accent-ink: var(--text-secondary);
-}
-.exercise-group.purple {
-  --accent: var(--surface-raised);
-  --accent-ink: var(--text-primary);
-}
-.exercise-group.peach {
-  --accent: var(--success-bg);
-  --accent-ink: var(--voice);
-}
 .step-track > span {
   background: var(--surface);
 }
@@ -2244,17 +1782,9 @@ td {
   box-shadow: 0 0 12px
     color-mix(in srgb, var(--text-secondary) 20%, transparent);
 }
-.lesson-step-label [aria-current="step"],
 .saved-status,
-.round-results b,
-.score-ring strong {
+.round-results b {
   color: var(--text-primary);
-}
-.score-ring {
-  box-shadow: 0 0 0 10px var(--surface);
-}
-.score-ring > div {
-  background: var(--canvas);
 }
 .notice {
   background: var(--warning-bg);
@@ -2349,20 +1879,6 @@ td {
   width: 100%;
   display: block;
 }
-.lane-caption {
-  display: flex;
-  justify-content: space-between;
-  padding: 15px 16px 0;
-  color: var(--text-primary);
-  font-size: 9px;
-  letter-spacing: 1.2px;
-  font-weight: 700;
-}
-.lane-caption > span:last-child {
-  font-size: 19px;
-  line-height: 10px;
-  color: var(--text-secondary);
-}
 .lane-grid {
   stroke: var(--surface);
   stroke-width: 1;
@@ -2438,25 +1954,6 @@ td {
   height: 3px;
   background: var(--voice);
 }
-.training-stage .note-chips {
-  margin: 17px 0 0;
-  gap: 6px;
-}
-.training-stage .note-chips > span {
-  padding: 4px 8px;
-  min-width: 34px;
-  background: var(--surface);
-  border: 1px solid var(--surface-raised);
-  color: var(--text-primary);
-  font-size: 12px;
-  box-shadow: none;
-}
-.training-duration {
-  margin-top: 12px;
-  text-align: center;
-  color: var(--text-secondary);
-  font-size: 10px;
-}
 .recording-player {
   border: 1px solid var(--surface-raised);
   border-radius: 16px;
@@ -2501,10 +1998,6 @@ td {
 }
 
 /* Continuous, unscored introduction and opt-in headphone monitoring. */
-.intro-group {
-  --accent: var(--surface);
-  --accent-ink: var(--voice);
-}
 .monitor-controls h2 {
   display: flex;
   align-items: center;
@@ -2722,351 +2215,6 @@ td {
   }
 }
 
-/* A playback-only tour shares the training visualisations and scoring. */
-.demo-entry {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 19px 22px;
-  border: 1px solid var(--surface-raised);
-  border-radius: 18px;
-  margin: 18px 0 24px;
-  background: var(--surface);
-  color: var(--text-primary);
-  text-decoration: none;
-}
-.demo-entry > span {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.demo-entry > span:last-child {
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-.demo-entry:hover {
-  border-color: var(--text-secondary);
-  background: var(--surface);
-}
-.demo-shell {
-  max-width: 860px;
-  margin: auto;
-  padding: 24px 32px 48px;
-}
-.demo-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 32px;
-}
-.demo-exit {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text-primary);
-  text-decoration: none;
-  font-size: 13px;
-  min-height: 44px;
-}
-.demo-intro .pill {
-  color: var(--text-primary);
-  background: var(--surface);
-  font-size: 10px;
-}
-.demo-intro h1 {
-  font-size: clamp(28px, 5vw, 44px);
-  letter-spacing: -1.6px;
-  margin: 16px 0 10px;
-}
-.demo-intro p {
-  max-width: 600px;
-  color: var(--text-secondary);
-  font-size: 14px;
-  line-height: 1.65;
-}
-.demo-shell.is-active .demo-intro h1,
-.demo-shell.is-active .demo-intro p {
-  display: none;
-}
-.demo-shell.is-active .demo-header {
-  margin-bottom: 16px;
-}
-.demo-options .secondary {
-  margin-top: 16px;
-}
-.demo-chapters {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 10px 0;
-  margin: 20px 0 10px;
-  scrollbar-width: thin;
-}
-.demo-chapters button {
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-  gap: 8px;
-  border: 1px solid var(--surface-raised);
-  border-radius: 12px;
-  background: var(--surface-low);
-  color: var(--text-secondary);
-  padding: 12px;
-  font-size: 12px;
-  min-height: 44px;
-}
-.demo-chapters button span {
-  color: var(--text-secondary);
-  font-size: 10px;
-}
-.demo-chapters [aria-current="step"] {
-  background: var(--surface-raised);
-  border-color: var(--text-secondary);
-  color: var(--text-primary);
-}
-.demo-chapters [aria-current="step"] span {
-  color: var(--text-primary);
-}
-.demo-transport {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.demo-transport .primary {
-  min-height: 46px;
-  padding: 12px 20px;
-  font-size: 13px;
-}
-.demo-transport .icon-button {
-  min-width: 44px;
-  width: 44px;
-  height: 44px;
-}
-.demo-transport > span {
-  margin-left: auto;
-  color: var(--text-secondary);
-  font-size: 11px;
-  text-align: right;
-}
-.demo-progress {
-  margin: 16px 0 25px;
-}
-.demo-panel {
-  min-width: 0;
-}
-.demo-heading {
-  margin: 0 0 22px;
-}
-.demo-heading .eyebrow {
-  font-size: 10px;
-  color: var(--text-secondary);
-}
-.demo-heading h2 {
-  font-size: clamp(23px, 4vw, 30px);
-  letter-spacing: -0.8px;
-  margin: 10px 0;
-}
-.demo-heading p {
-  color: var(--text-secondary);
-  font-size: 13px;
-  line-height: 1.7;
-  max-width: 650px;
-}
-.demo-panel .training-stage {
-  max-width: 540px;
-  margin: auto;
-}
-.demo-panel .follow-tuner {
-  max-width: 540px;
-  margin: auto;
-}
-.demo-panel .training-status {
-  font-size: 12px;
-  min-height: 38px;
-}
-.demo-note {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1.7;
-  margin: 16px 0;
-}
-.demo-note svg {
-  flex-shrink: 0;
-}
-.demo-panel .result {
-  max-width: 620px;
-  margin: auto;
-}
-.demo-panel .score-area {
-  padding-top: 6px;
-}
-.demo-panel .recording-player audio {
-  display: block;
-  width: 100%;
-  margin-top: 14px;
-  height: 44px;
-}
-.demo-panel .recording-player strong {
-  font-size: 13px;
-}
-.demo-weights {
-  padding: 14px 18px;
-  background: var(--surface);
-  border-radius: 12px;
-  color: var(--text-primary);
-  font-size: 12px;
-  line-height: 1.7;
-}
-.demo-options {
-  padding: 20px;
-  border: 1px solid var(--surface-raised);
-  border-radius: 16px;
-  background: var(--surface-low);
-  margin-top: 26px;
-}
-.demo-options summary {
-  cursor: pointer;
-  font-size: 14px;
-  color: var(--text-primary);
-  min-height: 24px;
-}
-.demo-option-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-top: 22px;
-}
-.demo-option-grid label:last-child {
-  grid-column: 1/-1;
-}
-.demo-option-grid select {
-  min-width: 0;
-  background: var(--surface-low);
-}
-.demo-options p {
-  font-size: 12px;
-  color: var(--text-secondary);
-  line-height: 1.6;
-  margin-top: 18px;
-}
-.demo-range-steps {
-  display: flex;
-  gap: 12px;
-  margin: 24px 0;
-}
-.demo-range-steps span {
-  flex: 1;
-  text-align: center;
-  border-radius: 14px;
-  padding: 14px 8px;
-  background: var(--surface);
-  color: var(--text-secondary);
-  font-size: 13px;
-  border: 1px solid var(--surface-raised);
-}
-.demo-range-steps .active {
-  background: var(--surface-raised);
-  color: var(--text-primary);
-  border-color: var(--text-secondary);
-}
-.demo-range-steps .done {
-  background: var(--success-bg);
-  color: var(--voice);
-}
-.demo-range-reading {
-  text-align: center;
-  padding: 32px 16px;
-  background: var(--surface);
-  border: 1px solid var(--surface-raised);
-  border-radius: 24px;
-}
-.demo-range-reading > span {
-  display: block;
-  font-size: 10px;
-  letter-spacing: 1.6px;
-  color: var(--text-primary);
-}
-.demo-range-reading strong {
-  display: block;
-  font-family: "Manrope Variable";
-  font-size: 48px;
-  margin: 18px 0;
-  letter-spacing: -2px;
-}
-.demo-range-reading p {
-  color: var(--text-secondary);
-  font-size: 13px;
-  line-height: 1.6;
-}
-.demo-data-note {
-  border-left: 3px solid var(--text-secondary);
-  padding: 12px 16px;
-  background: var(--surface);
-  font-size: 12px;
-  color: var(--text-primary);
-  line-height: 1.7;
-  margin-bottom: 26px;
-}
-.demo-panel .history-page .section-heading h1 {
-  font-size: 25px;
-}
-.demo-panel .history-page .section-heading > svg {
-  display: none;
-}
-.demo-limit {
-  align-items: flex-start;
-  margin: 22px 4px 0;
-}
-.demo-limit svg {
-  margin-top: 4px;
-}
-@media (max-width: 600px) {
-  .demo-shell {
-    padding: 16px 20px 32px;
-  }
-  .demo-header {
-    margin-bottom: 22px;
-  }
-  .demo-chapters {
-    margin-top: 16px;
-  }
-  .demo-entry {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 8px;
-    padding: 16px 20px;
-  }
-  .demo-entry > span:last-child {
-    margin-left: 31px;
-  }
-  .demo-option-grid {
-    grid-template-columns: 1fr;
-  }
-  .demo-panel .follow-tuner {
-    padding: 20px 16px;
-  }
-  .demo-panel .history-controls {
-    grid-template-columns: 1fr;
-  }
-  .demo-panel .result-metrics > div {
-    gap: 8px;
-    padding: 12px;
-  }
-  .demo-transport > span {
-    max-width: 68px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .demo-shell .tuning-dot {
-    transition: none;
-  }
-}
-
 /* Device-specific audio/video alignment and guided singing. */
 .calibration-page .lesson-footer {
   position: static;
@@ -3164,8 +2312,7 @@ td {
   --accent-interface: var(--text-primary);
   --radius-card: 20px;
 }
-.primary,
-.start-copy .primary {
+.primary {
   box-shadow: 0 2px 0 var(--text-muted);
   border-radius: 14px;
 }
@@ -3198,87 +2345,6 @@ select {
 .section-heading .eyebrow {
   color: var(--text-secondary);
 }
-.start-card {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-}
-.start-copy h2 {
-  line-height: 1.25;
-}
-.start-caption {
-  color: var(--text-primary);
-}
-.demo-entry {
-  border-radius: 15px;
-  background: transparent;
-  padding: 16px 18px;
-}
-.practice-stats {
-  justify-content: flex-start;
-}
-.exercise-groups {
-  gap: 30px;
-}
-.exercise-group,
-.exercise-group.purple,
-.exercise-group.peach,
-.intro-group {
-  --accent: var(--surface);
-  --accent-ink: var(--text-primary);
-}
-.exercise-list {
-  gap: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  overflow: hidden;
-}
-.exercise-option {
-  border: 1px solid var(--border);
-  box-shadow: none;
-  background: var(--surface);
-  border-radius: var(--radius-card);
-  min-height: 96px;
-}
-.exercise-list .exercise-option {
-  border: 0;
-  border-radius: 0;
-}
-.exercise-list .exercise-option + .exercise-option {
-  border-top: 1px solid var(--surface-raised);
-}
-.exercise-option:hover {
-  background: var(--surface);
-  transform: none;
-}
-.exercise-icon {
-  border-radius: 13px;
-  box-shadow: none;
-}
-.exercise-copy > span,
-.exercise-copy small {
-  color: var(--text-secondary);
-}
-.group-number {
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-}
-.group-heading {
-  margin-bottom: 12px;
-}
-.group-heading h3 {
-  font-size: 15px;
-}
-.group-heading p {
-  font-size: 12px;
-  line-height: 1.5;
-}
-.library-title {
-  margin-bottom: 24px;
-}
 .app-nav a[aria-current="page"] {
   border-color: var(--line);
 }
@@ -3303,19 +2369,13 @@ select {
   color: var(--text-primary);
 }
 .training-stage,
-.follow-tuner,
-.demo-range-reading {
+.follow-tuner {
   background: var(--surface);
   border-color: var(--surface-raised);
   border-radius: var(--radius-card);
 }
 .training-status {
   color: var(--text-primary);
-}
-.training-duration {
-  color: var(--text-secondary);
-  font-size: 11px;
-  line-height: 1.5;
 }
 .lesson-footer {
   border-top: 1px solid var(--surface);
@@ -3555,20 +2615,6 @@ select {
   background: var(--surface);
   border-radius: var(--radius-card);
 }
-.demo-chapters {
-  gap: 6px;
-}
-.demo-chapters button {
-  border-radius: 10px;
-}
-.demo-options {
-  background: var(--surface);
-  border-radius: var(--radius-card);
-}
-.demo-options summary {
-  min-height: 28px;
-  line-height: 1.6;
-}
 @media (max-width: 760px) {
   .app-main {
     padding-left: 20px;
@@ -3583,74 +2629,6 @@ select {
   }
   .page-heading h1 {
     font-size: 30px;
-  }
-  .start-card {
-    padding: 18px;
-    min-height: 0;
-  }
-  .start-copy .pill {
-    font-size: 9px;
-  }
-  .start-copy h2 {
-    font-size: 22px;
-    max-width: 185px;
-    margin-top: 12px;
-  }
-  .start-copy > p {
-    display: none;
-  }
-  .start-copy .primary {
-    margin-top: 16px;
-    min-height: 48px;
-  }
-  .start-caption {
-    font-size: 10px;
-    margin-top: 12px;
-    max-width: 245px;
-  }
-  .demo-entry {
-    margin: 14px 0;
-    padding: 14px 16px;
-    gap: 4px;
-  }
-  .demo-entry > span {
-    gap: 10px;
-    font-size: 14px;
-  }
-  .demo-entry > span:last-child {
-    font-size: 11px;
-    margin-left: 29px;
-  }
-  .practice-stats {
-    margin: 0 0 24px;
-    padding: 12px 0 16px;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .library-title h2 {
-    font-size: 21px;
-  }
-  .exercise-option {
-    min-height: 96px;
-    padding: 16px 14px;
-    gap: 12px;
-  }
-  .exercise-icon {
-    width: 42px;
-    height: 44px;
-  }
-  .exercise-icon svg {
-    width: 21px;
-  }
-  .exercise-copy strong {
-    font-size: 14px;
-    line-height: 1.4;
-  }
-  .exercise-copy > span {
-    font-size: 12px;
-  }
-  .exercise-copy small {
-    font-size: 10px;
   }
   .lesson {
     padding-left: 20px;
@@ -3701,35 +2679,12 @@ select {
   .chart-heading h2 {
     font-size: 25px;
   }
-  .demo-shell {
-    padding-left: 20px;
-    padding-right: 20px;
-  }
-  .demo-chapters {
-    margin-top: 16px;
-  }
 }
 @media (max-width: 360px) {
   .app-main,
-  .lesson,
-  .demo-shell {
+  .lesson {
     padding-left: 16px;
     padding-right: 16px;
-  }
-  .start-copy h2 {
-    max-width: 160px;
-    font-size: 21px;
-  }
-  .start-copy .pill {
-    font-size: 8px;
-  }
-  .exercise-option {
-    padding: 14px 12px;
-    gap: 10px;
-  }
-  .exercise-icon {
-    width: 36px;
-    height: 40px;
   }
   .lesson-meta {
     gap: 8px;
@@ -3758,12 +2713,6 @@ select {
   .practice-lesson .lesson-heading p {
     margin-top: 8px;
   }
-  .training-stage .note-chips {
-    margin-top: 12px;
-  }
-  .training-duration {
-    margin-top: 8px;
-  }
 }
 
 .lesson-footer .microphone-status {
@@ -3786,8 +2735,7 @@ h2,
 h3 {
   font-weight: 650;
 }
-.primary,
-.start-copy .primary {
+.primary {
   background: var(--action);
   color: var(--on-action);
   border: 1px solid var(--action);
@@ -3795,8 +2743,7 @@ h3 {
   border-radius: 12px;
   font-weight: 650;
 }
-.primary:hover,
-.start-copy .primary:hover {
+.primary:hover {
   background: var(--action-hover);
 }
 .secondary {
@@ -3820,9 +2767,6 @@ h3 {
 }
 .app-rail {
   border-right-color: var(--surface-raised);
-}
-.rail-bottom > svg {
-  color: var(--accent);
 }
 .app-nav a[aria-current="page"] {
   background: var(--surface-raised);
@@ -3850,133 +2794,6 @@ h3 {
   line-height: 1.6;
   margin-top: 10px;
 }
-.start-card {
-  background: var(--surface);
-  border-color: var(--line);
-  padding: 26px;
-}
-.start-label {
-  display: block;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 1.5px;
-  color: var(--accent);
-}
-.start-copy h2 {
-  font-size: 25px;
-  margin-top: 12px;
-  letter-spacing: -0.8px;
-  font-weight: 600;
-}
-.start-copy > p {
-  display: block;
-  font-size: 13px;
-  max-width: 300px;
-}
-.start-copy .primary {
-  min-height: 48px;
-  margin-top: 20px;
-}
-.start-caption {
-  font-size: 11px;
-  color: var(--text-muted);
-}
-.start-motif {
-  width: 124px;
-  flex-shrink: 0;
-  margin-right: 4px;
-}
-.motif-grid {
-  fill: none;
-  stroke: var(--line);
-  stroke-width: 0.8;
-}
-.motif-note {
-  fill: var(--note-fill);
-  stroke: var(--note-border);
-  stroke-width: 0.8;
-}
-.motif-voice {
-  fill: none;
-  stroke: var(--voice);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-}
-.demo-entry {
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
-  padding: 18px 0;
-  background: transparent;
-}
-.demo-entry > span:first-child svg {
-  width: 16px;
-  color: var(--text-primary);
-}
-.demo-entry > span:first-child strong {
-  font-weight: 550;
-}
-.demo-entry:hover {
-  background: transparent;
-  border-color: var(--text-secondary);
-}
-.practice-stats {
-  border-bottom: 0;
-  color: var(--text-muted);
-}
-.practice-stats strong {
-  font-variant-numeric: tabular-nums;
-  font-weight: 550;
-}
-.stat-icon,
-.stat-icon.purple {
-  background: transparent;
-  color: var(--text-muted);
-  width: 20px;
-  margin: 0;
-}
-.library-title h2 {
-  font-size: 21px;
-  font-weight: 600;
-}
-.library-title > span {
-  font-size: 11px;
-}
-.exercise-icon {
-  background: transparent;
-  color: var(--text-secondary);
-  border-radius: 0;
-}
-.exercise-option {
-  border-color: var(--line);
-}
-.exercise-list .exercise-option + .exercise-option {
-  border-top-color: var(--line);
-}
-.exercise-option:hover {
-  background: var(--surface-raised);
-}
-.exercise-copy strong {
-  font-weight: 600;
-}
-.exercise-copy > span {
-  color: var(--text-secondary);
-}
-.exercise-copy small {
-  color: var(--text-muted);
-}
-.group-number {
-  color: var(--text-muted);
-  border-color: var(--line);
-  font-weight: 500;
-  font-size: 11px;
-}
-.group-heading h3 {
-  font-weight: 600;
-}
-.group-heading p {
-  color: var(--text-muted);
-}
 .step-track {
   height: 5px;
 }
@@ -3986,9 +2803,6 @@ h3 {
 .step-track > span.current {
   background: var(--text-primary);
   box-shadow: none;
-}
-.lesson-step-label [aria-current="step"] {
-  color: var(--text-primary);
 }
 .lesson-heading h1 {
   font-weight: 600;
@@ -4018,10 +2832,6 @@ h3 {
 }
 .hit-label {
   fill: var(--text-primary);
-}
-.lane-caption,
-.lane-caption > span:last-child {
-  color: var(--text-secondary);
 }
 .lane-note rect {
   fill: var(--note-fill);
@@ -4057,12 +2867,6 @@ h3 {
   color: var(--voice);
   font-weight: 550;
   font-variant-numeric: tabular-nums;
-}
-.training-stage .note-chips > span {
-  background: transparent;
-  border-color: var(--line);
-  color: var(--text-secondary);
-  border-radius: 7px;
 }
 .training-status .countdown {
   background: var(--surface-raised);
@@ -4168,20 +2972,11 @@ input[type="range"],
 .sync-summary {
   background: var(--surface-raised);
 }
-.metric-tabs button.selected,
-.demo-chapters [aria-current="step"] {
+.metric-tabs button.selected {
   background: var(--surface-raised);
   border-color: var(--text-secondary);
   color: var(--text-primary);
 }
-.score-ring {
-  box-shadow: none;
-  padding: 5px;
-}
-.score-ring > div {
-  background: var(--canvas);
-}
-.score-ring strong,
 .round-results b {
   color: var(--text-primary);
   font-weight: 500;
@@ -4189,35 +2984,6 @@ input[type="range"],
 }
 .saved-status {
   color: var(--voice);
-}
-.demo-intro .pill {
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--text-secondary);
-  border-radius: 6px;
-}
-.demo-heading .eyebrow {
-  color: var(--text-muted);
-}
-.demo-range-reading {
-  background: var(--surface);
-  border-color: var(--line);
-}
-.demo-range-steps .active {
-  background: var(--surface-raised);
-  border-color: var(--text-primary);
-  color: var(--text-primary);
-}
-.demo-range-steps .done {
-  background: var(--success-bg);
-  color: var(--voice);
-}
-.demo-data-note {
-  border-left-color: var(--accent);
-  background: var(--surface);
-}
-.demo-weights {
-  background: var(--surface-raised);
 }
 @media (max-width: 760px) {
   .app-main {
@@ -4239,76 +3005,8 @@ input[type="range"],
     font-size: 13px;
     max-width: 270px;
   }
-  .start-card {
-    padding: 22px 20px;
-  }
-  .start-copy h2 {
-    font-size: 24px;
-    max-width: 230px;
-  }
-  .start-copy > p {
-    max-width: 195px;
-    font-size: 12px;
-  }
-  .start-copy .primary {
-    min-height: 46px;
-    font-size: 13px;
-    margin-top: 18px;
-  }
-  .start-caption {
-    max-width: 100%;
-    font-size: 10px;
-  }
-  .start-motif {
-    position: absolute;
-    width: 92px;
-    right: 12px;
-    top: 72px;
-    opacity: 0.8;
-  }
-  .demo-entry {
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
-    margin: 0 0 4px;
-  }
-  .demo-entry > span:last-child {
-    margin-left: 0;
-    max-width: 120px;
-    text-align: right;
-    gap: 5px;
-    font-size: 10px;
-  }
-  .practice-stats {
-    margin-bottom: 26px;
-    padding: 16px 0 0;
-  }
-  .library-title {
-    margin-bottom: 28px;
-  }
-  .library-title > span {
-    max-width: 96px;
-    line-height: 1.5;
-    text-align: right;
-  }
-  .exercise-icon {
-    width: 28px;
-  }
-  .exercise-option {
-    padding: 16px;
-    gap: 14px;
-  }
-  .group-heading {
-    margin-bottom: 14px;
-  }
-  .exercise-groups {
-    gap: 32px;
-  }
   .lesson-heading h1 {
     font-size: 27px;
-  }
-  .lesson-step-label {
-    margin-top: 12px;
   }
   .lesson-footer {
     padding-top: 14px;
@@ -4326,82 +3024,17 @@ input[type="range"],
     padding-left: 18px;
     padding-right: 18px;
   }
-  .start-card {
-    padding: 20px 16px;
-  }
-  .start-motif {
-    width: 68px;
-    right: 10px;
-    top: 76px;
-  }
-  .start-copy > p {
-    max-width: 180px;
-  }
-  .start-copy h2 {
-    font-size: 22px;
-  }
-  .exercise-option {
-    gap: 10px;
-    padding: 14px 12px;
-  }
   .lesson-heading h1 {
     font-size: 25px;
   }
 }
 
-.library-title {
-  margin-top: 26px;
-}
-
 .settings-card > p,
 .lesson-heading p,
-.demo-heading p,
 .sync-help,
 .sync-mic p,
 .sync-measure p {
   color: var(--text-secondary);
-}
-
-/* A quiet, persistent choice between varied practice and repeatable tasks. */
-.practice-choice {
-  margin: 0 0 28px;
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--surface);
-}
-.practice-switch {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 5px;
-  padding: 4px;
-  border-radius: 12px;
-  background: var(--canvas);
-  max-width: 400px;
-}
-.practice-switch button {
-  min-height: 44px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--muted);
-  font-weight: 650;
-}
-.practice-switch button[aria-pressed="true"] {
-  background: var(--action);
-  color: var(--canvas);
-}
-.practice-choice p {
-  font-size: 14px;
-  line-height: 1.6;
-  margin: 14px 0 6px;
-  max-width: 66ch;
-}
-.practice-choice > span {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.6;
-  display: block;
 }
 
 .microphone-check {
@@ -4435,4 +3068,458 @@ input[type="range"],
 }
 .history-notes {
   min-width: 135px;
+}
+
+/* One surface, clear rows, and progressively disclosed detail. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.library-page {
+  max-width: 760px;
+  margin: 0 auto;
+}
+.library-page .page-heading {
+  align-items: center;
+  margin: 22px 0 32px;
+}
+.library-page .page-heading h1 {
+  font-size: 38px;
+  letter-spacing: -1.6px;
+}
+.library-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+.mode-select select {
+  width: auto;
+  min-height: 44px;
+  padding: 9px 30px 9px 12px;
+  border: 0;
+  border-radius: 8px;
+  background-color: var(--surface);
+  font-size: 13px;
+}
+.library-help {
+  border: 0;
+  margin: 0 0 24px;
+}
+.library-help summary {
+  justify-content: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  min-height: 40px;
+  color: var(--text-muted);
+}
+.library-help summary::after {
+  margin-left: 0;
+}
+.library-help > div {
+  max-width: 58ch;
+}
+.exercise-groups {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 34px;
+}
+.exercise-group > h2 {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.03em;
+  margin: 0 0 8px;
+}
+.exercise-list {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+.exercise-option {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 18px;
+  padding: 17px 0;
+  border: 0;
+  border-bottom: 1px solid var(--surface-raised);
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  box-shadow: none;
+}
+.exercise-option + .exercise-option {
+  border-top: 0;
+}
+.exercise-option:last-child {
+  border-bottom: 0;
+}
+.exercise-option:hover {
+  background: transparent;
+}
+.exercise-option:hover strong {
+  color: var(--accent);
+}
+.exercise-copy {
+  flex: 1;
+  min-width: 0;
+}
+.exercise-copy strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 550;
+  line-height: 1.4;
+  color: var(--text-primary);
+  margin: 0;
+}
+.exercise-copy > span {
+  display: block;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin: 4px 0 0;
+}
+.option-chevron {
+  color: var(--text-muted);
+  width: 18px;
+}
+.mobile-header {
+  border: 0;
+}
+.range-chip {
+  border: 0;
+  background: transparent;
+  padding-right: 0;
+  color: var(--text-muted);
+}
+.app-nav a[aria-current="page"] {
+  background: transparent;
+  color: var(--text-primary);
+}
+.app-nav a {
+  color: var(--text-muted);
+}
+.app-nav a svg {
+  stroke-width: 1.6;
+}
+.lesson-header {
+  padding-top: 8px;
+  padding-bottom: 12px;
+}
+.lesson-header .icon-button {
+  border: 0;
+  background: transparent;
+  width: 44px;
+  height: 44px;
+}
+.step-track {
+  height: 3px;
+  gap: 4px;
+}
+.lesson-meta {
+  margin-bottom: 9px;
+  font-size: 12px;
+}
+.lesson-heading {
+  margin: 20px auto 24px;
+}
+.lesson-heading h1 {
+  font-size: 28px;
+  font-weight: 550;
+}
+.lesson-heading p {
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 12px auto 0;
+}
+.practice-lesson:not(.lesson-result) .lesson-heading {
+  min-height: 142px;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.practice-lesson:not(.lesson-result) .lesson-heading h1 {
+  min-height: 0;
+  display: block;
+}
+.practice-lesson .training-stage {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.pitch-lane {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.lane-grid {
+  stroke: var(--surface-raised);
+  stroke-opacity: 0.6;
+}
+.lane-legend {
+  padding-top: 8px;
+  font-size: 11px;
+  gap: 24px;
+}
+.training-status {
+  height: 44px;
+  min-height: 44px;
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+.training-status > svg {
+  display: none;
+}
+.training-status .countdown {
+  width: auto;
+  height: auto;
+  border: 0;
+  background: transparent;
+  font-size: 22px;
+}
+.practice-lesson .microphone-guide {
+  margin-top: 20px;
+  border: 0;
+}
+.practice-lesson .microphone-guide summary {
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.practice-lesson .microphone-guide summary > svg:first-child {
+  display: none;
+}
+.lesson-footer {
+  border-top: 0;
+  background: var(--canvas);
+  backdrop-filter: none;
+  padding-top: 18px;
+  gap: 8px;
+}
+.lesson-footer .microphone-status {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.lesson-footer .monitor-status {
+  font-size: 11px;
+  margin: 0;
+}
+.score-area {
+  margin: 24px 0 32px;
+  gap: 14px;
+}
+.score-value {
+  text-align: center;
+}
+.score-value strong {
+  display: block;
+  font-family: "Manrope Variable", sans-serif;
+  font-size: 76px;
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: -4px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+.score-value > span {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+.result-badge {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.result-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+  padding: 16px 0 0;
+}
+.result-metrics > div:nth-child(n) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+}
+.result-metrics > div > span {
+  font-size: 12px;
+}
+.result-metrics strong {
+  font-size: 20px;
+  font-weight: 500;
+}
+.result-metrics small {
+  font-size: 12px;
+}
+.attempt-detail {
+  border: 0;
+  border-bottom: 1px solid var(--surface-raised);
+  border-radius: 0;
+  padding: 0;
+  margin-top: 12px;
+}
+.attempt-detail > summary {
+  min-height: 52px;
+}
+.metrics-caption {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.recording-player {
+  margin: 0;
+}
+.recording-player .secondary {
+  background: transparent;
+  border: 1px solid var(--line);
+}
+.recording-player .time-progress {
+  height: 2px;
+  margin-top: 10px;
+}
+.saved-status {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin: 14px 0 0;
+}
+.result-links {
+  font-size: 12px;
+}
+.round-results {
+  border: 0;
+  border-radius: 0;
+}
+.round-results > div {
+  padding-left: 0;
+  padding-right: 0;
+}
+.follow-tuner {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding-left: 0;
+  padding-right: 0;
+}
+.follow-info {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 12px;
+}
+.follow-info > svg {
+  display: none;
+}
+.follow-notes svg {
+  display: none;
+}
+.settings-card {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  border-bottom: 1px solid var(--surface-raised);
+  padding: 24px 0;
+  margin: 0;
+}
+.settings-section-label {
+  margin-top: 40px;
+  color: var(--text-muted);
+}
+.history-chart {
+  border: 0;
+  background: transparent;
+  padding-left: 0;
+  padding-right: 0;
+}
+.metric-tabs {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  gap: 4px;
+}
+.metric-tabs button {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+.metric-tabs button.selected {
+  background: transparent;
+  border-color: var(--accent);
+  box-shadow: none;
+  color: var(--text-primary);
+}
+@media (max-width: 760px) {
+  .library-page .page-heading {
+    margin: 18px 0 28px;
+  }
+  .library-page .page-heading h1 {
+    font-size: 32px;
+  }
+  .exercise-groups {
+    gap: 28px;
+  }
+  .exercise-option {
+    padding: 16px 0;
+  }
+  .exercise-copy strong {
+    font-size: 15px;
+  }
+  .app-nav a[aria-current="page"] {
+    background: transparent;
+  }
+  .lesson-heading {
+    margin: 14px auto 18px;
+  }
+  .lesson-heading h1 {
+    font-size: 26px;
+  }
+  .practice-lesson:not(.lesson-result) .lesson-heading {
+    min-height: 142px;
+  }
+  .result-metrics > div > span {
+    grid-column: auto;
+    text-align: left;
+  }
+  .score-value strong {
+    font-size: 72px;
+  }
+}
+@media (max-width: 360px) {
+  .lesson-heading h1 {
+    font-size: 24px;
+  }
+  .practice-lesson:not(.lesson-result) .lesson-heading {
+    min-height: 150px;
+  }
+  .library-toolbar {
+    font-size: 13px;
+  }
+}
+
+.recording-player {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
 }

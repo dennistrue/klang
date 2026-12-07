@@ -18,7 +18,7 @@ Udviklingsserver: port 3000. Mikrofonen kræver HTTPS eller localhost. På iPhon
 
 ## Visuel retning
 
-Se [DESIGN.md](DESIGN.md) for analyse og principper. Kul/grafit og varme hvide handlinger holder brugerfladen rolig; champagne viser reference og mint viser stemmen. Paletten er samlet øverst i `src/styles.css` og genbruges af grafer, demo og PWA-ikon.
+Se [DESIGN.md](DESIGN.md) for analyse og principper. Øvelsesmenuen er en enkel liste i tre grupper med kompakt valg af træningsform. Resultater viser score og genafspilning først; målinger, kurve og scoringsforklaring findes under “Målinger og toneforløb”. Demoen er fjernet, og tidligere demolinks åbner øvelsesmenuen. Kul/grafit og varme hvide handlinger holder brugerfladen rolig; champagne viser reference og mint viser stemmen. Paletten er samlet øverst i `src/styles.css` og genbruges af grafer og PWA-ikon.
 
 ## Arkitektur
 
@@ -48,17 +48,9 @@ React + TypeScript + Vite. Web Audio afspiller optagede klavertoner som referenc
 
 Alle toner ligger inden for brugerens register. Registeret skal spænde over mindst syv halvtoner; MIDI 36–84 understøttes som grænser. **Nye forløb** er standard for alle elleve øvelser med score. Hver runde trækker fem unikke forløb uden tilbagelægning: enkelttoner fra fem bånd i registeret, små intervaller på 1–3 halvtoner, større intervaller på 4–7, og tre-/femtonemelodier med både stigende, faldende og vendende bevægelser. Melodier dannes som bevægelser i en dur-/molskalas fem første toner, højst en kvint i omfang og højst fire halvtoner pr. spring. Mønstrene transponeres gennem registeret. Rækkefølgen blandes. De seneste 20 gennemførte forløb i øvelsestypen samt den netop afsluttede runde undgås, når der findes alternativer i den aktuelle kategori. Et smalt register kan nødvendiggøre gentagelser. Generatoren bruger endelige kandidatlister og kan ikke sidde fast i en genforsøgsløkke. Tempo og varighed bevares for øvelsestypen.
 
-**Faste forløb** bevarer den oprindelige bank på fem forløb i blandet rækkefølge. Samme register giver samme opgaver og historiknøgler. Valget gemmes lokalt. Introøvelsen uden score og demoen bruger fortsat deres fem faste toner/eksempler. **Prøv igen** og referenceafspilning ændrer aldrig den aktuelle opgave; først **Næste forløb** eller **Ny runde** skifter toner.
+**Faste forløb** bevarer den oprindelige bank på fem forløb i blandet rækkefølge. Samme register giver samme opgaver og historiknøgler. Valget gemmes lokalt. Introøvelsen uden score bruger fortsat fem faste toner. **Prøv igen** og referenceafspilning ændrer aldrig den aktuelle opgave; først **Næste forløb** eller **Ny runde** skifter toner.
 
 Alle gennemførte forsøg gemmes straks, også ved en afbrudt runde. Rundens afslutning viser gennemsnittet af det seneste forsøg i hvert forløb; selve rundesammendraget er midlertidigt. Nye forsøg gemmer træningsform, register og generatorversion. Historikken kan vise en beskrivende tendens på tværs af varierede forløb med samme øvelsestype, register, generatorversion, scoringversion, medhør og kalibrering. Forskellig sværhedsgrad kan påvirke tendensen; den er ikke en test på identiske opgaver. Alle forsøg kan stadig vælges efter præcise toner, varighed og måleopsætning. Ældre historik og sammenligningsnøgler bevares. Noteetiketter bruger international notation (B = dansk H).
-
-## Automatisk demo
-
-Åbn `#demo` eller vælg **Se Klang i aktion** i øvelsesmenuen. Ét tryk starter en cirka ét minut lang rundvisning: vedvarende tone → klaverreference → simuleret sang med tonebane → beregnet score og genafspilning → registertest → historik. Man kan pause/genoptage, slå lyden fra, springe mellem kapitler og vælge alle elleve øvelsestyper, deres fem forløb og fem forskellige typer simuleret sang.
-
-Demoen genbruger de rigtige klaversamples, tonebanen, pitchgrafen, scoringfunktionen og historikvisningen. Pitchinput og historik er tydeligt markerede eksempeldata; den syntetiske, harmoniske stemme er ikke en optagelse af en person. Registereksemplet bruger C3–C5, og øvelserne bruger et fast demoregister G3–G4. Egne resultater og indstillinger ændres ikke. Medhør og udstyrets reelle forsinkelse kan ikke vurderes i demoen. De fire øvelser med klaverstøtte kan også vælges i demoen.
-
-`src/core/demo.ts` genererer reproducerbare pitchforløb, eksempelresultater og en midlertidig WAV. `src/core/demoPlayer.ts` kan kun afspille lyd; den har ingen mikrofon- eller lagringsadgang. Afspilning og animation deler ét AudioContext-ur. Pause stopper begge, skift til baggrunden pauser automatisk, og exit rydder lydkilder og Blob-URL. Demoen fungerer også offline efter caching.
 
 ## Trin 0 og medhør
 
@@ -80,7 +72,7 @@ Fire bedømte typer er tilføjet: **Hold tonen med klaveret**, **To toner med kl
 
 Indstillinger → **Synk lyd og pitch** (`#synk`) har tre trin:
 
-1. **Lytning:** afspil gentagne testlyde, og justér det visuelle blink manuelt, til lyd og lys passer sammen. Denne værdi bruges til reference, genafspilning og demo.
+1. **Lytning:** afspil gentagne testlyde, og justér det visuelle blink manuelt, til lyd og lys passer sammen. Denne værdi bruges til reference og genafspilning.
 2. **Under sang:** gentag justeringen med mikrofonen åben, fordi Bluetooth/iOS kan ændre lydprofil og forsinkelse. Medhør er slukket under kalibrering.
 3. **Mikrofon:** hold en ørekop tæt ved den aktive mikrofon. Fem korte sweeps måler den samlede vej fra afspilning til opsamlet lyd. Den manuelle værdi fra trin 2 trækkes fra for at estimere mikrofonens forsinkelse. Den aktive mikrofon og et niveaumeter vises i trin 2; mikrofonen kan sidde i telefonen, ledningen eller headsettet. Lyden skal kunne afspilles uden automatisk pause, mens ørekoppen er ved mikrofonen.
 
@@ -128,9 +120,9 @@ Sammenligningsnøglen indeholder scoringversion, øvelse, måltoner, varigheder 
 
 ## Tests
 
-`npm test`: 212 tests, inklusive rene og harmoniske toner over hele registeret ved 44,1/48 kHz, detuning, baggrundsstøj, tavshed, ugyldige signaler, monotonicitet, oktavfejl, manglende toner, frame-duplikater, ansats, stabilitet, registergrænser og lagringsfejl. Rundevarianter testes for alle understøttede registerkombinationer, unikhed og uændrede historiknøgler. Registermålingen testes med vibrato, oktavudfald, glid, tavshed, utilstrækkelig dækning og ugyldige data. End-to-end algoritmetests går fra syntetiske bølgeformer gennem sampleopsamling og Pitchy til melodiscore. De kontrollerer også delvise slutpakker, alle toner helt til slutningen, og at ægte tavshed ikke fyldes ud.
+`npm test`: 199 algoritmetests, inklusive rene og harmoniske toner over hele registeret ved 44,1/48 kHz, detuning, baggrundsstøj, tavshed, ugyldige signaler, monotonicitet, oktavfejl, manglende toner, frame-duplikater, ansats, stabilitet, registergrænser og lagringsfejl. Rundevarianter testes for alle understøttede registerkombinationer, unikhed og uændrede historiknøgler. Registermålingen testes med vibrato, oktavudfald, glid, tavshed, utilstrækkelig dækning og ugyldige data. End-to-end algoritmetests går fra syntetiske bølgeformer gennem sampleopsamling og Pitchy til melodiscore. De kontrollerer også delvise slutpakker, alle toner helt til slutningen, og at ægte tavshed ikke fyldes ud.
 
-`npm run test:e2e`: 34 browserforløb i Chromium med syntetisk mikrofon via Web Audio (ægte analyser/pitchdetektor/scoring), 8 browserforløb dækker øvelsesmenu → lyt → syng → resultat, gentagelse og næste forløb, mikrofonafvisning, stop og browserens tilbageknap (med kontrol af frigivet mikrofon), bevarelse af V1-historik, offline/reload på øvelsesruter, responsive størrelser fra 320 px til desktop og runtimefejl. Installer Chromium med `npx playwright install chromium` eller brug `/usr/bin/chromium` lokalt. CI installerer Playwrights Chromium.
+`npm run test:e2e`: 31 browserforløb i Chromium med syntetisk mikrofon via Web Audio (ægte analyser/pitchdetektor/scoring), 8 browserforløb dækker øvelsesmenu → lyt → syng → resultat, gentagelse og næste forløb, mikrofonafvisning, stop og browserens tilbageknap (med kontrol af frigivet mikrofon), bevarelse af V1-historik, offline/reload på øvelsesruter, responsive størrelser fra 320 px til desktop og runtimefejl. Installer Chromium med `npx playwright install chromium` eller brug `/usr/bin/chromium` lokalt. CI installerer Playwrights Chromium.
 
 Fire ekstra browserforløb kontrollerer klaverafspilning uden oscillatorer, at alle toner stopper ved referenceafslutningen, at alle 49 MIDI-toner fra C2 til C6 kan renderes offline inden for 12 cents i et tidligt stabilt målevindue, genforsøg efter en lydfilfejl og afbrydelse under indlæsning.
 
@@ -139,8 +131,6 @@ Fire yderligere browserforløb dækker en komplet runde offline med fem særskil
 Tre yderligere browserforløb dækker en stabil tone under 650 ms UI-blokering, 100 % tonedækning, lokal genafspilning med korrekt pitch og varighed offline, Safari-audiosessionens skift (mock), bevaret tonebane med bevægelse mod fast markør samt gemt lydstyrke.
 
 Fem yderligere browserforløb dækker intro og medhør: vedvarende klavertone offline, visning af den faktiske mikrofonlabel og fjernelse ved stop, uafhængig detektion af en anden sunget tone, justering og afbrydelse af medhør, toneskift uden ny mikrofonadgang, nulstilling ved genåbning og skift af lydudstyr samt adskilte historikker med samme score for samme mikrofoninput. Alle 49 understøttede klavertoner renderes over loopovergange og kontrolleres for pitch og klarhed; afbrydelse under sampleindlæsning må aldrig starte forsinket lyd. Unit-tests kontrollerer loopovergange i fem registre, kontinuerlig opsamling og bagudkompatible historiknøgler.
-
-Tre browserforløb kontrollerer demoens automatiske rundvisning, pause/genoptagelse, lyd fra, genafspilning, valg af scenarier og forløb, mobilbredder og offlinebrug. Mikrofonkald og skrivning til localStorage er blokeret under demotestene, så selv et utilsigtet forsøg fejler. De tester også lydfilfejl og afbrydelse under indlæsning. Unit-tests dækker meningsfulde demoscenarier for alle øvelser, sammenlignelig eksempelhistorik og syntetisk genafspilning med korrekt pitch, varighed og ægte huller.
 
 Fire browserforløb tester lydkalibrering og klaverstøtte: separate afspilnings-/mikrofontests, akustisk loopback gennem Web Audio og AudioWorklet, lagring og deaktivering ved udstyrsskift, afvisning og afbrydelse af dårlige målinger, samt et to-toneforløb med 620 ms kunstig samlet output-/inputforsinkelse. Det korrigerede forsøg skal få mindst 94 point og forbedres med over 15 point i forhold til samme forsinkede input uden korrektion. En separat kontrol måler, at en 400 ms outputjustering også flytter referencegrafens ankomst. Unit-tests dækker 0–1.100 ms forsinkelse ved 44,1/48 kHz, støj, ekko, mistede testlyde, forkert timing, lagring og adskilte historiknøgler.
 

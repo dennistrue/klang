@@ -1,17 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  Check,
   ChevronDown,
   Headphones,
   Mic,
   Play,
   RotateCcw,
   Square,
-  Trophy,
   X,
-  Target,
-  Waves,
-  Zap,
   CircleHelp,
 } from "lucide-react";
 import {
@@ -107,7 +102,6 @@ export function Lesson({
       : phase === "ready" || phase === "permission"
         ? "ready"
         : phase;
-  const step = screen === "listen" ? 1 : screen === "result" ? 3 : 2;
   useEffect(() => {
     if (screen !== "result")
       setPrevious(history.filter((a) => a.key === practice.key));
@@ -140,13 +134,7 @@ export function Lesson({
           ? "Klar, parat …"
           : screen === "singing"
             ? "Lad stemmen finde tonen"
-            : result!.coverage < 0.3
-              ? "Lad os prøve igen"
-              : result!.score >= 85
-                ? "Den sad lige i tonen!"
-                : result!.score >= 60
-                  ? "Godt på vej!"
-                  : "Et skridt videre";
+            : "Dit resultat";
   function retry() {
     setPrevious(matching());
     reset();
@@ -189,37 +177,26 @@ export function Lesson({
               />
             ))}
           </div>
-          <div className="lesson-step-label">
-            {["Lyt", "Syng", "Resultat"].map((label, i) => (
-              <span
-                key={label}
-                aria-current={i + 1 === step ? "step" : undefined}
-              >
-                {label}
-              </span>
-            ))}
-          </div>
         </div>
       </header>
       <main className="lesson-main">
         <div className="lesson-screen">
           <div className="lesson-heading">
-            <span className="eyebrow">
-              {step === 1
-                ? `${context.mode === "varied" ? "NYE FORLØB" : "FASTE FORLØB"} · FØRST LYTTER DU`
-                : step === 2
-                  ? "SÅ SYNGER DU"
-                  : "DIT RESULTAT"}
-            </span>
             <h1 ref={heading} tabIndex={-1}>
               {title}
             </h1>
-            <p>
+            <p
+              className={
+                screen === "result" && result!.coverage >= 0.3
+                  ? "sr-only"
+                  : undefined
+              }
+            >
               {screen !== "result"
                 ? exercise.instruction
                 : result!.coverage < 0.3
                   ? "Vi hørte kun lidt af din stemme. Prøv en tydelig “ah” tættere på mikrofonen."
-                  : "Lidt øvelse ad gangen gør en forskel."}
+                  : "Lyt til din sang, eller fortsæt til næste forløb."}
             </p>
           </div>
           {screen !== "result" && (
@@ -254,17 +231,7 @@ export function Lesson({
                       <Headphones size={20} />
                       <span>Lyt, mens tonerne passerer linjen.</span>
                     </>
-                  ) : screen === "ready" ? (
-                    <>
-                      <Mic size={20} />
-                      <span>Din tur. Samme bane, din stemme.</span>
-                    </>
-                  ) : (
-                    <>
-                      <Headphones size={20} />
-                      <span>Lyt først. Syng derefter.</span>
-                    </>
-                  )}
+                  ) : null}
                 </div>
                 <PitchLane
                   targets={targets}
@@ -278,118 +245,90 @@ export function Lesson({
                         ? -3
                         : time
                   }
-                  listening={screen === "listen"}
                   inputDelayMs={practice.sync.inputMs}
                 />
-                <div className="note-chips" aria-label="Måltoner">
-                  {targets.map((t, i) => (
-                    <span key={i}>{noteName(t.midi)}</span>
-                  ))}
-                </div>
-                <div className="training-duration">
-                  {durationOf(targets).toLocaleString("da-DK")} sekunder · Følg
-                  tonerne fra højre mod venstre
-                </div>
               </div>
-              {screen === "listen" && <ScoringInfo exercise={exercise} />}
               {screen === "ready" && <MicrophoneGuide />}
             </>
           )}
           {screen === "result" && result && (
             <div className="result">
               <div className="score-area">
-                <div
-                  className="score-ring"
-                  style={{
-                    background: `conic-gradient(var(--accent) ${result.score * 3.6}deg, var(--line) 0deg)`,
-                  }}
-                >
-                  <div>
-                    <strong>{result.score}</strong>
-                    <span>af 100 point</span>
-                  </div>
+                <div className="score-value">
+                  <strong>{result.score}</strong>
+                  <span>af 100 point</span>
                 </div>
                 {record ? (
-                  <span className="result-badge">
-                    <Trophy size={15} /> Din bedste score!
-                  </span>
+                  <span className="result-badge">Din bedste score</span>
                 ) : improvement !== null ? (
                   <span className="result-badge">
                     {improvement > 0 ? "+" : ""}
                     {improvement} point siden sidst
                   </span>
-                ) : (
-                  <span className="result-badge">
-                    <Check size={15} /> Dit første forsøg med disse toner
-                  </span>
-                )}
+                ) : null}
               </div>
-              <div className="result-metrics">
-                <div>
-                  <Target size={18} />
-                  <span>Præcision</span>
-                  <strong>
-                    {fmt(result.accuracyCents)}
-                    <small> cents</small>
-                  </strong>
-                </div>
-                <div>
-                  <Waves size={18} />
-                  <span>Stabilitet</span>
-                  <strong>
-                    {fmt(result.stabilityCents)}
-                    <small> cents</small>
-                  </strong>
-                </div>
-                <div>
-                  <Zap size={18} />
-                  <span>Toneansats</span>
-                  <strong>
-                    {fmt(result.onsetCents)}
-                    <small> cents</small>
-                  </strong>
-                </div>
-                <div>
-                  <Mic size={18} />
-                  <span>Tonedækning</span>
-                  <strong>
-                    {fmt(result.coverage * 100)}
-                    <small> %</small>
-                  </strong>
-                </div>
-              </div>
-              <p className="metrics-caption">
-                Lavere cents er bedre · Højere dækning er bedre
-              </p>
               {recording && (
                 <div className="recording-player">
                   <button className="secondary full" onClick={replay}>
                     {replaying ? <Square size={18} /> : <Play size={18} />}
                     {replaying ? "Stop din sang" : "Hør din sang"}
                   </button>
-                  <div
-                    className="time-progress"
-                    role="progressbar"
-                    aria-label="Afspilning af din sang"
-                    aria-valuemin={0}
-                    aria-valuemax={durationOf(targets)}
-                    aria-valuenow={replayTime}
-                  >
-                    <span
-                      style={{
-                        width: `${(replayTime / durationOf(targets)) * 100}%`,
-                      }}
-                    />
-                  </div>
-                  <p>
-                    Kun på denne enhed. Optagelsen slettes, når du går videre.
-                  </p>
+                  {(replaying || replayTime > 0) && (
+                    <div
+                      className="time-progress"
+                      role="progressbar"
+                      aria-label="Afspilning af din sang"
+                      aria-valuemin={0}
+                      aria-valuemax={durationOf(targets)}
+                      aria-valuenow={replayTime}
+                    >
+                      <span
+                        style={{
+                          width: `${(replayTime / durationOf(targets)) * 100}%`,
+                        }}
+                      />
+                    </div>
+                  )}
                 </div>
               )}
               <details className="attempt-detail">
                 <summary>
-                  Se dit toneforløb <ChevronDown size={17} />
+                  Målinger og toneforløb <ChevronDown size={17} />
                 </summary>
+                <div className="result-metrics">
+                  <div>
+                    <span>Præcision</span>
+                    <strong>
+                      {fmt(result.accuracyCents)}
+                      <small> cents</small>
+                    </strong>
+                  </div>
+                  <div>
+                    <span>Stabilitet</span>
+                    <strong>
+                      {fmt(result.stabilityCents)}
+                      <small> cents</small>
+                    </strong>
+                  </div>
+                  <div>
+                    <span>Toneansats</span>
+                    <strong>
+                      {fmt(result.onsetCents)}
+                      <small> cents</small>
+                    </strong>
+                  </div>
+                  <div>
+                    <span>Tonedækning</span>
+                    <strong>
+                      {fmt(result.coverage * 100)}
+                      <small> %</small>
+                    </strong>
+                  </div>
+                </div>
+                <p className="metrics-caption">
+                  Lavere cents er bedre · Højere dækning er bedre
+                </p>
+
                 <PitchChart
                   targets={targets}
                   frames={frames}
@@ -399,9 +338,7 @@ export function Lesson({
                 <ScoringInfo exercise={exercise} />
               </details>
               <p className="saved-status" role="status">
-                {saveWarning
-                  ? "Resultatet er ikke gemt."
-                  : "Gemt på din enhed. Godt sunget."}
+                {saveWarning ? "Resultatet er ikke gemt." : "Gemt på din enhed"}
               </p>
             </div>
           )}
@@ -419,12 +356,14 @@ export function Lesson({
       </main>
       <footer className="lesson-footer">
         <MicrophoneStatus name={practice.microphone} />
-        {screen !== "result" && (
-          <p className="monitor-status">
-            Medhør: {practice.monitoring ? "Til · brug hovedtelefoner" : "Fra"}
-            {practice.sync.enabled && " · Lydsynk aktiv"}
-          </p>
-        )}
+        {screen !== "result" &&
+          (practice.monitoring || practice.sync.enabled) && (
+            <p className="monitor-status">
+              Medhør:{" "}
+              {practice.monitoring ? "Til · brug hovedtelefoner" : "Fra"}
+              {practice.sync.enabled && " · Lydsynk aktiv"}
+            </p>
+          )}
         {screen === "listen" &&
           (phase === "reference" ? (
             <button className="secondary full" onClick={reset}>
@@ -498,13 +437,6 @@ export function Lesson({
               </button>
             </div>
           </>
-        )}
-        {screen === "listen" && (
-          <p>
-            {exercise.accompanied
-              ? "Du lytter først. Derefter spiller klaveret med."
-              : "Du lytter først. Derefter synger du selv."}
-          </p>
         )}
       </footer>
     </div>

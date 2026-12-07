@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, RotateCcw, Trophy, X } from "lucide-react";
+import { RotateCcw, X } from "lucide-react";
 import { EXERCISES, noteName } from "../core/exercises";
 import type { Exercise, VoiceRange, Target } from "../core/exercises";
 import { makeRound, ROUND_LENGTH } from "../core/rounds";
@@ -105,7 +105,6 @@ export function PracticeRound({
       </header>
       <main className="lesson-main">
         <div className="lesson-heading">
-          <span className="eyebrow">FEM FORLØB. GODT ARBEJDE.</span>
           <h1>Runden er gennemført!</h1>
           <p>
             {mode === "varied"
@@ -114,25 +113,14 @@ export function PracticeRound({
           </p>
         </div>
         <div className="score-area">
-          <Trophy size={30} />
-          <div
-            className="score-ring"
-            style={{
-              background: `conic-gradient(var(--accent) ${score * 3.6}deg, var(--line) 0deg)`,
-            }}
-          >
-            <div>
-              <strong>{score}</strong>
-              <span>i gennemsnit</span>
-            </div>
+          <div className="score-value">
+            <strong>{score}</strong>
+            <span>i gennemsnit / 100</span>
           </div>
         </div>
         <div className="round-results">
           {completed.map((c, i) => (
             <div key={i}>
-              <span className="round-result-number">
-                <Check size={16} />
-              </span>
               <div>
                 <strong>Forløb {i + 1}</strong>
                 <span>
@@ -148,10 +136,6 @@ export function PracticeRound({
         </div>
         <p className="metrics-caption">
           Gennemsnittet bruger dit seneste forsøg i hvert forløb.
-          <br />
-          {mode === "varied"
-            ? "Se tendensen i varieret træning, eller sammenlign helt ens forløb i historikken."
-            : "I historikken sammenlignes ens toneforløb hver for sig."}
         </p>
       </main>
       <footer className="lesson-footer">

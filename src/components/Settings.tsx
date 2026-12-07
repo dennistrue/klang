@@ -128,9 +128,7 @@ export function Settings({
     <section className="settings-page page-enter">
       <div className="page-heading">
         <div>
-          <span className="eyebrow">DIN OPSÆTNING</span>
           <h1>Indstillinger</h1>
-          <p>Et behageligt leje er en god begyndelse.</p>
         </div>
       </div>
       <div className="settings-section-label">Din stemme</div>

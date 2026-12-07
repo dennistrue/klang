@@ -24,8 +24,8 @@ test("new practice is default; retry keeps notes, next varies, and both history 
   });
   await page.goto("./");
   await expect(
-    page.getByRole("button", { name: "Nye forløb", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
+    page.getByRole("combobox", { name: "Træningsform", exact: true }),
+  ).toHaveValue("varied");
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
@@ -34,7 +34,7 @@ test("new practice is default; retry keeps notes, next varies, and both history 
   await page
     .getByRole("button", { name: "Vælg Find en tone", exact: true })
     .click();
-  const original = await page.locator(".note-chips").innerText();
+  const original = await page.locator(".lane-note text").allTextContents();
   for (let i = 0; i < 3; i++) {
     await page
       .getByRole("button", { name: "Afspil reference", exact: true })
@@ -45,18 +45,22 @@ test("new practice is default; retry keeps notes, next varies, and both history 
     await page.getByRole("button", { name: "Syng nu", exact: true }).click();
     await expect(page.locator(".result")).toBeVisible({ timeout: 12000 });
     expect(
-      Number(await page.locator(".score-ring strong").textContent()),
+      Number(await page.locator(".score-value strong").textContent()),
     ).toBeGreaterThanOrEqual(95);
     if (i === 0) {
       await page
         .getByRole("button", { name: "Prøv igen", exact: true })
         .click();
-      await expect(page.locator(".note-chips")).toHaveText(original);
+      expect(await page.locator(".lane-note text").allTextContents()).toEqual(
+        original,
+      );
     } else if (i === 1) {
       await page
         .getByRole("button", { name: "Næste forløb", exact: true })
         .click();
-      expect(await page.locator(".note-chips").innerText()).not.toBe(original);
+      expect(
+        await page.locator(".lane-note text").allTextContents(),
+      ).not.toEqual(original);
     }
   }
   const saved = await page.evaluate(() =>
@@ -80,11 +84,13 @@ test("new practice is default; retry keeps notes, next varies, and both history 
     .selectOption(saved[0].key);
   await expect(page.locator("tbody tr")).toHaveCount(2);
   await page.getByRole("link", { name: "Øvelser", exact: true }).click();
-  await page.getByRole("button", { name: "Faste forløb", exact: true }).click();
+  await page
+    .getByRole("combobox", { name: "Træningsform", exact: true })
+    .selectOption("fixed");
   await page.reload();
   await expect(
-    page.getByRole("button", { name: "Faste forløb", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
+    page.getByRole("combobox", { name: "Træningsform", exact: true }),
+  ).toHaveValue("fixed");
 });
 
 test("microphone check shows actual input and stops automatically, on exit and when backgrounded", async ({

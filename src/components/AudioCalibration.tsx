@@ -137,7 +137,6 @@ export function AudioCalibration({ onExit }: { onExit: () => void }) {
       </header>
       <main className="lesson-main">
         <div className="lesson-heading">
-          <span className="eyebrow">DINE HOVEDTELEFONER. DIN TIMING.</span>
           <h1>
             {step === 0
               ? "Få lys og lyd til at mødes"

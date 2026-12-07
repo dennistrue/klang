@@ -75,11 +75,9 @@ export function History({
     <section className="history-page">
       <div className="section-heading">
         <div>
-          <span className="eyebrow">TRÆNING OVER TID</span>
           <h1>Din udvikling</h1>
-          <p>Se tendensen i din træning, eller sammenlign ens toneforløb.</p>
+          <p>Score og målinger over tid.</p>
         </div>
-        <ChartNoAxesCombined size={40} strokeWidth={1} />
       </div>
       <div className="history-controls">
         <label>

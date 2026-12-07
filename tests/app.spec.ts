@@ -32,6 +32,16 @@ test("exercise menu, dedicated lesson and persistent register at mobile sizes", 
     page.getByRole("heading", { name: "Find tonen." }),
   ).toBeVisible();
   await expect(page.locator(".exercise-option")).toHaveCount(12);
+  await expect(
+    page.getByRole("link", { name: /Se Klang i aktion/ }),
+  ).toHaveCount(0);
+  await page.goto("./#demo");
+  await expect(
+    page.getByRole("heading", { name: "Find tonen.", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Start demo", exact: true }),
+  ).toHaveCount(0);
   for (const width of [1440, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await assertFits(page);
@@ -48,7 +58,7 @@ test("exercise menu, dedicated lesson and persistent register at mobile sizes", 
   await expect(
     page.getByRole("heading", { name: "Lyt til tonerne" }),
   ).toBeVisible();
-  await expect(page.locator(".note-chips span")).toHaveCount(5);
+  await expect(page.locator(".lane-note text")).toHaveCount(5);
   await expect(page.getByRole("navigation")).toHaveCount(0);
   await expect(page.locator(".exercise-option")).toHaveCount(0);
   await page.getByRole("button", { name: "Afslut øvelse" }).click();
@@ -94,13 +104,18 @@ test("listen, sing, result, repeat and next are separate steps with real audio s
   // Capture the result after timing-sensitive pitch collection has finished instead.
   await expect(page.locator(".result")).toBeVisible({ timeout: 10000 });
   expect(
-    Number(await page.locator(".score-ring strong").textContent()),
+    Number(await page.locator(".score-value strong").textContent()),
   ).toBeGreaterThanOrEqual(95);
   await page.screenshot({
     path: "test-results/result-mobile.png",
     fullPage: true,
     animations: "disabled",
   });
+  await expect(page.locator(".result-metrics")).not.toBeVisible();
+  await page.locator(".attempt-detail > summary").click();
+  await expect(page.locator(".result-metrics")).toBeVisible();
+  await expect(page.locator(".result-metrics")).toContainText("Tonedækning");
+  await page.locator(".attempt-detail > summary").click();
   await page.getByRole("button", { name: "Prøv igen" }).click();
   await expect(
     page.getByRole("heading", { name: "Lyt til tonen" }),

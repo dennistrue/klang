@@ -107,24 +107,17 @@ export function FollowTone({
         </button>
         <div className="lesson-progress">
           <div className="lesson-meta">
-            <span>Trin 0 · Syng med tonen</span>
+            <span>Syng med tonen</span>
             <span>Dit eget tempo</span>
-          </div>
-          <div className="step-track">
-            <span className="filled" />
           </div>
         </div>
       </header>
       <main className="lesson-main">
         <div className="lesson-heading">
-          <span className="eyebrow">FIND STEMMEN, MENS DU LYTTER</span>
           <h1 ref={heading} tabIndex={-1}>
             Syng med tonen
           </h1>
-          <p>
-            Klavertonen bliver ved. Syng en rolig “ah”, og lad stemmen finde hen
-            til den. Du bestemmer selv, hvornår du er klar til næste tone.
-          </p>
+          <p>Lyt til klaveret, og find tonen med en rolig “ah”.</p>
         </div>
         <section
           className={`follow-tuner ${onPitch ? "on-pitch" : ""}`}
@@ -212,10 +205,7 @@ export function FollowTone({
         <MicrophoneStatus name={microphone} />
         <div className="follow-info">
           <Headphones size={20} />
-          <p>
-            Brug hovedtelefoner, så mikrofonen hører din stemme og ikke
-            klaveret. Dette er fri øvelse uden score eller lagring.
-          </p>
+          <p>Brug hovedtelefoner, så klaveret ikke måles som din stemme.</p>
         </div>
         <MonitoringControls compact />
         <MicrophoneGuide />

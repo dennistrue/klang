@@ -9,13 +9,11 @@ export function PitchLane({
   targets,
   frames,
   time,
-  listening = false,
   inputDelayMs = 0,
 }: {
   targets: Target[];
   frames: PitchFrame[];
   time: number;
-  listening?: boolean;
   inputDelayMs?: number;
 }) {
   const clip = useId();
@@ -51,10 +49,6 @@ export function PitchLane({
   const rows = Array.from({ length: high - low + 1 }, (_, i) => low + i);
   return (
     <div className={`pitch-lane ${onPitch ? "on-pitch" : ""}`}>
-      <div className="lane-caption">
-        <span>{listening ? "LYT TIL KLAVERET" : "RAM TONEN VED LINJEN"}</span>
-        <span>←</span>
-      </div>
       <svg
         viewBox="0 0 430 315"
         role="img"

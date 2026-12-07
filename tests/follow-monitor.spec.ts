@@ -445,16 +445,16 @@ test("graded attempts with and without medhør keep the same accuracy and separa
     await page
       .getByRole("button", { name: "Vælg Find en tone", exact: true })
       .click();
-    await expect(page.locator(".monitor-status")).toContainText(
-      enabled ? "Til" : "Fra",
-    );
+    if (enabled)
+      await expect(page.locator(".monitor-status")).toContainText("Til");
+    else await expect(page.locator(".monitor-status")).toHaveCount(0);
     await page
       .getByRole("button", { name: "Afspil reference", exact: true })
       .click();
     await page.getByRole("button", { name: "Syng nu", exact: true }).click();
     await expect(page.locator(".result")).toBeVisible({ timeout: 10000 });
     expect(
-      Number(await page.locator(".score-ring strong").textContent()),
+      Number(await page.locator(".score-value strong").textContent()),
     ).toBeGreaterThanOrEqual(98);
     await page.getByRole("button", { name: "Afslut øvelse" }).click();
     await page
