@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, Download, Smartphone, Trash2, ShieldCheck } from "lucide-react";
+import { Check, Download, Smartphone, Trash2, ShieldCheck } from "./Icons";
 import { RANGE_PRESETS, noteName } from "../core/exercises";
 import type { VoiceRange } from "../core/exercises";
 import { saveRange, clearHistory, exportHistory } from "../core/storage";
@@ -351,10 +351,10 @@ export function Settings({
       <section className="settings-card">
         <div className="settings-title">
           <Smartphone size={22} />
-          <h2>Klang på din hjemmeskærm</h2>
+          <h2>Sonra på din hjemmeskærm</h2>
         </div>
         <p>
-          Åbn Klang i Safari på din iPhone. Tryk på Del, og vælg “Føj til
+          Åbn Sonra i Safari på din iPhone. Tryk på Del, og vælg “Føj til
           hjemmeskærm”. Efter første indlæsning kan du også træne uden internet.
           Nye versioner vises som “Opdater appen”, når du er tilbage i menuen.
         </p>

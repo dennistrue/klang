@@ -9,7 +9,7 @@ import {
   RotateCcw,
   Square,
   X,
-} from "lucide-react";
+} from "./Icons";
 import { AudioEngine, audioError } from "../core/audio";
 import { hzToMidi, noteName } from "../core/exercises";
 import type { VoiceRange } from "../core/exercises";

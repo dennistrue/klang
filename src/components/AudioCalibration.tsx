@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, Headphones, Play, Square, X } from "lucide-react";
+import { ArrowRight, Check, Headphones, Play, Square, X } from "./Icons";
 import { AudioEngine, audioError } from "../core/audio";
 import { inputDelay } from "../core/calibration";
 import type { DelayMeasurement } from "../core/calibration";

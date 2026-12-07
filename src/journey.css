@@ -45,8 +45,25 @@ h3 {
 .primary:active {
   box-shadow: 0 1px 0 #7360a1;
 }
-.brand > svg {
+.brand {
+  gap: 10px;
+}
+.brand > .sonra-mark {
   color: var(--accent);
+  flex-shrink: 0;
+}
+.brand > .sonra-wordmark {
+  color: var(--text-primary);
+  width: 113px;
+  height: 32px;
+}
+.skill-glyph {
+  display: block;
+  flex-shrink: 0;
+}
+.app-nav [data-sonra-icon] {
+  width: 25px;
+  height: 25px;
 }
 .app-nav a[aria-current="page"] {
   background: #302c46;
@@ -87,58 +104,11 @@ h3 {
   border: 1px solid #49425f;
 }
 .daily-art {
-  position: relative;
-  height: 100px;
-  margin: 0 0 25px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-left: 9px;
-}
-.daily-art i {
   display: block;
-  width: 32px;
-  border-radius: 13px;
-  transform: rotate(-8deg);
-  background: #ab95dc;
-  height: 42px;
-  box-shadow: 0 5px 0 #63527f;
-}
-.daily-art i:nth-child(2) {
-  height: 72px;
-  background: #769fd0;
-  box-shadow: 0 5px 0 #4e6b95;
-}
-.daily-art i:nth-child(3) {
-  height: 99px;
-  background: #7cc6b3;
-  box-shadow: 0 5px 0 #437f74;
-}
-.daily-art i:nth-child(4) {
-  height: 65px;
-  background: #d39a82;
-  box-shadow: 0 5px 0 #90654f;
-}
-.daily-art i:nth-child(5) {
-  height: 38px;
-}
-.daily-orbit {
-  position: absolute;
-  width: 135px;
-  height: 135px;
-  border: 1px solid #8e7daf30;
-  border-radius: 50%;
-  right: 0;
-  top: -8px;
-}
-.daily-orbit:after {
-  content: "♪";
-  position: absolute;
-  inset: 30px;
-  text-align: center;
-  font-size: 48px;
-  color: #bba2ed70;
-  transform: rotate(15deg);
+  width: 100%;
+  height: auto;
+  margin: -4px 0 25px;
+  overflow: visible;
 }
 .daily-meta {
   display: flex;
@@ -267,9 +237,9 @@ h3 {
   margin-bottom: 10px;
 }
 .library-skill {
-  width: 45px;
-  height: 48px;
-  background: var(--surface-raised);
+  width: 56px;
+  height: 56px;
+  background: color-mix(in srgb, currentColor 12%, var(--surface-low));
   border-radius: 15px;
   display: grid;
   place-items: center;
@@ -366,11 +336,11 @@ h3 {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--skill-color);
-  color: #fff;
+  background: color-mix(in srgb, var(--skill-color) 12%, var(--surface-low));
+  border: 1px solid color-mix(in srgb, var(--skill-color) 30%, transparent);
   box-shadow:
-    0 6px 0 color-mix(in srgb, var(--skill-color) 55%, #111827),
-    inset 0 2px 0 #ffffff35;
+    0 5px 0 #121624,
+    inset 0 1px 0 #ffffff0d;
 }
 .node-badge {
   position: absolute;
@@ -398,9 +368,17 @@ h3 {
   margin-top: 4px;
 }
 .trail-stop.locked .node-face {
-  background: color-mix(in srgb, var(--skill-color) 38%, var(--surface));
+  background: var(--surface-low);
+  border-color: var(--line);
   box-shadow: 0 5px 0 #121726;
-  color: #c6ccdc;
+}
+.trail-stop.locked .skill-glyph {
+  opacity: 0.46;
+  filter: saturate(0.35);
+}
+.trail-stop.current .node-face {
+  background: color-mix(in srgb, var(--skill-color) 22%, var(--surface-low));
+  border-color: color-mix(in srgb, var(--skill-color) 60%, transparent);
 }
 .trail-stop.locked > strong {
   color: var(--text-secondary);
@@ -636,11 +614,11 @@ h3 {
   padding: 12px;
 }
 .session-stage .lane-note rect {
-  fill: color-mix(in srgb, var(--skill-color) 45%, var(--surface));
-  stroke: var(--skill-color);
+  fill: color-mix(in srgb, var(--lane-color) 45%, var(--surface));
+  stroke: var(--lane-color);
 }
 .session-stage .lane-note.current rect {
-  fill: var(--skill-color);
+  fill: var(--lane-color);
   stroke: #e6dcff;
 }
 .session-stage .lane-note text {
@@ -760,18 +738,6 @@ h3 {
     padding: 25px;
     border-radius: 25px;
   }
-  .daily-art {
-    height: 91px;
-    gap: 10px;
-  }
-  .daily-art i {
-    width: 27px;
-  }
-  .daily-orbit {
-    right: -35px;
-    width: 115px;
-    height: 115px;
-  }
   .daily-meta {
     font-size: 11px;
   }
@@ -813,15 +779,6 @@ h3 {
   }
   .daily-card {
     padding: 22px;
-  }
-  .daily-art {
-    gap: 8px;
-  }
-  .daily-art i {
-    width: 24px;
-  }
-  .daily-orbit {
-    right: -40px;
   }
   .daily-meta span {
     display: none;

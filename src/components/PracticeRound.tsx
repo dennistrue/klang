@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { RotateCcw, X } from "lucide-react";
+import { RotateCcw, X } from "./Icons";
 import { EXERCISES, noteName } from "../core/exercises";
 import type { Exercise, VoiceRange, Target } from "../core/exercises";
 import { makeRound, ROUND_LENGTH } from "../core/rounds";

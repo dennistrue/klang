@@ -1,4 +1,4 @@
-import { Mic, ChevronDown } from "lucide-react";
+import { Mic, ChevronDown } from "./Icons";
 
 export function MicrophoneStatus({ name }: { name: string | null }) {
   if (name === null) return null;

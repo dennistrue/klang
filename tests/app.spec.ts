@@ -286,6 +286,34 @@ test("offline reload works on a lesson route and returns to menu", async ({
     return fetch(link.href).then((r) => r.json());
   });
   expect(manifest.display).toBe("standalone");
+  expect(manifest.short_name).toBe("Sonra");
+  await expect(page).toHaveTitle("Sonra · Find tonen");
+  const iconSizes = await page.evaluate(async () => {
+    const manifestLink =
+      document.querySelector<HTMLLinkElement>("link[rel=manifest]")!;
+    const manifest = await fetch(manifestLink.href).then((r) => r.json());
+    const apple = document.querySelector<HTMLLinkElement>(
+      "link[rel=apple-touch-icon]",
+    )!;
+    return Promise.all(
+      [
+        ...manifest.icons.map(
+          (icon: { src: string }) => new URL(icon.src, manifestLink.href).href,
+        ),
+        apple.href,
+      ].map(async (src) => {
+        const image = new Image();
+        image.src = src;
+        await image.decode();
+        return [image.naturalWidth, image.naturalHeight];
+      }),
+    );
+  });
+  expect(iconSizes).toEqual([
+    [192, 192],
+    [512, 512],
+    [180, 180],
+  ]);
 });
 test("desktop layout and narrow lesson screens have no overflow or runtime errors", async ({
   page,

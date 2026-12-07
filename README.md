@@ -1,4 +1,6 @@
-# Klang
+# Sonra
+
+Tidligere Klang. Sonra har et originalt logo og et komplet sæt egne SVG-ikoner. Appen bruger fortsat samme GitHub Pages-adresse og lokale historik. Se [designsystemet](DESIGN.md) for vektorkilder og regenerering af appikoner.
 
 En dansk PWA til intonationstræning i sang. Dagens adaptive træning på cirka ti minutter, en læringssti med 18 trin og tilbagevendende færdigheder på stigende niveauer, fri træning, registertest, valgfrit medhør, Bluetooth-kalibrering og lokal historik. Ét tryk starter et sammenhængende lyt/syng-pas. Ingen konto, backend eller analysetjenester. Optagelser kan genafspilles lokalt efter passet og gemmes kun midlertidigt i hukommelsen.
 
@@ -20,7 +22,7 @@ Udviklingsserver: port 3000. Mikrofonen kræver HTTPS eller localhost. På iPhon
 
 `AppUpdate` registrerer service workeren uden browserens scriptcache og tjekker igen ved genåbning, når forbindelsen vender tilbage, og hvert femte minut (højst én kontrol i minuttet). En ny version downloades i baggrunden og viser **Opdater appen** på I dag, Sti, Øvelser og Udvikling. Opdateringen aktiveres først ved tryk; der genindlæses ikke automatisk under sang, registertest, lydkalibrering eller mikrofontest. Andre åbne vinduer bliver heller ikke genindlæst midt i et pas. Historikken i localStorage ændres ikke.
 
-Versioner fra før denne rettelse havde ingen opdateringsknap. Ved første opgradering skal brugeren lukke hjemmeskærmsappen helt og eventuelle Klang-faner, og derefter genåbne online. Appen og browserdata skal ikke slettes. `tests/update.spec.ts` afprøver to rigtige Workbox-versioner, en ventende opdatering under et mikrofonpas, flere vinduer, bevaret historik og offline-genåbning efter opdatering.
+Versioner fra før denne rettelse havde ingen opdateringsknap. Ved første opgradering skal brugeren lukke hjemmeskærmsappen helt og eventuelle Sonra-faner, og derefter genåbne online. Appen og browserdata skal ikke slettes. `tests/update.spec.ts` afprøver to rigtige Workbox-versioner, en ventende opdatering under et mikrofonpas, flere vinduer, bevaret historik og offline-genåbning efter opdatering.
 
 ## Visuel retning
 
@@ -91,7 +93,7 @@ Før et sammenhængende pas kan **Træn dit eget øre → Uden pitchvisning** v�
 
 ## Mikrofon på iPhone
 
-Klang beder om systemets standardmikrofon uden et bestemt `deviceId`. Navnet fra den faktisk åbnede `MediaStreamTrack.label` vises under intro, træning, registertest og mikrofonkalibrering. Det ryddes straks, når optagelsen stopper. Et tomt navn vises som “Systemets standardmikrofon”; et generisk navn må ikke tolkes som sikker identifikation af en fysisk mikrofon. Ingen ekstra mikrofonadgang indhentes for at vise hjælpen. **Test mikrofon** i Indstillinger åbner først input efter et tryk, viser den faktiske tracklabel og et lydniveaumeter og stopper automatisk efter ti sekunder. Den giver besked ved meget svagt signal eller peaks over 0,98. Meteret viser lyd, ikke sikker identifikation af en sangstemme eller en fysisk mikrofon. Ingen WAV eller historik gemmes, og der afspilles intet medhør. Stop, navigation, baggrundsskift, lydudstyrsskift og en forsinket tilladelse efter annullering frigiver mikrofonen.
+Sonra beder om systemets standardmikrofon uden et bestemt `deviceId`. Navnet fra den faktisk åbnede `MediaStreamTrack.label` vises under intro, træning, registertest og mikrofonkalibrering. Det ryddes straks, når optagelsen stopper. Et tomt navn vises som “Systemets standardmikrofon”; et generisk navn må ikke tolkes som sikker identifikation af en fysisk mikrofon. Ingen ekstra mikrofonadgang indhentes for at vise hjælpen. **Test mikrofon** i Indstillinger åbner først input efter et tryk, viser den faktiske tracklabel og et lydniveaumeter og stopper automatisk efter ti sekunder. Den giver besked ved meget svagt signal eller peaks over 0,98. Meteret viser lyd, ikke sikker identifikation af en sangstemme eller en fysisk mikrofon. Ingen WAV eller historik gemmes, og der afspilles intet medhør. Stop, navigation, baggrundsskift, lydudstyrsskift og en forsinket tilladelse efter annullering frigiver mikrofonen.
 
 Uden headset vælges normalt iPhonens mikrofoner; Bluetooth kan få iOS til at bruge headsettets mikrofon. Safari giver normalt ikke individuel kontrol over de indbyggede mikrofoner. Til telefonmikrofon: stil eller hold telefonen ca. 20–30 cm fra munden, lidt til siden, med bunden fri. Til headsetmikrofon: bær headsettet normalt. Brug samme placering og lydudstyr ved sammenligning af resultater. Vejledningen findes under Indstillinger → Din mikrofon og før sang/registertest.
 

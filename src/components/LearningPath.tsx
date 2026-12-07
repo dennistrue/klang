@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Check, LockKeyhole, ArrowRight } from "lucide-react";
+import { Check, LockKeyhole, ArrowRight } from "./Icons";
 import {
   LEVELS,
   levelProgress,

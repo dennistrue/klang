@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw } from "./Icons";
 
 // A release may download during practice, but activating/reloading is always
 // explicit and only offered on navigation screens, where no recording is active.
@@ -111,7 +111,7 @@ export function AppUpdate() {
   return (
     <aside className="app-update" aria-label="Appopdatering">
       <div role="status">
-        <strong>En ny Klang er klar</strong>
+        <strong>En ny Sonra er klar</strong>
         <span>{error || "Din træningshistorik bliver bevaret."}</span>
       </div>
       <button className="secondary" disabled={updating} onClick={update}>

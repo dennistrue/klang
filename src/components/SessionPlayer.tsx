@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Pause, Play, Check, Volume2, X } from "lucide-react";
+import { ArrowLeft, Pause, Play, Check, Volume2, X } from "./Icons";
 import { AudioEngine, audioError } from "../core/audio";
 import {
   stepById,
@@ -19,7 +19,7 @@ import { useAudioSync } from "../hooks/useAudioSync";
 import { useMonitoring } from "../hooks/useMonitoring";
 import { MonitoringControls } from "./MonitoringControls";
 import { PitchLane } from "./PitchLane";
-import { SkillIcon, skillColors } from "./SkillIcon";
+import { SkillIcon, skillColors, skillLaneColors } from "./SkillIcon";
 import { measuredPrecision, PRECISION_BANDS } from "../core/reflection";
 
 export function SessionPlayer({
@@ -236,7 +236,10 @@ export function SessionPlayer({
     <main
       className={`session-screen ${active ? "is-playing" : ""}`}
       style={
-        { "--skill-color": skillColors[step.family] } as React.CSSProperties
+        {
+          "--skill-color": skillColors[step.family],
+          "--lane-color": skillLaneColors[step.family],
+        } as React.CSSProperties
       }
     >
       <header className="session-top">
@@ -397,7 +400,11 @@ export function SessionPlayer({
               const task = a.practice!.curriculum!.task;
               return (
                 <div key={a.id}>
-                  <SkillIcon family={s.family} size={20} />
+                  <SkillIcon
+                    family={s.family}
+                    exerciseId={s.exerciseId}
+                    size={28}
+                  />
                   <span>
                     <strong>
                       {s.title} {s.tier}
@@ -439,8 +446,9 @@ export function SessionPlayer({
         <section className="session-intro page-enter">
           <span className="skill-emblem">
             <SkillIcon
+              exerciseId={stepById(remaining[0]?.step || step.id)!.exerciseId}
               family={stepById(remaining[0]?.step || step.id)!.family}
-              size={40}
+              size={56}
             />
           </span>
           <span className="eyebrow">

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, LockKeyhole, ArrowRight, X, Flag } from "lucide-react";
+import { Check, LockKeyhole, ArrowRight, X, Flag } from "./Icons";
 import {
   SKILL_STEPS,
   currentStep,
@@ -157,7 +157,11 @@ export function Trail({
                   ))}
                 </svg>
                 <span className="node-face">
-                  <SkillIcon family={s.family} size={31} />
+                  <SkillIcon
+                    family={s.family}
+                    exerciseId={s.exerciseId}
+                    size={54}
+                  />
                 </span>
                 <span className="node-badge">
                   {p.passed ? (
@@ -241,7 +245,11 @@ export function Trail({
               <X size={21} />
             </button>
             <span className="skill-emblem">
-              <SkillIcon family={selected.family} size={34} />
+              <SkillIcon
+                exerciseId={selected.exerciseId}
+                family={selected.family}
+                size={34}
+              />
             </span>
             <span className="eyebrow">NIVEAU {selected.tier}</span>
             <h2>{selected.title}</h2>

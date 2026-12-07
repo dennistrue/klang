@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "./Icons";
 import { EXERCISES, noteName } from "../core/exercises";
 import type { VoiceRange } from "../core/exercises";
 import { SKILL_STEPS } from "../core/curriculum";
@@ -63,6 +63,8 @@ export function Library({
                       }}
                     >
                       <SkillIcon
+                        exerciseId={id}
+                        size={40}
                         family={
                           SKILL_STEPS.find((s) => s.exerciseId === id)
                             ?.family || "support"

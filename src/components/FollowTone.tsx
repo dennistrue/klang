@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Headphones, Mic, Play, Square, X } from "lucide-react";
+import { ArrowRight, Headphones, Mic, Play, Square, X } from "./Icons";
 import { AudioEngine, audioError } from "../core/audio";
 import { centsBetween, EXERCISES, hzToMidi, noteName } from "../core/exercises";
 import type { VoiceRange } from "../core/exercises";

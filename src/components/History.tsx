@@ -3,7 +3,7 @@ import {
   ArrowUpRight,
   ChartNoAxesCombined,
   ArrowDownRight,
-} from "lucide-react";
+} from "./Icons";
 import { variedHistoryKey } from "../core/practice";
 import { EXERCISES, noteName } from "../core/exercises";
 import type { Attempt } from "../core/storage";

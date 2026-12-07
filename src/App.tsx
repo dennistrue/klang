@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import {
-  AudioLines,
   ChartNoAxesCombined,
   SlidersHorizontal,
   Music2,
   Route,
   Sun,
-} from "lucide-react";
+} from "./components/Icons";
 import { EXERCISES, noteName } from "./core/exercises";
 import type { VoiceRange } from "./core/exercises";
 import { loadHistory, loadRange } from "./core/storage";
+import { Brand } from "./components/Brand";
 import { Today } from "./components/Today";
 import { Trail } from "./components/Trail";
 import { SessionPlayer } from "./components/SessionPlayer";
@@ -175,12 +175,7 @@ export default function App() {
   return (
     <div className="app-shell">
       <aside className="app-rail">
-        <a className="brand" href="#traening" aria-label="Klang – forløb">
-          <AudioLines size={30} />
-          <span>
-            klang<span>.</span>
-          </span>
-        </a>
+        <Brand />
         <nav className="app-nav" aria-label="Hovednavigation">
           <a
             href="#traening"
@@ -219,12 +214,7 @@ export default function App() {
       </aside>
       <main className="app-main">
         <header className="mobile-header">
-          <a className="brand" href="#traening" aria-label="Klang – forløb">
-            <AudioLines size={25} />
-            <span>
-              klang<span>.</span>
-            </span>
-          </a>
+          <Brand />
           <a
             href="#indstillinger"
             className="range-chip"

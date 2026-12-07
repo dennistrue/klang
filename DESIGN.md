@@ -1,6 +1,16 @@
-# Klang: visuel retning
+# Sonra: visuel retning
 
-Klang skal gøre det let at begynde, bevare fokus på stemmen under træning og vise fremskridt uden belønningsstøj. Retningen er inspireret af Duolingos tydelige næste skridt, genkendelige øvelsesikoner og synlige mestring. Ingen maskot, liv, valuta eller sociale ranglister.
+Sonra skal gøre det let at begynde, bevare fokus på stemmen under træning og vise fremskridt uden belønningsstøj. Retningen er inspireret af Duolingos tydelige næste skridt, genkendelige øvelsesikoner og synlige mestring. Ingen maskot, liv, valuta eller sociale ranglister.
+
+## Identitet og original grafik
+
+Sonra er et kort navn med association til sonoritet og stemmen. Logoets to bånd danner et S: reference og stemme mødes. Både symbolet og det geometriske ordmærke er egne SVG-kurver, ikke en font eller et biblioteksikon. Et S i lavendel og varmt papir på indigo bruges som appikon.
+
+Alle ikoner er specialtegnede. `src/components/SkillIcon.tsx` indeholder 12 øvelsessymboler på et 64-enheders lærred: overlappende toner, en udstrakt tone, en direkte ansats, små/store spring, tre/fem toner, fire klavervarianter og fri opvarmning. Ovale nodehoveder, brede tonebånd og lyse detaljer er fælles. Klavervarianterne viser antal toner. Små kontroller og de fire navigationsikoner tegnes separat på et 28-enheders lærred i `Icons.tsx`, så detaljer ikke blot nedskaleres til utydelighed. Ingen ekstern ikonpakke anvendes.
+
+Det samme øvelsessymbol følger brugeren fra bibliotek til sti, introduktion og resultater. Haloen og det særskilte flueben viser mestring; selve øvelsesikonet indeholder ingen bestået-markør. Låste trin dæmpes, men beholder deres silhuet. Pynt i dagens træning viser reference og stemme, der nærmer sig samme tone.
+
+`Brand.tsx` er kilde til logoet. `node scripts/build-brand.mjs` regenererer SVG og præcise PNG-størrelser på 180, 192 og 512 px via Chromium. Appikonets grafik holdes inden for den maskérbare sikre cirkel. Gamle ikon-URL'er leverer også det nye mærke. Eksisterende repository-adresse, manifest-startadresse og `klang.*`-lagringsnøgler bevares, så navneskiftet ikke opdeler træningshistorikken. iOS kan beholde navn/ikon på en allerede tilføjet genvej; man skal ikke slette webstedsdata for at opdatere designet.
 
 ## Hierarki
 

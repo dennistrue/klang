@@ -1,4 +1,5 @@
-import { ArrowRight, Clock3, Headphones, Check } from "lucide-react";
+import { ArrowRight, Clock3, Headphones, Check } from "./Icons";
+import { DailyArtwork } from "./Brand";
 import { completedTasks, planSeconds } from "../core/plans";
 import type { SessionPlan } from "../core/plans";
 import type { Attempt } from "../core/storage";
@@ -28,18 +29,11 @@ export function Today({
     <section className="today-page page-enter">
       <div className="today-greeting">
         <span className="eyebrow">LIDT HVER DAG. MERE SIKKERHED.</span>
-        <h1>Find din klang.</h1>
+        <h1>Find din tone.</h1>
         <p>En tone ad gangen.</p>
       </div>
       <section className="daily-card">
-        <div className="daily-art" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <i />
-          <i />
-          <span className="daily-orbit" />
-        </div>
+        <DailyArtwork />
         <div className="daily-meta">
           <Clock3 size={16} /> Ca. {Math.round(planSeconds(plan.tasks) / 60)}{" "}
           min.<span>{groups.length} små runder</span>
@@ -96,7 +90,11 @@ export function Today({
                   } as React.CSSProperties
                 }
               >
-                <SkillIcon family={s.family} size={19} />
+                <SkillIcon
+                  family={s.family}
+                  exerciseId={s.exerciseId}
+                  size={24}
+                />
                 {s.title} {s.tier}
               </span>
             );
@@ -127,7 +125,7 @@ export function Today({
           className="mini-skill"
           style={{ color: skillColors[next.family] }}
         >
-          <SkillIcon family={next.family} />
+          <SkillIcon family={next.family} exerciseId={next.exerciseId} />
         </span>
         <span>
           <small>NÆSTE SKRIDT PÅ STIEN</small>

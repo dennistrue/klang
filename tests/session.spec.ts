@@ -77,7 +77,7 @@ test("today, trail and exercise details fit iPhone screens", async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./");
   await expect(
-    page.getByRole("heading", { name: "Find din klang." }),
+    page.getByRole("heading", { name: "Find din tone." }),
   ).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({

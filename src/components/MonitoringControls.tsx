@@ -1,4 +1,4 @@
-import { Headphones, Volume2, ChevronDown } from "lucide-react";
+import { Headphones, Volume2, ChevronDown } from "./Icons";
 import { useId } from "react";
 import { useMonitoring } from "../hooks/useMonitoring";
 export function MonitoringControls({ compact = false }: { compact?: boolean }) {

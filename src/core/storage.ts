@@ -114,7 +114,7 @@ export function exportHistory() {
   const url = URL.createObjectURL(blob),
     a = document.createElement("a");
   a.href = url;
-  a.download = `klang-historik-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `sonra-historik-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

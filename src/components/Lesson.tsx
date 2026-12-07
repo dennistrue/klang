@@ -8,7 +8,7 @@ import {
   Square,
   X,
   CircleHelp,
-} from "lucide-react";
+} from "./Icons";
 import {
   centsBetween,
   durationOf,
