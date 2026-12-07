@@ -45,7 +45,11 @@ export class Piano {
       }),
     );
   }
-  async sustain(context: AudioContext, midi: number): Promise<PianoVoice> {
+  async sustain(
+    context: AudioContext,
+    midi: number,
+    destination: AudioNode = context.destination,
+  ): Promise<PianoVoice> {
     await this.prepare(context, [{ midi, start: 0, duration: 1 }]);
     const sample = pianoSample(midi),
       buffer = await this.buffers.get(sample.midi)!;
@@ -75,7 +79,7 @@ export class Piano {
       context.currentTime + 0.08,
     );
     source.connect(gain);
-    gain.connect(context.destination);
+    gain.connect(destination);
     source.start();
     return {
       stop: () => {
@@ -91,6 +95,7 @@ export class Piano {
     context: AudioContext,
     targets: Target[],
     start: number,
+    destination: AudioNode = context.destination,
   ): Promise<PianoVoice[]> {
     // prepare() has already resolved these buffers before the playback clock starts.
     const buffers = await Promise.all(
@@ -109,7 +114,7 @@ export class Piano {
       gain.gain.setValueAtTime(level, until - 0.12);
       gain.gain.linearRampToValueAtTime(0, until);
       source.connect(gain);
-      gain.connect(context.destination);
+      gain.connect(destination);
       source.start(from);
       source.stop(until);
       source.onended = () => {

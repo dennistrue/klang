@@ -2742,3 +2742,348 @@ td {
     padding: 8px;
   }
 }
+
+/* A playback-only tour shares the training visualisations and scoring. */
+.demo-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 19px 22px;
+  border: 1px solid #2a4262;
+  border-radius: 18px;
+  margin: 18px 0 24px;
+  background: #112239;
+  color: #d5e7ff;
+  text-decoration: none;
+}
+.demo-entry > span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.demo-entry > span:last-child {
+  color: #9cb7d9;
+  font-size: 12px;
+}
+.demo-entry:hover {
+  border-color: #6aaaff;
+  background: #18314d;
+}
+.demo-shell {
+  max-width: 860px;
+  margin: auto;
+  padding: 24px 32px 48px;
+}
+.demo-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.demo-exit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #a5bddc;
+  text-decoration: none;
+  font-size: 13px;
+  min-height: 44px;
+}
+.demo-intro .pill {
+  color: #9ed5ff;
+  background: #183553;
+  font-size: 10px;
+}
+.demo-intro h1 {
+  font-size: clamp(28px, 5vw, 44px);
+  letter-spacing: -1.6px;
+  margin: 16px 0 10px;
+}
+.demo-intro p {
+  max-width: 600px;
+  color: #a1b7d1;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.demo-shell.is-active .demo-intro h1,
+.demo-shell.is-active .demo-intro p {
+  display: none;
+}
+.demo-shell.is-active .demo-header {
+  margin-bottom: 16px;
+}
+.demo-options .secondary {
+  margin-top: 16px;
+}
+.demo-chapters {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 10px 0;
+  margin: 20px 0 10px;
+  scrollbar-width: thin;
+}
+.demo-chapters button {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 8px;
+  border: 1px solid #28415e;
+  border-radius: 12px;
+  background: #101f33;
+  color: #9eb4d1;
+  padding: 12px;
+  font-size: 12px;
+  min-height: 44px;
+}
+.demo-chapters button span {
+  color: #6f91bc;
+  font-size: 10px;
+}
+.demo-chapters [aria-current="step"] {
+  background: #204e7c;
+  border-color: #78baff;
+  color: #edf7ff;
+}
+.demo-chapters [aria-current="step"] span {
+  color: #bfddff;
+}
+.demo-transport {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.demo-transport .primary {
+  min-height: 46px;
+  padding: 12px 20px;
+  font-size: 13px;
+}
+.demo-transport .icon-button {
+  min-width: 44px;
+  width: 44px;
+  height: 44px;
+}
+.demo-transport > span {
+  margin-left: auto;
+  color: #91aacb;
+  font-size: 11px;
+  text-align: right;
+}
+.demo-progress {
+  margin: 16px 0 25px;
+}
+.demo-panel {
+  min-width: 0;
+}
+.demo-heading {
+  margin: 0 0 22px;
+}
+.demo-heading .eyebrow {
+  font-size: 10px;
+  color: #7eb9ff;
+}
+.demo-heading h2 {
+  font-size: clamp(23px, 4vw, 30px);
+  letter-spacing: -0.8px;
+  margin: 10px 0;
+}
+.demo-heading p {
+  color: #a1b7d1;
+  font-size: 13px;
+  line-height: 1.7;
+  max-width: 650px;
+}
+.demo-panel .training-stage {
+  max-width: 540px;
+  margin: auto;
+}
+.demo-panel .follow-tuner {
+  max-width: 540px;
+  margin: auto;
+}
+.demo-panel .training-status {
+  font-size: 12px;
+  min-height: 38px;
+}
+.demo-note {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: #97aecb;
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 16px 0;
+}
+.demo-note svg {
+  flex-shrink: 0;
+}
+.demo-panel .result {
+  max-width: 620px;
+  margin: auto;
+}
+.demo-panel .score-area {
+  padding-top: 6px;
+}
+.demo-panel .recording-player audio {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  height: 44px;
+}
+.demo-panel .recording-player strong {
+  font-size: 13px;
+}
+.demo-weights {
+  padding: 14px 18px;
+  background: #142a43;
+  border-radius: 12px;
+  color: #a7c7ed;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.demo-options {
+  padding: 20px;
+  border: 1px solid #2c4361;
+  border-radius: 16px;
+  background: #101f33;
+  margin-top: 26px;
+}
+.demo-options summary {
+  cursor: pointer;
+  font-size: 14px;
+  color: #cae0ff;
+  min-height: 24px;
+}
+.demo-option-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 22px;
+}
+.demo-option-grid label:last-child {
+  grid-column: 1/-1;
+}
+.demo-option-grid select {
+  min-width: 0;
+  background: #0b182a;
+}
+.demo-options p {
+  font-size: 12px;
+  color: #9bb2d0;
+  line-height: 1.6;
+  margin-top: 18px;
+}
+.demo-range-steps {
+  display: flex;
+  gap: 12px;
+  margin: 24px 0;
+}
+.demo-range-steps span {
+  flex: 1;
+  text-align: center;
+  border-radius: 14px;
+  padding: 14px 8px;
+  background: #16283f;
+  color: #819abb;
+  font-size: 13px;
+  border: 1px solid #293e59;
+}
+.demo-range-steps .active {
+  background: #214d7a;
+  color: #d8edff;
+  border-color: #72adf2;
+}
+.demo-range-steps .done {
+  background: #153d42;
+  color: #a5e5d8;
+}
+.demo-range-reading {
+  text-align: center;
+  padding: 32px 16px;
+  background: #12253e;
+  border: 1px solid #294566;
+  border-radius: 24px;
+}
+.demo-range-reading > span {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 1.6px;
+  color: #8bbfff;
+}
+.demo-range-reading strong {
+  display: block;
+  font-family: "Manrope Variable";
+  font-size: 48px;
+  margin: 18px 0;
+  letter-spacing: -2px;
+}
+.demo-range-reading p {
+  color: #a0bad9;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.demo-data-note {
+  border-left: 3px solid #6bb2ff;
+  padding: 12px 16px;
+  background: #142d47;
+  font-size: 12px;
+  color: #bcd8fa;
+  line-height: 1.7;
+  margin-bottom: 26px;
+}
+.demo-panel .history-page .section-heading h1 {
+  font-size: 25px;
+}
+.demo-panel .history-page .section-heading > svg {
+  display: none;
+}
+.demo-limit {
+  align-items: flex-start;
+  margin: 22px 4px 0;
+}
+.demo-limit svg {
+  margin-top: 4px;
+}
+@media (max-width: 600px) {
+  .demo-shell {
+    padding: 16px 20px 32px;
+  }
+  .demo-header {
+    margin-bottom: 22px;
+  }
+  .demo-chapters {
+    margin-top: 16px;
+  }
+  .demo-entry {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px 20px;
+  }
+  .demo-entry > span:last-child {
+    margin-left: 31px;
+  }
+  .demo-option-grid {
+    grid-template-columns: 1fr;
+  }
+  .demo-panel .follow-tuner {
+    padding: 20px 16px;
+  }
+  .demo-panel .history-controls {
+    grid-template-columns: 1fr;
+  }
+  .demo-panel .result-metrics > div {
+    gap: 8px;
+    padding: 12px;
+  }
+  .demo-transport > span {
+    max-width: 68px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-shell .tuning-dot {
+    transition: none;
+  }
+}

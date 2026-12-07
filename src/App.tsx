@@ -15,6 +15,7 @@ import { RangeTest } from "./components/RangeTest";
 import { FollowTone } from "./components/FollowTone";
 import { Settings } from "./components/Settings";
 import { History } from "./components/History";
+import { Demo } from "./components/Demo";
 import "./styles.css";
 const readRoute = () => window.location.hash.slice(1) || "oevelser";
 export function navigate(route: string, replace = false) {
@@ -43,6 +44,7 @@ export default function App() {
     if (exercise) setLastExercise(exercise.id);
   }, [exercise]);
   const refreshHistory = () => setStored(loadHistory());
+  if (section === "demo") return <Demo />;
   if (section === "oevelse" && id === "follow")
     return (
       <FollowTone

@@ -12,6 +12,7 @@ import {
   Music2,
   Music4,
   Activity,
+  Play,
 } from "lucide-react";
 import { EXERCISES, noteName } from "../core/exercises";
 import type { VoiceRange } from "../core/exercises";
@@ -150,6 +151,15 @@ export function Library({
         </div>
         <SoundBuddy />
       </section>
+      <a className="demo-entry" href="#demo">
+        <span>
+          <Play size={19} />
+          <strong>Se Klang i aktion</strong>
+        </span>
+        <span>
+          1 minut · ingen mikrofon <ChevronRight size={17} />
+        </span>
+      </a>
       <div className="practice-stats" aria-label="Din træning">
         <div>
           <span className="stat-icon">
