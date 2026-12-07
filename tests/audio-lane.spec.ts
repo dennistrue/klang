@@ -8,7 +8,7 @@ test("sample-clock capture survives a late UI stall and replays the actual voice
 }) => {
   test.setTimeout(45000);
   await fixedRoundOrder(page);
-  await synthesizeMic(page);
+  await synthesizeMic(page, 277.18263, true);
   await page.addInitScript(() => {
     const state = window as unknown as {
       modes: string[];

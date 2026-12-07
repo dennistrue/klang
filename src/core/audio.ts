@@ -145,6 +145,9 @@ export class AudioEngine {
       const capture = new AudioWorkletNode(ctx, "klang-capture", {
         numberOfInputs: 1,
         numberOfOutputs: 1,
+        channelCount: 1,
+        channelCountMode: "explicit",
+        channelInterpretation: "speakers",
         outputChannelCount: [1],
         processorOptions: { startFrame, duration },
       });

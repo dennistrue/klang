@@ -2,9 +2,10 @@ import type { Page } from "@playwright/test";
 export async function synthesizeMic(
   page: Page,
   hz: number | number[] = 277.18263,
+  rightOnly = false,
 ) {
   await page.addInitScript(
-    ({ hz }) => {
+    ({ hz, rightOnly }) => {
       const state = window as unknown as { stoppedTracks: number };
       state.stoppedTracks = 0;
       let recording = 0;
@@ -19,7 +20,11 @@ export async function synthesizeMic(
             : hz;
           gain.gain.value = 0.2;
           oscillator.connect(gain);
-          gain.connect(destination);
+          if (rightOnly) {
+            const stereo = context.createChannelMerger(2);
+            gain.connect(stereo, 0, 1);
+            stereo.connect(destination);
+          } else gain.connect(destination);
           await context.resume();
           oscillator.start();
           destination.stream.getTracks().forEach((track) => {
@@ -35,7 +40,7 @@ export async function synthesizeMic(
         },
       });
     },
-    { hz },
+    { hz, rightOnly },
   );
 }
 
