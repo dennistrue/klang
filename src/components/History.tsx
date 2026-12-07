@@ -99,6 +99,7 @@ export function History({
               return (
                 <option key={k} value={k}>
                   {a.notes} · målemetode {a.version}
+                  {a.monitoring ? " · medhør" : ""}
                 </option>
               );
             })}

@@ -4,6 +4,7 @@ import { RANGE_PRESETS, noteName } from "../core/exercises";
 import type { VoiceRange } from "../core/exercises";
 import { saveRange, clearHistory, exportHistory } from "../core/storage";
 import { AudioEngine, audioError } from "../core/audio";
+import { MonitoringControls } from "./MonitoringControls";
 import { loadVolume, saveVolume } from "../core/audioSettings";
 export function Settings({
   range,
@@ -144,6 +145,9 @@ export function Settings({
           bevares.
         </p>
       </section>
+      <section className="settings-card">
+        <MonitoringControls />
+      </section>
       <section className="settings-card audio-settings">
         <h2>Lyd og hovedtelefoner</h2>
         <label htmlFor="reference-volume">
@@ -171,7 +175,8 @@ export function Settings({
         <p>
           Brug også telefonens lydknapper. På iPhone vælger du højttaler eller
           hovedtelefoner i Kontrolcentrets lydudgang. Bluetooth kan give
-          forsinkelse; kabel giver ofte mere præcis timing.
+          forsinkelse; kabel giver ofte mere præcis timing. Klang har endnu ikke
+          kalibrering eller automatisk kompensation for Bluetooth-forsinkelse.
         </p>
       </section>
       <section className="settings-card">

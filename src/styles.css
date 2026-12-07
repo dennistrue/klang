@@ -2520,3 +2520,225 @@ td {
   align-items: center;
   justify-content: center;
 }
+
+/* Continuous, unscored introduction and opt-in headphone monitoring. */
+.intro-group {
+  --accent: #173d49;
+  --accent-ink: #8ae0e3;
+}
+.monitor-controls h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.headphones-check {
+  display: flex !important;
+  flex-direction: row;
+  align-items: center;
+  gap: 11px;
+  margin: 18px 0 !important;
+  font-size: 14px;
+  cursor: pointer;
+  line-height: 1.5;
+}
+.headphones-check input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  accent-color: #69adff;
+}
+.monitor-toggle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.monitor-toggle-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.monitor-toggle-row strong {
+  font-size: 15px;
+}
+.monitor-toggle-row span {
+  font-size: 12px;
+  color: #99b0ce;
+}
+.monitor-toggle-row .secondary {
+  min-width: 80px;
+  min-height: 44px;
+  padding: 8px 13px;
+}
+.monitor-toggle-row [aria-pressed="true"] {
+  background: #235184;
+  border-color: #76b9ff;
+  color: #e3f1ff;
+}
+.monitor-level {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  margin: 22px 0;
+  font-size: 13px;
+}
+.monitor-level input {
+  grid-column: 1/-1;
+  width: 100%;
+  accent-color: #6aafff;
+  min-height: 28px;
+}
+.monitor-controls > p {
+  font-size: 12px !important;
+  color: #9eb3ce;
+  margin-top: 18px;
+}
+.monitor-status {
+  font-size: 11px !important;
+  margin: 0 !important;
+}
+.follow-lesson .lesson-footer {
+  position: static;
+}
+.follow-actions {
+  margin-top: 20px;
+}
+.follow-tuner {
+  padding: 24px 20px;
+  border: 1px solid #2d4364;
+  border-radius: 24px;
+  background: linear-gradient(150deg, #142c48, #111d30);
+}
+.follow-notes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  text-align: center;
+}
+.follow-notes > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.follow-notes > div:first-child {
+  color: #8abfff;
+}
+.follow-notes > div:last-child {
+  color: #a1e9dd;
+}
+.follow-notes span {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+.follow-notes strong {
+  font-family: "Manrope Variable";
+  font-size: 42px;
+  line-height: 1.3;
+  letter-spacing: -1.6px;
+}
+.tuning-track {
+  position: relative;
+  height: 34px;
+  background: #0b1528;
+  border: 1px solid #29415e;
+  border-radius: 12px;
+  margin-top: 26px;
+  overflow: hidden;
+}
+.tuning-zone {
+  position: absolute;
+  left: 43.25%;
+  width: 13.5%;
+  height: 100%;
+  background: #20596780;
+}
+.tuning-center {
+  position: absolute;
+  left: 50%;
+  height: 100%;
+  border-left: 2px solid #83c8d1;
+}
+.tuning-dot {
+  position: absolute;
+  top: 8px;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #c6f7ed;
+  border-radius: 50%;
+  background: #77d6c3;
+  transform: translateX(-50%);
+  transition: left 0.08s linear;
+}
+.tuning-labels {
+  display: flex;
+  justify-content: space-between;
+  color: #91aacb;
+  font-size: 10px;
+  margin-top: 9px;
+}
+.follow-direction {
+  text-align: center;
+  min-height: 45px;
+  padding: 20px 0 0;
+  font-size: 13px;
+  color: #c3d9f4;
+}
+.follow-tuner.on-pitch {
+  border-color: #5a9c9b;
+}
+.follow-tuner.on-pitch .follow-direction {
+  color: #9fe9d9;
+}
+.follow-tone-picker {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+.follow-tone-picker button {
+  border: 1px solid #314b6d;
+  background: #172b46;
+  border-radius: 12px;
+  min-height: 44px;
+  min-width: 46px;
+  padding: 10px;
+  font-size: 13px;
+}
+.follow-tone-picker [aria-pressed="true"] {
+  background: #356eaa;
+  border-color: #79bcff;
+}
+.follow-info {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  color: #9bb2ce;
+  margin: 22px 0;
+}
+.follow-info p {
+  font-size: 12px;
+}
+.follow-info > svg {
+  margin-top: 3px;
+}
+.follow-lesson .monitor-controls {
+  border: 1px solid #273c59;
+  border-radius: 18px;
+  padding: 0 18px 18px;
+  background: #101d31;
+}
+@media (max-width: 380px) {
+  .follow-tuner {
+    padding: 20px 12px;
+  }
+  .follow-tone-picker {
+    gap: 5px;
+  }
+  .follow-tone-picker button {
+    min-width: 41px;
+    padding: 8px;
+  }
+}

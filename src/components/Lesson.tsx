@@ -22,7 +22,6 @@ import {
   targetAt,
 } from "../core/exercises";
 import type { Exercise, Target as TargetNote } from "../core/exercises";
-import { comparisonKey } from "../core/scoring";
 import type { Metrics } from "../core/scoring";
 import { ROUND_LENGTH } from "../core/rounds";
 import type { Attempt } from "../core/storage";
@@ -95,8 +94,7 @@ export function Lesson({
     listen,
     sing,
   } = practice;
-  const matching = () =>
-    history.filter((a) => a.key === comparisonKey(exercise, targets));
+  const matching = () => history.filter((a) => a.key === practice.key);
   const [previous, setPrevious] = useState(matching);
   const heading = useRef<HTMLHeadingElement>(null);
   const screen =
@@ -410,6 +408,11 @@ export function Lesson({
         </div>
       </main>
       <footer className="lesson-footer">
+        {screen !== "result" && (
+          <p className="monitor-status">
+            Medhør: {practice.monitoring ? "Til · brug hovedtelefoner" : "Fra"}
+          </p>
+        )}
         {screen === "listen" &&
           (phase === "reference" ? (
             <button className="secondary full" onClick={reset}>

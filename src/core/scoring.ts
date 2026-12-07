@@ -17,8 +17,12 @@ const mean = (a: number[]) => a.reduce((s, n) => s + n, 0) / a.length;
 const clamp = (n: number) => Math.max(0, Math.min(100, n));
 const quality = (c: number | null, slope: number) =>
   c === null ? 0 : clamp(100 - c * slope);
-export function comparisonKey(exercise: Exercise, targets: Target[]) {
-  return `v${SCORING_VERSION}:${exercise.id}:${targets.map((t) => `${t.midi}/${t.duration}`).join(",")}`;
+export function comparisonKey(
+  exercise: Exercise,
+  targets: Target[],
+  monitoring = false,
+) {
+  return `v${SCORING_VERSION}:${exercise.id}:${targets.map((t) => `${t.midi}/${t.duration}`).join(",")}${monitoring ? ":monitor" : ""}`;
 }
 /** Fixed 50ms bins prevent frame rate or duplicated samples improving a score.
  * Missing bins remain silent. No octave folding; an octave error is a real error.

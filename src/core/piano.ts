@@ -1,6 +1,8 @@
 import samples from "./piano-samples.json" with { type: "json" };
 import type { Target } from "./exercises";
 import { loadVolume, peakGain } from "./audioSettings";
+import { sustainLoop } from "./sustain";
+import { midiToHz } from "./exercises";
 export type PianoVoice = { stop: () => void };
 /** Use a nearby recorded piano key, at most one semitone away.
  * Small measured tuning corrections keep the reference near equal temperament.
@@ -42,6 +44,48 @@ export class Piano {
         return this.buffers.get(sample.midi)!;
       }),
     );
+  }
+  async sustain(context: AudioContext, midi: number): Promise<PianoVoice> {
+    await this.prepare(context, [{ midi, start: 0, duration: 1 }]);
+    const sample = pianoSample(midi),
+      buffer = await this.buffers.get(sample.midi)!;
+    const channels = Array.from({ length: buffer.numberOfChannels }, (_, i) =>
+      buffer.getChannelData(i),
+    );
+    const loop = sustainLoop(
+      channels,
+      buffer.sampleRate,
+      midiToHz(sample.midi + sample.tuningCents / 100),
+    );
+    const held = context.createBuffer(
+      loop.length,
+      loop[0].length,
+      buffer.sampleRate,
+    );
+    loop.forEach((channel, i) => held.getChannelData(i).set(channel));
+    const source = context.createBufferSource(),
+      gain = context.createGain();
+    source.buffer = held;
+    source.loop = true;
+    source.playbackRate.value = sample.playbackRate;
+    // Lower than a struck reference: this tone keeps sounding while the user sings.
+    gain.gain.setValueAtTime(0, context.currentTime);
+    gain.gain.linearRampToValueAtTime(
+      peakGain(held, loadVolume() * 0.45),
+      context.currentTime + 0.08,
+    );
+    source.connect(gain);
+    gain.connect(context.destination);
+    source.start();
+    return {
+      stop: () => {
+        try {
+          source.stop();
+        } catch {}
+        source.disconnect();
+        gain.disconnect();
+      },
+    };
   }
   async play(
     context: AudioContext,

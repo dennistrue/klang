@@ -19,6 +19,7 @@ import {
   rangeProblem,
 } from "../core/range";
 import type { PitchFrame } from "../core/scoring";
+import { useMonitoring } from "../hooks/useMonitoring";
 import { saveRange } from "../core/storage";
 type Phase = "ready" | "permission" | "countdown" | "recording" | "review";
 export function RangeTest({
@@ -37,6 +38,10 @@ export function RangeTest({
     [frame, setFrame] = useState<PitchFrame | null>(null),
     [error, setError] = useState(""),
     [playing, setPlaying] = useState(false);
+  const monitoring = useMonitoring();
+  useEffect(() => {
+    engine.setMonitoring(monitoring.enabled ? monitoring.level : 0);
+  }, [engine, monitoring.enabled, monitoring.level]);
   const heading = useRef<HTMLHeadingElement>(null),
     busy =
       phase === "permission" || phase === "countdown" || phase === "recording";
@@ -101,6 +106,8 @@ export function RangeTest({
           }
         },
         fail,
+        undefined,
+        monitoring.enabled ? monitoring.level : 0,
       );
     } catch (e) {
       fail(audioError(e));

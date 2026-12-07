@@ -4,6 +4,7 @@ import { durationOf, noteName } from "../core/exercises";
 import type { Exercise, Target } from "../core/exercises";
 import { comparisonKey, scoreAttempt, SCORING_VERSION } from "../core/scoring";
 import type { Metrics, PitchFrame } from "../core/scoring";
+import { useMonitoring } from "./useMonitoring";
 import { saveAttempt } from "../core/storage";
 export type Phase =
   | "intro"
@@ -29,7 +30,20 @@ export function usePractice(
     [recording, setRecording] = useState<Blob | null>(null),
     [replaying, setReplaying] = useState(false),
     [replayTime, setReplayTime] = useState(0);
-  const key = comparisonKey(exercise, targets);
+  const monitoring = useMonitoring();
+  const [attemptMonitoring, setAttemptMonitoring] = useState(
+    monitoring.enabled,
+  );
+  const key = comparisonKey(
+    exercise,
+    targets,
+    ["permission", "countdown", "singing", "result"].includes(phase)
+      ? attemptMonitoring
+      : monitoring.enabled,
+  );
+  useEffect(() => {
+    engine.setMonitoring(monitoring.enabled ? monitoring.level : 0);
+  }, [engine, monitoring.enabled, monitoring.level]);
   const busy = ["reference", "permission", "countdown", "singing"].includes(
     phase,
   );
@@ -89,6 +103,8 @@ export function usePractice(
     }
   }
   async function sing() {
+    const withMonitoring = monitoring.enabled;
+    setAttemptMonitoring(withMonitoring);
     setError("");
     setFrames([]);
     setTime(0);
@@ -118,7 +134,8 @@ export function usePractice(
               id: crypto.randomUUID(),
               date: new Date().toISOString(),
               exerciseId: exercise.id,
-              key,
+              key: comparisonKey(exercise, targets, withMonitoring),
+              monitoring: withMonitoring,
               notes: targets.map((t) => noteName(t.midi)).join(" → "),
               version: SCORING_VERSION,
               metrics,
@@ -130,6 +147,7 @@ export function usePractice(
         },
         fail,
         setTime,
+        withMonitoring ? monitoring.level : 0,
       );
     } catch (e) {
       fail(audioError(e));
@@ -162,6 +180,7 @@ export function usePractice(
     }
   }
   return {
+    monitoring: monitoring.enabled,
     recording,
     replaying,
     replayTime,

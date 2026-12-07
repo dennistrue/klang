@@ -135,12 +135,17 @@ export function Library({
               ? "Et lille forsøg kan gøre en stor forskel."
               : "Lyt, syng, og lær din stemme bedre at kende."}
           </p>
-          <button className="primary" onClick={() => onSelect(resume.id)}>
+          <button
+            className="primary"
+            onClick={() => onSelect(history.length ? resume.id : "follow")}
+          >
             {history.length ? "Fortsæt træningen" : "Lad os synge"}{" "}
             <Headphones size={18} />
           </button>
           <span className="start-caption">
-            {resume.title} · 5 forløb i dit register
+            {history.length
+              ? `${resume.title} · 5 forløb i dit register`
+              : "Syng med tonen · Begynd i dit eget tempo"}
           </span>
         </div>
         <SoundBuddy />
@@ -166,6 +171,30 @@ export function Library({
         <span>Alle er åbne</span>
       </div>
       <div className="exercise-groups">
+        <section className="exercise-group intro-group">
+          <div className="group-heading">
+            <span className="group-number">0</span>
+            <div>
+              <h3>Syng med</h3>
+              <p>En rolig start med støtte fra klaveret</p>
+            </div>
+          </div>
+          <button
+            className="exercise-option"
+            onClick={() => onSelect("follow")}
+            aria-label="Vælg Syng med tonen"
+          >
+            <span className="exercise-icon">
+              <Headphones size={25} />
+            </span>
+            <span className="exercise-copy">
+              <strong>Syng med tonen</strong>
+              <span>Hør tonen hele tiden, mens du finder den.</span>
+              <small>5 toner · Frit tempo · Uden score</small>
+            </span>
+            <ChevronRight size={19} className="option-chevron" />
+          </button>
+        </section>
         {groups.map((group, groupIndex) => (
           <section
             className={`exercise-group ${group.color}`}

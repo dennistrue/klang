@@ -8,6 +8,7 @@ export type Attempt = {
   key: string;
   notes: string;
   version: number;
+  monitoring?: boolean;
   metrics: Metrics;
 };
 const HISTORY_KEY = "klang.history.v1",
@@ -35,6 +36,7 @@ function isAttempt(v: unknown): v is Attempt {
     typeof a.exerciseId === "string" &&
     typeof a.key === "string" &&
     typeof a.notes === "string" &&
+    (a.monitoring === undefined || typeof a.monitoring === "boolean") &&
     Number.isInteger(a.version) &&
     typeof a.date === "string" &&
     Number.isFinite(Date.parse(a.date)) &&

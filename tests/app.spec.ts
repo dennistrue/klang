@@ -31,7 +31,7 @@ test("exercise menu, dedicated lesson and persistent register at mobile sizes", 
   await expect(
     page.getByRole("heading", { name: "Hvad skal vi synge i dag?" }),
   ).toBeVisible();
-  await expect(page.locator(".exercise-option")).toHaveCount(7);
+  await expect(page.locator(".exercise-option")).toHaveCount(8);
   for (const width of [1440, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await assertFits(page);
@@ -166,7 +166,7 @@ test("stop and browser back release the microphone without saving incomplete att
   await page.getByRole("button", { name: "Syng nu", exact: true }).click();
   await expect(page.locator(".countdown")).toBeVisible();
   await page.goBack();
-  await expect(page.locator(".exercise-option")).toHaveCount(7);
+  await expect(page.locator(".exercise-option")).toHaveCount(8);
   await expect
     .poll(() =>
       page.evaluate(
@@ -261,7 +261,7 @@ test("offline reload works on a lesson route and returns to menu", async ({
     page.getByRole("heading", { name: "Lyt til tonerne" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Afslut øvelse" }).click();
-  await expect(page.locator(".exercise-option")).toHaveCount(7);
+  await expect(page.locator(".exercise-option")).toHaveCount(8);
   const manifest = await page.evaluate(async () => {
     const link = document.querySelector<HTMLLinkElement>("link[rel=manifest]")!;
     return fetch(link.href).then((r) => r.json());

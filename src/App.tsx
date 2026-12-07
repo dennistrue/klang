@@ -12,6 +12,7 @@ import { loadHistory, loadRange } from "./core/storage";
 import { Library } from "./components/Library";
 import { PracticeRound } from "./components/PracticeRound";
 import { RangeTest } from "./components/RangeTest";
+import { FollowTone } from "./components/FollowTone";
 import { Settings } from "./components/Settings";
 import { History } from "./components/History";
 import "./styles.css";
@@ -42,6 +43,14 @@ export default function App() {
     if (exercise) setLastExercise(exercise.id);
   }, [exercise]);
   const refreshHistory = () => setStored(loadHistory());
+  if (section === "oevelse" && id === "follow")
+    return (
+      <FollowTone
+        range={range}
+        onExit={() => navigate("oevelser", true)}
+        onNext={() => navigate("oevelse/match", true)}
+      />
+    );
   if (exercise)
     return (
       <PracticeRound
