@@ -1,6 +1,8 @@
 import { DEFAULT_RANGE } from "./exercises";
 import type { VoiceRange } from "./exercises";
 import type { Metrics } from "./scoring";
+import type { AudioSync } from "./sync";
+import { isAudioSync } from "./sync";
 export type Attempt = {
   id: string;
   date: string;
@@ -9,6 +11,7 @@ export type Attempt = {
   notes: string;
   version: number;
   monitoring?: boolean;
+  sync?: AudioSync;
   metrics: Metrics;
 };
 const HISTORY_KEY = "klang.history.v1",
@@ -37,6 +40,7 @@ function isAttempt(v: unknown): v is Attempt {
     typeof a.key === "string" &&
     typeof a.notes === "string" &&
     (a.monitoring === undefined || typeof a.monitoring === "boolean") &&
+    (a.sync === undefined || isAudioSync(a.sync)) &&
     Number.isInteger(a.version) &&
     typeof a.date === "string" &&
     Number.isFinite(Date.parse(a.date)) &&

@@ -29,6 +29,7 @@ import { usePractice } from "../hooks/usePractice";
 import { PitchLane } from "./PitchLane";
 import { PitchChart } from "./PitchChart";
 import { fmt } from "./History";
+import { MicrophoneStatus, MicrophoneGuide } from "./MicrophoneInfo";
 function ScoringInfo({ exercise }: { exercise: Exercise }) {
   return (
     <details className="scoring-info">
@@ -105,6 +106,10 @@ export function Lesson({
         : phase;
   const step = screen === "listen" ? 1 : screen === "result" ? 3 : 2;
   useEffect(() => {
+    if (screen !== "result")
+      setPrevious(history.filter((a) => a.key === practice.key));
+  }, [screen, history, practice.key]);
+  useEffect(() => {
     window.scrollTo(0, 0);
     heading.current?.focus({ preventScroll: true });
   }, [screen]);
@@ -125,7 +130,9 @@ export function Lesson({
         ? "Lyt til tonen"
         : "Lyt til tonerne"
       : screen === "ready"
-        ? "Nu er det din tur"
+        ? exercise.accompanied
+          ? "Syng sammen med klaveret"
+          : "Nu er det din tur"
         : screen === "countdown"
           ? "Klar, parat …"
           : screen === "singing"
@@ -269,6 +276,7 @@ export function Lesson({
                         : time
                   }
                   listening={screen === "listen"}
+                  inputDelayMs={practice.sync.inputMs}
                 />
                 <div className="note-chips" aria-label="Måltoner">
                   {targets.map((t, i) => (
@@ -281,17 +289,16 @@ export function Lesson({
                 </div>
               </div>
               {screen === "listen" && <ScoringInfo exercise={exercise} />}
+              {screen === "ready" && <MicrophoneGuide />}
             </>
           )}
           {screen === "result" && result && (
             <div className="result">
               <div className="score-area">
-                <span className="score-spark s1">✦</span>
-                <span className="score-spark s2">✧</span>
                 <div
                   className="score-ring"
                   style={{
-                    background: `conic-gradient(#57a6ff ${result.score * 3.6}deg, #23334d 0deg)`,
+                    background: `conic-gradient(var(--accent) ${result.score * 3.6}deg, var(--line) 0deg)`,
                   }}
                 >
                   <div>
@@ -408,9 +415,11 @@ export function Lesson({
         </div>
       </main>
       <footer className="lesson-footer">
+        <MicrophoneStatus name={practice.microphone} />
         {screen !== "result" && (
           <p className="monitor-status">
             Medhør: {practice.monitoring ? "Til · brug hovedtelefoner" : "Fra"}
+            {practice.sync.enabled && " · Lydsynk aktiv"}
           </p>
         )}
         {screen === "listen" &&
@@ -425,13 +434,32 @@ export function Lesson({
           ))}
         {screen === "ready" && (
           <>
+            {exercise.accompanied && (
+              <label className="headphones-check lesson-headphones">
+                <input
+                  type="checkbox"
+                  checked={practice.headphones}
+                  onChange={(event) =>
+                    practice.setHeadphones(event.target.checked)
+                  }
+                />
+                Jeg bruger hovedtelefoner
+              </label>
+            )}
             <button
               className="primary full"
-              disabled={phase === "permission"}
+              disabled={
+                phase === "permission" ||
+                (!!exercise.accompanied && !practice.headphones)
+              }
               onClick={sing}
             >
               <Mic size={19} />
-              {phase === "permission" ? "Venter på mikrofon …" : "Syng nu"}
+              {phase === "permission"
+                ? "Venter på mikrofon …"
+                : exercise.accompanied
+                  ? "Syng med klaveret"
+                  : "Syng nu"}
             </button>
             <button className="text-button" disabled={busy} onClick={listen}>
               <RotateCcw size={16} /> Lyt igen
@@ -469,7 +497,11 @@ export function Lesson({
           </>
         )}
         {screen === "listen" && (
-          <p>Du lytter først. Derefter synger du selv.</p>
+          <p>
+            {exercise.accompanied
+              ? "Du lytter først. Derefter spiller klaveret med."
+              : "Du lytter først. Derefter synger du selv."}
+          </p>
         )}
       </footer>
     </div>

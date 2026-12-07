@@ -27,8 +27,12 @@ export function PracticeRound({
   const [variants, setVariants] = useState(() => makeRound(exercise, range));
   const [completed, setCompleted] = useState<Completed[]>([]),
     [roundNumber, setRoundNumber] = useState(0);
+  const order = [
+    ...EXERCISES.filter((e) => e.accompanied),
+    ...EXERCISES.filter((e) => !e.accompanied),
+  ];
   const index = completed.length,
-    next = EXERCISES[EXERCISES.indexOf(exercise) + 1];
+    next = order[order.indexOf(exercise) + 1];
   function newRound() {
     setVariants(makeRound(exercise, range));
     setCompleted([]);
@@ -93,7 +97,7 @@ export function PracticeRound({
           <div
             className="score-ring"
             style={{
-              background: `conic-gradient(#57a6ff ${score * 3.6}deg, #23334d 0deg)`,
+              background: `conic-gradient(var(--accent) ${score * 3.6}deg, var(--line) 0deg)`,
             }}
           >
             <div>

@@ -4,7 +4,6 @@ import {
   ChevronRight,
   Clock3,
   Headphones,
-  Sparkles,
   Target,
   Waves,
   Zap,
@@ -19,6 +18,12 @@ import type { VoiceRange } from "../core/exercises";
 import type { Attempt } from "../core/storage";
 const icons = [Target, Waves, Zap, Activity, MoveUpRight, Music2, Music4];
 const groups = [
+  {
+    title: "Syng med klaveret",
+    text: "Støtte under hele forsøget · brug hovedtelefoner",
+    ids: ["guided-hold", "guided-small", "guided-three", "guided-melody"],
+    color: "blue",
+  },
   {
     title: "Find din tone",
     text: "Et godt sted at begynde",
@@ -38,57 +43,6 @@ const groups = [
     color: "peach",
   },
 ];
-export function SoundBuddy({ mood = "happy" }: { mood?: "happy" | "listen" }) {
-  return (
-    <svg
-      className={`sound-buddy ${mood}`}
-      viewBox="0 0 180 170"
-      fill="none"
-      aria-hidden="true"
-    >
-      <ellipse cx="90" cy="150" rx="48" ry="8" fill="#05102350" />
-      <path
-        d="M45 75C45 47 62 26 90 26s45 21 45 49v30c0 25-18 40-45 40s-45-15-45-40V75Z"
-        fill="#70b5ff"
-      />
-      <path
-        d="M45 104c0 25 18 40 45 40s45-15 45-40"
-        stroke="#3e7ec9"
-        strokeWidth="6"
-      />
-      <path
-        d="M62 65v15m56-15v15"
-        stroke="#102744"
-        strokeWidth="6"
-        strokeLinecap="round"
-      />
-      {mood === "happy" ? (
-        <path
-          d="M78 93q12 16 24 0"
-          stroke="#102744"
-          strokeWidth="5"
-          strokeLinecap="round"
-        />
-      ) : (
-        <ellipse cx="90" cy="97" rx="7" ry="10" fill="#102744" />
-      )}
-      <path
-        d="M33 87V71c0-34 25-56 57-56s57 22 57 56v16"
-        stroke="#a9d0ff"
-        strokeWidth="8"
-        strokeLinecap="round"
-      />
-      <rect x="24" y="72" width="19" height="34" rx="9.5" fill="#a9d0ff" />
-      <rect x="137" y="72" width="19" height="34" rx="9.5" fill="#a9d0ff" />
-      <path
-        d="m155 24 5-9m-141 28-8-4m150 86 9 2"
-        stroke="#87eadb"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
 export function Library({
   history,
   range,
@@ -112,11 +66,9 @@ export function Library({
     <div className="library-page page-enter">
       <div className="page-heading">
         <div>
-          <span className="eyebrow">LIDT ØVELSE. MERE TONESIKKERHED.</span>
-          <h1>
-            Hvad skal vi
-            <br className="mobile-break" /> synge i dag?
-          </h1>
+          <span className="eyebrow">STEMMETRÆNING</span>
+          <h1>Find tonen.</h1>
+          <p>Et par minutter. Lidt mere sikkerhed i stemmen.</p>
         </div>
         <a className="range-chip desktop-range" href="#indstillinger">
           {noteName(range.low)}–{noteName(range.high)} <AudioLines size={16} />
@@ -124,17 +76,16 @@ export function Library({
       </div>
       <section className="start-card">
         <div className="start-copy">
-          <span className="pill">
-            <Sparkles size={13} />
-            {history.length ? "FORTSÆT I DIT TEMPO" : "EN GOD BEGYNDELSE"}
+          <span className="start-label">
+            {history.length ? "DIN NÆSTE RUNDE" : "START I DIT EGET TEMPO"}
           </span>
           <h2>
-            {history.length ? "Klar til en tone mere?" : "Din næste gode vane."}
+            {history.length ? "Klar til en tone mere?" : "En tone ad gangen."}
           </h2>
           <p>
             {history.length
               ? "Et lille forsøg kan gøre en stor forskel."
-              : "Lyt, syng, og lær din stemme bedre at kende."}
+              : "Lyt til klaveret, og find samme tone med stemmen."}
           </p>
           <button
             className="primary"
@@ -149,7 +100,21 @@ export function Library({
               : "Syng med tonen · Begynd i dit eget tempo"}
           </span>
         </div>
-        <SoundBuddy />
+        <svg className="start-motif" viewBox="0 0 124 88" aria-hidden="true">
+          <path d="M0 24h124M0 44h124M0 64h124" className="motif-grid" />
+          <rect
+            x="12"
+            y="34"
+            width="100"
+            height="20"
+            rx="5"
+            className="motif-note"
+          />
+          <path
+            d="M4 71C18 72 18 61 29 60S40 42 51 44s13-3 23 0 15-2 23 0 12 0 23 0"
+            className="motif-voice"
+          />
+        </svg>
       </section>
       <a className="demo-entry" href="#demo">
         <span>
@@ -160,25 +125,27 @@ export function Library({
           1 minut · ingen mikrofon <ChevronRight size={17} />
         </span>
       </a>
-      <div className="practice-stats" aria-label="Din træning">
-        <div>
-          <span className="stat-icon">
-            <Check size={17} />
-          </span>
-          <strong>{today}</strong>
-          <span>forsøg i dag</span>
+      {history.length > 0 && (
+        <div className="practice-stats" aria-label="Din træning">
+          <div>
+            <span className="stat-icon">
+              <Check size={17} />
+            </span>
+            <strong>{today}</strong>
+            <span>forsøg i dag</span>
+          </div>
+          <div>
+            <span className="stat-icon purple">
+              <Clock3 size={17} />
+            </span>
+            <strong>{days}</strong>
+            <span>træningsdage</span>
+          </div>
         </div>
-        <div>
-          <span className="stat-icon purple">
-            <Clock3 size={17} />
-          </span>
-          <strong>{days}</strong>
-          <span>træningsdage</span>
-        </div>
-      </div>
+      )}
       <div className="library-title">
         <h2>Vælg en øvelse</h2>
-        <span>Alle er åbne</span>
+        <span>Dit tempo. Alle niveauer.</span>
       </div>
       <div className="exercise-groups">
         <section className="exercise-group intro-group">
@@ -220,7 +187,7 @@ export function Library({
             <div className="exercise-list">
               {EXERCISES.filter((e) => group.ids.includes(e.id)).map((e) => {
                 const index = EXERCISES.indexOf(e),
-                  Icon = icons[index],
+                  Icon = icons[index] || Headphones,
                   attempts = history.filter((a) => a.exerciseId === e.id);
                 return (
                   <button

@@ -1,6 +1,6 @@
 # Klang
 
-En lille dansk PWA til intonationstræning i sang. En fri intro med vedvarende klavertone, syv åbne øvelsestyper med fem forløb i hver runde, guidet registertest, valgfrit medhør i hovedtelefoner, pitchgraf i realtid, automatisk scoring og lokal historik. Ingen konto, backend eller eksterne analysetjenester. Sang kan genafspilles lokalt fra en midlertidig optagelse på resultatskærmen; lyden gemmes ikke i historikken.
+En lille dansk PWA til intonationstræning i sang. En fri intro med vedvarende klavertone, elleve åbne øvelsestyper med fem forløb i hver runde, guidet registertest, valgfrit medhør i hovedtelefoner, pitchgraf i realtid, automatisk scoring og lokal historik. Ingen konto, backend eller eksterne analysetjenester. Sang kan genafspilles lokalt fra en midlertidig optagelse på resultatskærmen; lyden gemmes ikke i historikken.
 
 ## Kør lokalt
 
@@ -15,6 +15,10 @@ npm run test:e2e
 ```
 
 Udviklingsserver: port 3000. Mikrofonen kræver HTTPS eller localhost. På iPhone: åbn den publicerede HTTPS-adresse i Safari → Del → Føj til hjemmeskærm. Giv mikrofonadgang, første gang du synger. Første besøg kræver netværk; efter caching fungerer selve appen offline. Historik er browser-/origin-specifik, og hjemmeskærmsappen kan have separat lager fra Safari. Eksportér historik som JSON før browsersletning eller skift af enhed. V1 har ikke import eller synkronisering.
+
+## Visuel retning
+
+Se [DESIGN.md](DESIGN.md) for analyse og principper. Kul/grafit og varme hvide handlinger holder brugerfladen rolig; champagne viser reference og mint viser stemmen. Paletten er samlet øverst i `src/styles.css` og genbruges af grafer, demo og PWA-ikon.
 
 ## Arkitektur
 
@@ -32,6 +36,7 @@ React + TypeScript + Vite. Web Audio afspiller optagede klavertoner som referenc
 - `src/core/piano.ts`: samplebaseret klaver med 17 lokale optagelser (ca. 1,25 MB), cachede/dekodede lydbuffere, pitchtransponering og blød noteafslutning.
 - `src/core/sustain.ts`: fasejusteret crossfade-loop af en klaveroptagelse til en vedvarende referencetone.
 - `src/components/FollowTone.tsx`: fri intro med kontinuerlig reference og pitchfeedback, uden historik eller optagelse.
+- `src/hooks/useMicrophone.ts`, `src/components/MicrophoneInfo.tsx`: navn fra den faktisk åbnede mikrofontrack og fælles placeringsvejledning.
 - `src/hooks/useMonitoring.tsx`, `src/components/MonitoringControls.tsx`: sessionsbaseret medhør med hovedtelefonbekræftelse og lydstyrke.
 - `src/core/scoring.ts`: ren, versioneret scoring uden UI-afhængigheder.
 - `src/core/storage.ts`: versioneret localStorage, validering og JSON-eksport.
@@ -44,19 +49,43 @@ Alle toner ligger inden for brugerens register. Registeret skal spænde over min
 
 ## Automatisk demo
 
-Åbn `#demo` eller vælg **Se Klang i aktion** i øvelsesmenuen. Ét tryk starter en cirka ét minut lang rundvisning: vedvarende tone → klaverreference → simuleret sang med tonebane → beregnet score og genafspilning → registertest → historik. Man kan pause/genoptage, slå lyden fra, springe mellem kapitler og vælge alle syv øvelsestyper, deres fem forløb og fem forskellige typer simuleret sang.
+Åbn `#demo` eller vælg **Se Klang i aktion** i øvelsesmenuen. Ét tryk starter en cirka ét minut lang rundvisning: vedvarende tone → klaverreference → simuleret sang med tonebane → beregnet score og genafspilning → registertest → historik. Man kan pause/genoptage, slå lyden fra, springe mellem kapitler og vælge alle elleve øvelsestyper, deres fem forløb og fem forskellige typer simuleret sang.
 
-Demoen genbruger de rigtige klaversamples, tonebanen, pitchgrafen, scoringfunktionen og historikvisningen. Pitchinput og historik er tydeligt markerede eksempeldata; den syntetiske, harmoniske stemme er ikke en optagelse af en person. Registereksemplet bruger C3–C5, og øvelserne bruger et fast demoregister G3–G4. Egne resultater og indstillinger ændres ikke. Medhør og udstyrets reelle forsinkelse kan ikke vurderes i demoen.
+Demoen genbruger de rigtige klaversamples, tonebanen, pitchgrafen, scoringfunktionen og historikvisningen. Pitchinput og historik er tydeligt markerede eksempeldata; den syntetiske, harmoniske stemme er ikke en optagelse af en person. Registereksemplet bruger C3–C5, og øvelserne bruger et fast demoregister G3–G4. Egne resultater og indstillinger ændres ikke. Medhør og udstyrets reelle forsinkelse kan ikke vurderes i demoen. De fire øvelser med klaverstøtte kan også vælges i demoen.
 
 `src/core/demo.ts` genererer reproducerbare pitchforløb, eksempelresultater og en midlertidig WAV. `src/core/demoPlayer.ts` kan kun afspille lyd; den har ingen mikrofon- eller lagringsadgang. Afspilning og animation deler ét AudioContext-ur. Pause stopper begge, skift til baggrunden pauser automatisk, og exit rydder lydkilder og Blob-URL. Demoen fungerer også offline efter caching.
 
 ## Trin 0 og medhør
 
-**Syng med tonen** ligger før de syv bedømte øvelser. Brugeren vælger mellem fem toner inden for sit register og synger, mens en klavertone fortsætter. Et cirka 0,8 sekunders udsnit af den rigtige klaveroptagelse loopes med fasejusteret crossfade, så der ikke kommer gentagne anslag eller pauser. En stemmeviser viser afvigelsen fra måltonen; man bestemmer selv tempo og varighed. Ingen score, optagelse eller historik gemmes i introen. Hovedtelefoner skal bekræftes, så referencen ikke går direkte fra højttaler til mikrofon og bliver målt som brugerens stemme.
+**Syng med tonen** ligger før de bedømte øvelser. Brugeren vælger mellem fem toner inden for sit register og synger, mens en klavertone fortsætter. Et cirka 0,8 sekunders udsnit af den rigtige klaveroptagelse loopes med fasejusteret crossfade, så der ikke kommer gentagne anslag eller pauser. En stemmeviser viser afvigelsen fra måltonen; man bestemmer selv tempo og varighed. Ingen score, optagelse eller historik gemmes i introen. Hovedtelefoner skal bekræftes, så referencen ikke går direkte fra højttaler til mikrofon og bliver målt som brugerens stemme.
 
 **Medhør** vælges i Indstillinger eller i introøvelsen. Det virker i intro, bedømte forsøg og registertest. Standard er slukket; hovedtelefoner skal bekræftes, før det kan aktiveres. Niveauet starter på 20 % med maksimum 60 % og en kompressor på udgangen. Mikrofonens rå signal går separat til pitchmåling og forsøgsoptagelse, uden klavertone eller medhørsbehandling. Medhør og hovedtelefonbekræftelse nulstilles ved genindlæsning, baggrundsskift og registreret skift af lydudstyr. En igangværende mikrofonmåling stoppes ved skift af lydudstyr.
 
-Der er **ingen Bluetooth-kalibrering eller automatisk latency-kompensation**. Lydens ur holder den interne tidslinje stabil, men måler ikke hele vejen gennem mikrofon, operativsystem og hovedtelefoner. Bluetooth kan give et tydeligt forsinket medhør; kabel eller lydudstyr med direkte hardwaremedhør er bedre til dette. Appen kan ikke pålideligt identificere hovedtelefonruten i alle browsere. Den faktiske forsinkelse og rute skal testes på brugerens iPhone og hovedtelefoner.
+## Mikrofon på iPhone
+
+Klang beder om systemets standardmikrofon uden et bestemt `deviceId`. Navnet fra den faktisk åbnede `MediaStreamTrack.label` vises under intro, træning, registertest og mikrofonkalibrering. Det ryddes straks, når optagelsen stopper. Et tomt navn vises som “Systemets standardmikrofon”; et generisk navn må ikke tolkes som sikker identifikation af en fysisk mikrofon. Ingen ekstra mikrofonadgang indhentes for at vise hjælpen.
+
+Uden headset vælges normalt iPhonens mikrofoner; Bluetooth kan få iOS til at bruge headsettets mikrofon. Safari giver normalt ikke individuel kontrol over de indbyggede mikrofoner. Til telefonmikrofon: stil eller hold telefonen ca. 20–30 cm fra munden, lidt til siden, med bunden fri. Til headsetmikrofon: bær headsettet normalt. Brug samme placering og lydudstyr ved sammenligning af resultater. Vejledningen findes under Indstillinger → Din mikrofon og før sang/registertest.
+
+## Øvelser med klaverstøtte
+
+Fire bedømte typer er tilføjet: **Hold tonen med klaveret**, **To toner med klaveret**, **Tre toner med klaveret** og **Melodi med klaveret**. De har hver fem faste forløb i blandet rækkefølge og egne øvelses-ID'er og historikker. Varigheden pr. tone er henholdsvis 5, 2,5, 2 og 1,5 sekunder. De genbruger grundøvelsernes scoring og mønstre. Efter reference og optakt afspilles klaveret samtidig med sangen. De samme fasejusterede klaverloops som i introen holder støttetonen hørbar gennem hele notens varighed med 80 ms ind- og udtoning. Hovedtelefoner skal bekræftes, så højttalerlyd ikke forveksles med sang. Mikrofonen analyseres separat; klaveret mikses aldrig ind i forsøgsoptagelsen. Uden klaverstøtte afspilles referencen fortsat kun før sangen.
+
+## Bluetooth- og lydkalibrering
+
+Indstillinger → **Synk lyd og pitch** (`#synk`) har tre trin:
+
+1. **Lytning:** afspil gentagne testlyde, og justér det visuelle blink manuelt, til lyd og lys passer sammen. Denne værdi bruges til reference, genafspilning og demo.
+2. **Under sang:** gentag justeringen med mikrofonen åben, fordi Bluetooth/iOS kan ændre lydprofil og forsinkelse. Medhør er slukket under kalibrering.
+3. **Mikrofon:** hold en ørekop tæt ved den aktive mikrofon. Fem korte sweeps måler den samlede vej fra afspilning til opsamlet lyd. Den manuelle værdi fra trin 2 trækkes fra for at estimere mikrofonens forsinkelse. Den aktive mikrofon og et niveaumeter vises i trin 2; mikrofonen kan sidde i telefonen, ledningen eller headsettet. Lyden skal kunne afspilles uden automatisk pause, mens ørekoppen er ved mikrofonen.
+
+Det er en kombination af **manuel AV-justering og automatisk akustisk måling**, ikke automatisk genkendelse af Bluetooth-modellen eller garanteret perfekt synk. Headsets, der filtrerer testlyden væk, kan forhindre målingen. Man kan da gemme lydsynk alene; mikrofontimingen er tydeligt markeret som ikke målt. Kalibreringen gælder den aktuelle lydopsætning. Ved registreret `devicechange` stoppes lyd/måling og den gemte kalibrering deaktiveres; tallene bevares, så brugeren kan genaktivere dem med samme udstyr. Browseren kan ikke pålideligt opdage alle fysiske ruteskift, så kalibreringen bør kontrolleres efter udstyrsskift. Medhørets fysiske forsinkelse kan ikke fjernes; kabel eller direkte hardwaremedhør er stadig bedre til dette.
+
+`src/core/calibration.ts` bruger 35 ms sweeps fra 650 til 2300 Hz ved fem kendte positioner. Normaliseret korrelation ved højst 12 kHz søger forsinkelse op til 1.200 ms. Mindst fire detektioner med korrelation ≥0,45 og inden for ±25 ms af medianen kræves. Svag lyd, manglende pulser og varierende forsinkelse afvises. Negativ beregnet mikrofonforsinkelse ud over 10 ms tolerancen afvises også.
+
+`src/core/sync.ts` gemmer én lokal kalibrering med særskilt forsinkelse for lytning, afspilning under sang og mikrofon (0–1.000 ms). Afspilningens visuelle tid er lydkontekstens tid minus outputforsinkelsen. Ved sang med klaver er start for mikrofonopsamling = planlagt klaverstart + outputforsinkelse under sang + mikrofonforsinkelse. Uden klaver er det = visuel start + mikrofonforsinkelse. Samme fulde forsøgsvarighed optages, så sidste tone ikke klippes. Rå frames og WAV får den korrigerede tidsreference, som scoringen bruger. Livepitch placeres ved det tidspunkt, lyden tilhører; den flyttes ikke kunstigt frem til nutiden. Feedback må stadig vente på mikrofon og analysevindue.
+
+Hver gemt kalibrering får et ID. Sammenligningsnøglen får `:sync-ID`, og forsøget gemmer kalibreringens værdier, så korrigerede og ukorrigerede forsøg ikke blandes. Uden aktiv kalibrering bevares gamle nøgler og scoringversion 2. Den faktiske effekt skal også afprøves på brugerens iPhone og headset.
 
 ## Registertest
 
@@ -68,10 +97,10 @@ De første 400 ms ignoreres. Mindst 20 forskellige 50 ms bins med gyldig stemme 
 
 V2 beholder pointformlen og pitchdetektorens tærskler, men ændrer lydopsamlingen. Den tidligere `setInterval`-måling på UI-tråden kunne miste bins under skærmopdateringer: en stabil tone med en påført 650 ms pause sent i et femsekunders forsøg gav 88 % dækning og 88 point. AudioWorklet opsamler nu kontinuerlige samples på lydtråden. Den samme belastning giver 100 % dækning. Derfor får nye forsøg version 2; v1-historikken bevares og vises separat, så rettelsen ikke forveksles med sanglig fremgang.
 
-Tonebanen bevarer samme visning fra reference til optakt og sang. Toneblokke bevæger sig fra højre mod venstre gennem en fast linje. Lydens ur styrer tidslinjen; indgangs- og Bluetooth-forsinkelse kan stadig afhænge af enheden. Stilhed vises som huller, aldrig som en pitch på nul.
+Tonebanen bevarer samme visning fra reference til optakt og sang. Toneblokke bevæger sig fra højre mod venstre gennem en fast linje. Lydens ur styrer tidslinjen, og aktiv lydkalibrering justerer for den målte/indstillede indgangs- og outputforsinkelse. Stilhed vises som huller, aldrig som en pitch på nul.
 
 1. Afspil og visualisér hele referencen efter 1,2 sekunders visuel optakt.
-2. Brugeren starter mikrofonen med en knap. Tre sekunders visuel nedtælling, ingen reference under sang.
+2. Brugeren starter mikrofonen med en knap. Tre sekunders visuel nedtælling. I de fire øvelser med klaverstøtte spilles referencen også under sang; i de øvrige øvelser er den stille.
 3. AudioWorklet samler samplepræcise 50 ms pakker med et rullende 4096-sample-vindue. Pakkerne køes, selv når UI-tråden er optaget. Pitchy analyserer dem i rækkefølge ved enhedens sample rate. Det giver ca. 85–93 ms analysevindue ved 48/44,1 kHz. Livefeedback og ansatsmåling har derfor en lille, enhedsafhængig forsinkelse. Dette er ikke laboratoriepræcis ansatsmåling.
 4. Forkast signaler med RMS < 0,008, MPM-clarity < 0,9 eller pitch uden for 65–1500 Hz. Der anvendes ingen oktavfoldning og ingen kunstig fastlåsning til måltonen.
 5. Del tidslinjen i faste 50 ms bins. Første sample i hver bin tæller; manglende bins er tavshed. Dette forhindrer ekstra frames i at hæve vægten. Sangens varighed og sidste pakke bestemmes af samples, ikke af UI-timere. Skærmfeedback kan blive forsinket under belastning, men allerede opsamlet lyd går ikke tabt.
@@ -94,7 +123,7 @@ Sammenligningsnøglen indeholder scoringversion, øvelse, måltoner, varigheder 
 
 ## Tests
 
-`npm test`: 152 tests, inklusive rene og harmoniske toner over hele registeret ved 44,1/48 kHz, detuning, baggrundsstøj, tavshed, ugyldige signaler, monotonicitet, oktavfejl, manglende toner, frame-duplikater, ansats, stabilitet, registergrænser og lagringsfejl. Rundevarianter testes for alle understøttede registerkombinationer, unikhed og uændrede historiknøgler. Registermålingen testes med vibrato, oktavudfald, glid, tavshed, utilstrækkelig dækning og ugyldige data. End-to-end algoritmetests går fra syntetiske bølgeformer gennem sampleopsamling og Pitchy til melodiscore. De kontrollerer også delvise slutpakker, alle toner helt til slutningen, og at ægte tavshed ikke fyldes ud.
+`npm test`: 187 tests, inklusive rene og harmoniske toner over hele registeret ved 44,1/48 kHz, detuning, baggrundsstøj, tavshed, ugyldige signaler, monotonicitet, oktavfejl, manglende toner, frame-duplikater, ansats, stabilitet, registergrænser og lagringsfejl. Rundevarianter testes for alle understøttede registerkombinationer, unikhed og uændrede historiknøgler. Registermålingen testes med vibrato, oktavudfald, glid, tavshed, utilstrækkelig dækning og ugyldige data. End-to-end algoritmetests går fra syntetiske bølgeformer gennem sampleopsamling og Pitchy til melodiscore. De kontrollerer også delvise slutpakker, alle toner helt til slutningen, og at ægte tavshed ikke fyldes ud.
 
 `npm run test:e2e`: Chromium-browser, syntetisk mikrofon via Web Audio (ægte analyser/pitchdetektor/scoring), 8 browserforløb dækker øvelsesmenu → lyt → syng → resultat, gentagelse og næste forløb, mikrofonafvisning, stop og browserens tilbageknap (med kontrol af frigivet mikrofon), bevarelse af V1-historik, offline/reload på øvelsesruter, responsive størrelser fra 320 px til desktop og runtimefejl. Installer Chromium med `npx playwright install chromium` eller brug `/usr/bin/chromium` lokalt. CI installerer Playwrights Chromium.
 
@@ -104,9 +133,11 @@ Fire yderligere browserforløb dækker en komplet runde offline med fem særskil
 
 Tre yderligere browserforløb dækker en stabil tone under 650 ms UI-blokering, 100 % tonedækning, lokal genafspilning med korrekt pitch og varighed offline, Safari-audiosessionens skift (mock), bevaret tonebane med bevægelse mod fast markør samt gemt lydstyrke.
 
-Fem yderligere browserforløb dækker intro og medhør (27 browserforløb i alt): vedvarende klavertone offline, uafhængig detektion af en anden sunget tone, justering og afbrydelse af medhør, toneskift uden ny mikrofonadgang, nulstilling ved genåbning og skift af lydudstyr samt adskilte historikker med samme score for samme mikrofoninput. Alle 49 understøttede klavertoner renderes over loopovergange og kontrolleres for pitch og klarhed; afbrydelse under sampleindlæsning må aldrig starte forsinket lyd. Unit-tests kontrollerer loopovergange i fem registre, kontinuerlig opsamling og bagudkompatible historiknøgler.
+Fem yderligere browserforløb dækker intro og medhør (31 browserforløb i alt): vedvarende klavertone offline, visning af den faktiske mikrofonlabel og fjernelse ved stop, uafhængig detektion af en anden sunget tone, justering og afbrydelse af medhør, toneskift uden ny mikrofonadgang, nulstilling ved genåbning og skift af lydudstyr samt adskilte historikker med samme score for samme mikrofoninput. Alle 49 understøttede klavertoner renderes over loopovergange og kontrolleres for pitch og klarhed; afbrydelse under sampleindlæsning må aldrig starte forsinket lyd. Unit-tests kontrollerer loopovergange i fem registre, kontinuerlig opsamling og bagudkompatible historiknøgler.
 
-Tre browserforløb kontrollerer demoens automatiske rundvisning, pause/genoptagelse, lyd fra, genafspilning, valg af scenarier og forløb, mobilbredder og offlinebrug. Mikrofonkald og skrivning til localStorage er blokeret under demotestene, så selv et utilsigtet forsøg fejler. De tester også lydfilfejl og afbrydelse under indlæsning. Ni unit-tests dækker meningsfulde demoscenarier for alle øvelser, sammenlignelig eksempelhistorik og syntetisk genafspilning med korrekt pitch, varighed og ægte huller.
+Tre browserforløb kontrollerer demoens automatiske rundvisning, pause/genoptagelse, lyd fra, genafspilning, valg af scenarier og forløb, mobilbredder og offlinebrug. Mikrofonkald og skrivning til localStorage er blokeret under demotestene, så selv et utilsigtet forsøg fejler. De tester også lydfilfejl og afbrydelse under indlæsning. Unit-tests dækker meningsfulde demoscenarier for alle øvelser, sammenlignelig eksempelhistorik og syntetisk genafspilning med korrekt pitch, varighed og ægte huller.
+
+Fire browserforløb tester lydkalibrering og klaverstøtte: separate afspilnings-/mikrofontests, akustisk loopback gennem Web Audio og AudioWorklet, lagring og deaktivering ved udstyrsskift, afvisning og afbrydelse af dårlige målinger, samt et to-toneforløb med 620 ms kunstig samlet output-/inputforsinkelse. Det korrigerede forsøg skal få mindst 94 point og forbedres med over 15 point i forhold til samme forsinkede input uden korrektion. En separat kontrol måler, at en 400 ms outputjustering også flytter referencegrafens ankomst. Unit-tests dækker 0–1.100 ms forsinkelse ved 44,1/48 kHz, støj, ekko, mistede testlyde, forkert timing, lagring og adskilte historiknøgler.
 
 **Manuel fysisk iPhone-test er stadig nødvendig:** tillad/afvis mikrofon; syng enkelttone og melodi; skift app under et forsøg; installér på hjemmeskærmen; genåbn offline; kontrollér historie efter genstart. Browseremulering og syntetisk lyd erstatter ikke en rigtig sangstemme og iOS-lydhardware.
 

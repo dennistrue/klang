@@ -49,6 +49,8 @@ export class Piano {
     context: AudioContext,
     midi: number,
     destination: AudioNode = context.destination,
+    when?: number,
+    duration?: number,
   ): Promise<PianoVoice> {
     await this.prepare(context, [{ midi, start: 0, duration: 1 }]);
     const sample = pianoSample(midi),
@@ -73,14 +75,22 @@ export class Piano {
     source.loop = true;
     source.playbackRate.value = sample.playbackRate;
     // Lower than a struck reference: this tone keeps sounding while the user sings.
-    gain.gain.setValueAtTime(0, context.currentTime);
-    gain.gain.linearRampToValueAtTime(
-      peakGain(held, loadVolume() * 0.45),
-      context.currentTime + 0.08,
-    );
+    const start = when ?? context.currentTime;
+    const level = peakGain(held, loadVolume() * 0.45);
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(level, start + 0.08);
+    if (duration !== undefined) {
+      gain.gain.setValueAtTime(level, start + duration - 0.08);
+      gain.gain.linearRampToValueAtTime(0, start + duration);
+    }
     source.connect(gain);
     gain.connect(destination);
-    source.start();
+    source.start(start);
+    if (duration !== undefined) source.stop(start + duration);
+    source.onended = () => {
+      source.disconnect();
+      gain.disconnect();
+    };
     return {
       stop: () => {
         try {
@@ -90,6 +100,24 @@ export class Piano {
         gain.disconnect();
       },
     };
+  }
+  async playAlong(
+    context: AudioContext,
+    targets: Target[],
+    start: number,
+    destination: AudioNode = context.destination,
+  ) {
+    return Promise.all(
+      targets.map((target) =>
+        this.sustain(
+          context,
+          target.midi,
+          destination,
+          start + target.start,
+          target.duration,
+        ),
+      ),
+    );
   }
   async play(
     context: AudioContext,

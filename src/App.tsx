@@ -16,6 +16,8 @@ import { FollowTone } from "./components/FollowTone";
 import { Settings } from "./components/Settings";
 import { History } from "./components/History";
 import { Demo } from "./components/Demo";
+import { AudioCalibration } from "./components/AudioCalibration";
+import { invalidateSync } from "./core/sync";
 import "./styles.css";
 const readRoute = () => window.location.hash.slice(1) || "oevelser";
 export function navigate(route: string, replace = false) {
@@ -29,6 +31,14 @@ export default function App() {
   const [range, setRange] = useState<VoiceRange>(loadRange);
   const [stored, setStored] = useState(loadHistory);
   const [lastExercise, setLastExercise] = useState("match");
+  useEffect(() => {
+    navigator.mediaDevices?.addEventListener("devicechange", invalidateSync);
+    return () =>
+      navigator.mediaDevices?.removeEventListener(
+        "devicechange",
+        invalidateSync,
+      );
+  }, []);
   useEffect(() => {
     const change = () => {
       setRoute(readRoute());
@@ -45,6 +55,8 @@ export default function App() {
   }, [exercise]);
   const refreshHistory = () => setStored(loadHistory());
   if (section === "demo") return <Demo />;
+  if (section === "synk")
+    return <AudioCalibration onExit={() => navigate("indstillinger", true)} />;
   if (section === "oevelse" && id === "follow")
     return (
       <FollowTone

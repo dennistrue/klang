@@ -20,6 +20,8 @@ import {
 } from "../core/range";
 import type { PitchFrame } from "../core/scoring";
 import { useMonitoring } from "../hooks/useMonitoring";
+import { useMicrophone } from "../hooks/useMicrophone";
+import { MicrophoneStatus, MicrophoneGuide } from "./MicrophoneInfo";
 import { saveRange } from "../core/storage";
 type Phase = "ready" | "permission" | "countdown" | "recording" | "review";
 export function RangeTest({
@@ -39,6 +41,7 @@ export function RangeTest({
     [error, setError] = useState(""),
     [playing, setPlaying] = useState(false);
   const monitoring = useMonitoring();
+  const microphone = useMicrophone(engine);
   useEffect(() => {
     engine.setMonitoring(monitoring.enabled ? monitoring.level : 0);
   }, [engine, monitoring.enabled, monitoring.level]);
@@ -305,6 +308,8 @@ export function RangeTest({
             )}
           </>
         )}
+        <MicrophoneStatus name={microphone} />
+        {phase === "ready" && <MicrophoneGuide />}
         {error && (
           <div className="notice" role="alert">
             {error}

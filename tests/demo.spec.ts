@@ -113,7 +113,7 @@ test("one click tours every feature automatically without a microphone or changi
   await intact(page);
   expect(errors).toEqual([]);
   await page.getByRole("link", { name: "Afslut demo" }).click();
-  await expect(page.locator(".exercise-option")).toHaveCount(8);
+  await expect(page.locator(".exercise-option")).toHaveCount(12);
   expect(
     await page.evaluate(() =>
       (

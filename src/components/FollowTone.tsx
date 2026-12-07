@@ -6,6 +6,8 @@ import type { VoiceRange } from "../core/exercises";
 import type { PitchFrame } from "../core/scoring";
 import { makeVariants } from "../core/rounds";
 import { useMonitoring } from "../hooks/useMonitoring";
+import { useMicrophone } from "../hooks/useMicrophone";
+import { MicrophoneStatus, MicrophoneGuide } from "./MicrophoneInfo";
 import { MonitoringControls } from "./MonitoringControls";
 export function FollowTone({
   range,
@@ -22,6 +24,7 @@ export function FollowTone({
   const [frame, setFrame] = useState<PitchFrame | null>(null),
     [error, setError] = useState("");
   const [changing, setChanging] = useState(false);
+  const microphone = useMicrophone(engine);
   const monitoring = useMonitoring(),
     heading = useRef<HTMLHeadingElement>(null);
   const tones = makeVariants(EXERCISES[0], range)
@@ -206,6 +209,7 @@ export function FollowTone({
             )}
           </div>
         </section>
+        <MicrophoneStatus name={microphone} />
         <div className="follow-info">
           <Headphones size={20} />
           <p>
@@ -214,6 +218,7 @@ export function FollowTone({
           </p>
         </div>
         <MonitoringControls compact />
+        <MicrophoneGuide />
         {error && (
           <div className="notice" role="alert">
             {error}

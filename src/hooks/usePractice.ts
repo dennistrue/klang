@@ -6,6 +6,9 @@ import { comparisonKey, scoreAttempt, SCORING_VERSION } from "../core/scoring";
 import type { Metrics, PitchFrame } from "../core/scoring";
 import { useMonitoring } from "./useMonitoring";
 import { saveAttempt } from "../core/storage";
+import { useMicrophone } from "./useMicrophone";
+import { useAudioSync } from "./useAudioSync";
+import { effectiveSync } from "../core/sync";
 export type Phase =
   | "intro"
   | "reference"
@@ -31,6 +34,16 @@ export function usePractice(
     [replaying, setReplaying] = useState(false),
     [replayTime, setReplayTime] = useState(0);
   const monitoring = useMonitoring();
+  const microphone = useMicrophone(engine);
+  const savedSync = useAudioSync();
+  const [attemptSync, setAttemptSync] = useState(() =>
+    effectiveSync(savedSync),
+  );
+  const currentSync = ["permission", "countdown", "singing", "result"].includes(
+    phase,
+  )
+    ? attemptSync
+    : effectiveSync(savedSync);
   const [attemptMonitoring, setAttemptMonitoring] = useState(
     monitoring.enabled,
   );
@@ -40,6 +53,7 @@ export function usePractice(
     ["permission", "countdown", "singing", "result"].includes(phase)
       ? attemptMonitoring
       : monitoring.enabled,
+    currentSync,
   );
   useEffect(() => {
     engine.setMonitoring(monitoring.enabled ? monitoring.level : 0);
@@ -47,6 +61,17 @@ export function usePractice(
   const busy = ["reference", "permission", "countdown", "singing"].includes(
     phase,
   );
+  useEffect(() => {
+    if (busy && attemptSync.enabled && !savedSync.enabled) {
+      engine.stop();
+      setPhase("intro");
+      setFrames([]);
+      setTime(0);
+      setError(
+        "Lydopsætningen blev ændret. Kontrollér kalibreringen, og prøv igen.",
+      );
+    }
+  }, [busy, attemptSync.enabled, savedSync.enabled, engine]);
   useEffect(() => () => engine.close(), [engine]);
   useEffect(() => {
     const hidden = () => {
@@ -103,7 +128,15 @@ export function usePractice(
     }
   }
   async function sing() {
+    if (exercise.accompanied && !monitoring.headphones) {
+      setError(
+        "Brug hovedtelefoner og markér det, før du synger med klaveret.",
+      );
+      return;
+    }
     const withMonitoring = monitoring.enabled;
+    const sync = effectiveSync(savedSync);
+    setAttemptSync(sync);
     setAttemptMonitoring(withMonitoring);
     setError("");
     setFrames([]);
@@ -119,7 +152,6 @@ export function usePractice(
           setPhase(n ? "countdown" : "singing");
         },
         (f) => {
-          setTime(f.time);
           setFrames((previous) => [...previous, f]);
         },
         (all, audio) => {
@@ -134,7 +166,8 @@ export function usePractice(
               id: crypto.randomUUID(),
               date: new Date().toISOString(),
               exerciseId: exercise.id,
-              key: comparisonKey(exercise, targets, withMonitoring),
+              key: comparisonKey(exercise, targets, withMonitoring, sync),
+              sync: sync.enabled ? sync : undefined,
               monitoring: withMonitoring,
               notes: targets.map((t) => noteName(t.midi)).join(" → "),
               version: SCORING_VERSION,
@@ -148,6 +181,7 @@ export function usePractice(
         fail,
         setTime,
         withMonitoring ? monitoring.level : 0,
+        { accompanied: exercise.accompanied, sync },
       );
     } catch (e) {
       fail(audioError(e));
@@ -180,6 +214,10 @@ export function usePractice(
     }
   }
   return {
+    microphone,
+    headphones: monitoring.headphones,
+    setHeadphones: monitoring.setHeadphones,
+    sync: currentSync,
     monitoring: monitoring.enabled,
     recording,
     replaying,

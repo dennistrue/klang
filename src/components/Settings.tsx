@@ -4,8 +4,11 @@ import { RANGE_PRESETS, noteName } from "../core/exercises";
 import type { VoiceRange } from "../core/exercises";
 import { saveRange, clearHistory, exportHistory } from "../core/storage";
 import { AudioEngine, audioError } from "../core/audio";
+import { MicrophoneGuide } from "./MicrophoneInfo";
 import { MonitoringControls } from "./MonitoringControls";
 import { loadVolume, saveVolume } from "../core/audioSettings";
+import { useAudioSync } from "../hooks/useAudioSync";
+import { saveSync } from "../core/sync";
 export function Settings({
   range,
   onRange,
@@ -21,6 +24,7 @@ export function Settings({
   const [volume, setVolume] = useState(loadVolume),
     [previewing, setPreviewing] = useState(false);
   const [audio] = useState(() => new AudioEngine());
+  const sync = useAudioSync();
   useEffect(() => () => audio.close(), [audio]);
   async function preview() {
     if (previewing) {
@@ -66,11 +70,12 @@ export function Settings({
     <section className="settings-page page-enter">
       <div className="page-heading">
         <div>
-          <span className="eyebrow">GØR KLANG TIL DIT</span>
-          <h1>Dit rum. Din stemme.</h1>
+          <span className="eyebrow">DIN OPSÆTNING</span>
+          <h1>Indstillinger</h1>
           <p>Et behageligt leje er en god begyndelse.</p>
         </div>
       </div>
+      <div className="settings-section-label">Din stemme</div>
       <a className="range-test-entry" href="#registertest">
         <span>
           <strong>Find dit stemmeregister</strong>
@@ -145,9 +150,7 @@ export function Settings({
           bevares.
         </p>
       </section>
-      <section className="settings-card">
-        <MonitoringControls />
-      </section>
+      <div className="settings-section-label">Lyd & hovedtelefoner</div>
       <section className="settings-card audio-settings">
         <h2>Lyd og hovedtelefoner</h2>
         <label htmlFor="reference-volume">
@@ -172,13 +175,71 @@ export function Settings({
         <button className="secondary" onClick={preview}>
           {previewing ? "Stop lydtest" : "Test klaverlyd"}
         </button>
-        <p>
-          Brug også telefonens lydknapper. På iPhone vælger du højttaler eller
-          hovedtelefoner i Kontrolcentrets lydudgang. Bluetooth kan give
-          forsinkelse; kabel giver ofte mere præcis timing. Klang har endnu ikke
-          kalibrering eller automatisk kompensation for Bluetooth-forsinkelse.
-        </p>
+        <details className="help-details">
+          <summary>Hjælp til lydudgangen</summary>
+          <div>
+            <p>
+              Brug også telefonens lydknapper. På iPhone vælger du højttaler
+              eller hovedtelefoner i Kontrolcentrets lydudgang. Bluetooth kan
+              give forsinkelse; kabel giver ofte mere præcis timing. Kalibrér
+              lydsynk med netop de hovedtelefoner, du bruger.
+            </p>
+          </div>
+        </details>
       </section>
+      <section className="settings-card microphone-card">
+        <h2>Din mikrofon</h2>
+        <p>
+          iOS vælger mikrofonen. Vi viser dens navn under sang, når browseren
+          oplyser det.
+        </p>
+        <MicrophoneGuide />
+      </section>
+      <section className="settings-card">
+        <MonitoringControls />
+      </section>
+      <section className="settings-card">
+        <h2>Synk lyd og pitch</h2>
+        <p>
+          Justér klaveret og skærmen, og mål mikrofonforsinkelsen. Lytning og
+          sang kalibreres hver for sig.
+        </p>
+        {sync.id && (
+          <p className="sync-summary">
+            {sync.enabled ? "Kalibrering aktiv" : "Kalibrering slået fra"} ·
+            Lytning {sync.playbackMs} ms · Sang {sync.captureOutputMs} ms ·
+            Mikrofon {sync.inputMeasured ? `${sync.inputMs} ms` : "ikke målt"}
+          </p>
+        )}
+        <a className="secondary" href="#synk">
+          {sync.id ? "Kalibrér igen" : "Kalibrér hovedtelefoner"}
+        </a>
+        {sync.id && (
+          <button
+            className="text-button"
+            onClick={() => {
+              try {
+                saveSync({ ...sync, enabled: !sync.enabled });
+              } catch {
+                setError("Lydsynk kunne ikke gemmes.");
+              }
+            }}
+          >
+            {sync.enabled ? "Slå kalibrering fra" : "Brug gemt kalibrering"}
+          </button>
+        )}
+        <details className="help-details">
+          <summary>Hvornår skal jeg kalibrere igen?</summary>
+          <div>
+            <p>
+              Brug kun en gemt kalibrering med samme lydudstyr. Ved registreret
+              skift af lydudstyr slås den fra. Justeringen kan ikke fjerne
+              forsinket medhør.
+            </p>
+          </div>
+        </details>
+      </section>
+      <div className="settings-section-label">App & data</div>
       <section className="settings-card">
         <div className="settings-title">
           <Smartphone size={22} />

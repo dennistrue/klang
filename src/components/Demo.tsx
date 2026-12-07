@@ -163,7 +163,10 @@ export function Demo() {
         {
           seconds: lengths[next],
           tone: next === 0 ? targets[0].midi : undefined,
-          reference: next === 1 ? targets : undefined,
+          reference:
+            next === 1 || (next === 2 && exercise.accompanied)
+              ? targets
+              : undefined,
           voice:
             next === 2
               ? demoVoice(frames, duration)
@@ -348,7 +351,11 @@ export function Demo() {
           <div className="demo-heading">
             <span className="eyebrow">{chapters[stage]} · EKSEMPEL</span>
             <h2>{titles[stage]}</h2>
-            <p>{descriptions[stage]}</p>
+            <p>
+              {exercise.accompanied && (stage === 1 || stage === 2)
+                ? "I denne øvelse spiller klaveret også under den simulerede sang. Det er samme forløb som i træning med hovedtelefoner."
+                : descriptions[stage]}
+            </p>
           </div>
           {stage === 0 && (
             <>
@@ -445,7 +452,7 @@ export function Demo() {
                 <div
                   className="score-ring"
                   style={{
-                    background: `conic-gradient(#57a6ff ${score.score * 3.6}deg, #23334d 0deg)`,
+                    background: `conic-gradient(var(--accent) ${score.score * 3.6}deg, var(--line) 0deg)`,
                   }}
                 >
                   <div>
@@ -626,8 +633,8 @@ export function Demo() {
           <p>
             Appen har også valgfrit medhør i hovedtelefoner og fungerer offline
             efter indlæsning. Demoen bruger ingen mikrofon og kan derfor ikke
-            vise forsinkelsen i dit lydudstyr. Bluetooth-kalibrering er endnu
-            ikke bygget.
+            vise forsinkelsen i dit lydudstyr. Lydsynk til dit udstyr kalibreres
+            under Indstillinger → Synk lyd og pitch.
           </p>
         </div>
       </main>

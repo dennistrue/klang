@@ -153,7 +153,7 @@ test("range test measures real microphone pitches offline and applies only after
   ).toBeVisible({ timeout: 6000 });
   await page.getByRole("button", { name: "Brug dette register" }).click();
   await expect(
-    page.getByRole("heading", { name: "Dit rum. Din stemme." }),
+    page.getByRole("heading", { name: "Indstillinger" }),
   ).toBeVisible();
   await page.reload();
   await expect(

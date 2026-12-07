@@ -49,7 +49,7 @@ export function makeVariants(
       },
     ]);
   }
-  const patterns = PATTERNS[exercise.id];
+  const patterns = PATTERNS[exercise.pattern || exercise.id];
   if (!patterns) throw new Error("Øvelsen har ingen toneforløb.");
   return patterns.map((offsets) =>
     makeTargets({ ...exercise, offsets }, range),

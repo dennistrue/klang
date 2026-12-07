@@ -34,8 +34,8 @@ it.each(EXERCISES)(
 );
 it("keeps demo history comparable using real scoring and distinct demo IDs", () => {
   const history = demoHistory();
-  expect(history).toHaveLength(84);
-  expect(new Set(history.map((a) => a.id)).size).toBe(84);
+  expect(history).toHaveLength(EXERCISES.length * 12);
+  expect(new Set(history.map((a) => a.id)).size).toBe(EXERCISES.length * 12);
   for (const exercise of EXERCISES) {
     const attempts = history.filter((a) => a.exerciseId === exercise.id);
     const targets = makeTargets(exercise, DEFAULT_RANGE);

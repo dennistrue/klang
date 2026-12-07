@@ -63,9 +63,9 @@ export function History({
     <section className="history-page">
       <div className="section-heading">
         <div>
-          <span className="eyebrow">DIT PERSONLIGE OVERBLIK</span>
-          <h1>Små skridt. Hørbar udvikling.</h1>
-          <p>Følg, hvordan din stemme finder mere sikkert hjem.</p>
+          <span className="eyebrow">TRÆNING OVER TID</span>
+          <h1>Din udvikling</h1>
+          <p>Se dine fremskridt, ét toneforløb ad gangen.</p>
         </div>
         <ChartNoAxesCombined size={40} strokeWidth={1} />
       </div>
@@ -100,12 +100,25 @@ export function History({
                 <option key={k} value={k}>
                   {a.notes} · målemetode {a.version}
                   {a.monitoring ? " · medhør" : ""}
+                  {a.sync?.enabled
+                    ? ` · synk ${new Date(a.sync.savedAt).toLocaleString("da-DK", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`
+                    : ""}
                 </option>
               );
             })}
           </select>
         </label>
       </div>
+      {attempts[0]?.sync?.enabled && (
+        <p className="history-sync-note">
+          Lydsynk: lytning {attempts[0].sync.playbackMs} ms · sang{" "}
+          {attempts[0].sync.captureOutputMs} ms · mikrofon{" "}
+          {attempts[0].sync.inputMeasured
+            ? `${attempts[0].sync.inputMs} ms`
+            : "ikke målt"}
+          . Kun forsøg med denne kalibrering vises sammen.
+        </p>
+      )}
       {new Set(all.map((a) => a.version)).size > 1 && (
         <p className="chart-note">
           Lydmålingen er forbedret. Ældre og nye forsøg vises hver for sig, så
@@ -117,6 +130,7 @@ export function History({
           <button
             key={m}
             className={metric === m ? "selected" : ""}
+            aria-pressed={metric === m}
             onClick={() => setMetric(m as Metric)}
           >
             {i.label}
@@ -164,7 +178,7 @@ export function History({
                       x2="655"
                       y1={180 - f * 150}
                       y2={180 - f * 150}
-                      stroke="#2a3c56"
+                      stroke="var(--line)"
                       strokeDasharray="3 5"
                     />
                     <text
@@ -178,11 +192,22 @@ export function History({
                   </g>
                 ))}
               </g>
-              <path d={path} stroke="#80baff" strokeWidth="2.5" fill="none" />
+              <path
+                d={path}
+                stroke="var(--accent)"
+                strokeWidth="2.5"
+                fill="none"
+              />
               {points.map(
                 (p, i) =>
                   p && (
-                    <circle key={i} cx={p.x} cy={p.y} r="4" fill="#80baff">
+                    <circle
+                      key={i}
+                      cx={p.x}
+                      cy={p.y}
+                      r="4"
+                      fill="var(--accent)"
+                    >
                       <title>
                         {new Date(attempts[i].date).toLocaleString("da-DK")}:{" "}
                         {fmt(values[i])}

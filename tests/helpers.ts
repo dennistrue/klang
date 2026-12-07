@@ -28,6 +28,7 @@ export async function synthesizeMic(
           await context.resume();
           oscillator.start();
           destination.stream.getTracks().forEach((track) => {
+            Object.defineProperty(track, "label", { value: "Testmikrofon" });
             const original = track.stop.bind(track);
             track.stop = () => {
               original();

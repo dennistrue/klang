@@ -88,6 +88,9 @@ test("step zero sustains piano offline, detects voice independently, changes ton
     page.locator(".follow-notes > div").first().locator("strong"),
   ).toHaveText("C♯4");
   await expect(page.locator(".follow-direction")).toContainText("dybere");
+  await expect(page.locator(".microphone-status")).toHaveText(
+    "Mikrofon: Testmikrofon",
+  );
   const stopBox = await page
     .getByRole("button", { name: "Stop tonen" })
     .boundingBox();
@@ -198,6 +201,7 @@ test("step zero sustains piano offline, detects voice independently, changes ton
     ),
   ).toBe(0);
   await page.getByRole("button", { name: "Stop tonen" }).click();
+  await expect(page.locator(".microphone-status")).toHaveCount(0);
   // Closing an AudioContext can suppress pending `ended` events. Check both
   // explicit source cancellation and the closed audio graph instead.
   await expect
@@ -346,7 +350,7 @@ test("leaving while a continuous tone loads releases the mic and never starts la
   const response = page.waitForResponse((r) => r.url().endsWith(".mp3"));
   release();
   await response;
-  await expect(page.locator(".exercise-option")).toHaveCount(8);
+  await expect(page.locator(".exercise-option")).toHaveCount(12);
   await page.waitForTimeout(300);
   expect(
     await page.evaluate(

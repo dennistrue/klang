@@ -1,4 +1,4 @@
-import { Headphones, Volume2 } from "lucide-react";
+import { Headphones, Volume2, ChevronDown } from "lucide-react";
 import { useId } from "react";
 import { useMonitoring } from "../hooks/useMonitoring";
 export function MonitoringControls({ compact = false }: { compact?: boolean }) {
@@ -51,11 +51,18 @@ export function MonitoringControls({ compact = false }: { compact?: boolean }) {
           />
         </label>
       )}
-      <p>
-        Kun med hovedtelefoner, så lyden ikke går i ring. Medhør starter
-        slukket, når du genåbner appen. Bluetooth kan give et forsinket ekko;
-        kabel er bedre til medhør.
-      </p>
+      <details className="help-details">
+        <summary>
+          Om medhør <ChevronDown size={16} />
+        </summary>
+        <div>
+          <p>
+            Kun med hovedtelefoner, så lyden ikke går i ring. Medhør starter
+            slukket, når du genåbner appen. Bluetooth kan give et forsinket
+            ekko; kabel er bedre til medhør.
+          </p>
+        </div>
+      </details>
     </div>
   );
 }

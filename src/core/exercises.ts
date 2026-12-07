@@ -8,6 +8,8 @@ export type Exercise = {
   seconds: number;
   settle: number;
   weights: [number, number, number];
+  accompanied?: boolean;
+  pattern?: string;
 };
 export type VoiceRange = { low: number; high: number };
 export type Target = { midi: number; start: number; duration: number };
@@ -97,6 +99,52 @@ export const EXERCISES: Exercise[] = [
     weights: [0.7, 0.15, 0.15],
   },
 ];
+EXERCISES.push(
+  ...[
+    {
+      source: "hold",
+      id: "guided-hold",
+      title: "Hold tonen med klaveret",
+      seconds: 5,
+    },
+    {
+      source: "small",
+      id: "guided-small",
+      title: "To toner med klaveret",
+      seconds: 2.5,
+    },
+    {
+      source: "three",
+      id: "guided-three",
+      title: "Tre toner med klaveret",
+      seconds: 2,
+    },
+    {
+      source: "melody",
+      id: "guided-melody",
+      title: "Melodi med klaveret",
+      seconds: 1.5,
+    },
+  ].map(({ source, id, title, seconds }) => ({
+    ...EXERCISES.find((e) => e.id === source)!,
+    id,
+    title,
+    seconds,
+    accompanied: true,
+    pattern: source,
+    level: "Med klaverstøtte",
+    description:
+      source === "hold"
+        ? "Find ro på én tone med støtte."
+        : source === "small"
+          ? "Følg klaveret fra tone til tone."
+          : source === "three"
+            ? "Syng tre toner i et roligt tempo."
+            : "Følg en hel melodi med stemmen.",
+    instruction:
+      "Følg klaveret med stemmen, når tonerne når linjen. Brug hovedtelefoner; klaveret spiller med hele vejen.",
+  })),
+);
 export const RANGE_PRESETS = [
   { name: "Dybt", low: 48, high: 60 },
   { name: "Mellem", low: 55, high: 67 },

@@ -1,5 +1,7 @@
 import { centsBetween, durationOf } from "./exercises";
 import type { Exercise, Target } from "./exercises";
+import { syncSuffix, NO_SYNC } from "./sync";
+import type { AudioSync } from "./sync";
 export const SCORING_VERSION = 2;
 export const FRAME_SECONDS = 0.05;
 export type PitchFrame = { time: number; hz: number | null };
@@ -21,8 +23,9 @@ export function comparisonKey(
   exercise: Exercise,
   targets: Target[],
   monitoring = false,
+  sync: AudioSync = NO_SYNC,
 ) {
-  return `v${SCORING_VERSION}:${exercise.id}:${targets.map((t) => `${t.midi}/${t.duration}`).join(",")}${monitoring ? ":monitor" : ""}`;
+  return `v${SCORING_VERSION}:${exercise.id}:${targets.map((t) => `${t.midi}/${t.duration}`).join(",")}${monitoring ? ":monitor" : ""}${syncSuffix(sync)}`;
 }
 /** Fixed 50ms bins prevent frame rate or duplicated samples improving a score.
  * Missing bins remain silent. No octave folding; an octave error is a real error.

@@ -8,6 +8,15 @@ import captureUrl from "./capture.worklet.ts?worker&url";
 import type { CapturePacket } from "./capture";
 import { encodeWav } from "./recording";
 import { loadVolume, peakGain, setAudioMode } from "./audioSettings";
+import { effectiveSync, singingTiming } from "./sync";
+import type { AudioSync } from "./sync";
+import {
+  calibrationClick,
+  CALIBRATION_PULSES,
+  CALIBRATION_SECONDS,
+  measureDelay,
+} from "./calibration";
+import type { DelayMeasurement } from "./calibration";
 export class AudioEngine {
   private context?: AudioContext;
   private stream?: MediaStream;
@@ -18,6 +27,7 @@ export class AudioEngine {
   private timer?: ReturnType<typeof setInterval>;
   private voices: PianoVoice[] = [];
   private piano = new Piano();
+  onMicrophoneChange?: (name: string | null) => void;
   private generation = 0;
   private detector = new VoiceDetector();
   private monitor?: GainNode;
@@ -54,6 +64,7 @@ export class AudioEngine {
     }
     this.stream?.getTracks().forEach((t) => t.stop());
     this.stream = undefined;
+    this.onMicrophoneChange?.(null);
     this.source = undefined;
     this.capture = undefined;
     if (this.capturing) {
@@ -77,7 +88,9 @@ export class AudioEngine {
     this.stop();
     const generation = this.generation;
     const ctx = await this.unlock();
+    const outputDelay = effectiveSync().playbackMs / 1000;
     if (generation !== this.generation) return;
+    this.watchDevices(generation, fail);
     try {
       await this.piano.prepare(ctx, targets);
     } catch (error) {
@@ -99,7 +112,7 @@ export class AudioEngine {
         fail("Lyden blev afbrudt. Prøv igen, mens appen er åben.");
         return;
       }
-      const time = ctx.currentTime - start;
+      const time = ctx.currentTime - start - outputDelay;
       tick(Math.min(time, duration));
       if (time >= duration) {
         this.stop();
@@ -171,17 +184,26 @@ export class AudioEngine {
       return null;
     }
     this.stream = stream;
+    this.onMicrophoneChange?.(
+      stream.getAudioTracks()[0]?.label || "Systemets standardmikrofon",
+    );
     if (ctx.state !== "running") await ctx.resume();
     if (generation !== this.generation) return null;
     this.source = ctx.createMediaStreamSource(stream);
 
+    this.watchDevices(generation, fail);
+    return ctx;
+  }
+  private watchDevices(generation: number, fail: (message: string) => void) {
     this.deviceChanged = () => {
       if (generation !== this.generation) return;
       this.stop();
       fail("Lydudstyret blev ændret. Tjek hovedtelefonerne, og start igen.");
     };
-    navigator.mediaDevices.addEventListener("devicechange", this.deviceChanged);
-    return ctx;
+    navigator.mediaDevices?.addEventListener(
+      "devicechange",
+      this.deviceChanged,
+    );
   }
   private connectCapture(
     ctx: AudioContext,
@@ -212,6 +234,155 @@ export class AudioEngine {
     };
     this.source!.connect(capture);
     capture.connect(ctx.destination); // Silent capture output.
+  }
+  private clicks(ctx: AudioContext, times: number[]) {
+    const data = calibrationClick(ctx.sampleRate),
+      buffer = ctx.createBuffer(1, data.length, ctx.sampleRate);
+    buffer.getChannelData(0).set(data);
+    for (const time of times) {
+      const source = ctx.createBufferSource(),
+        gain = ctx.createGain();
+      source.buffer = buffer;
+      gain.gain.value = loadVolume();
+      source.connect(gain);
+      gain.connect(ctx.destination);
+      source.start(time);
+      source.onended = () => {
+        source.disconnect();
+        gain.disconnect();
+      };
+      this.voices.push({
+        stop: () => {
+          try {
+            source.stop();
+          } catch {}
+          source.disconnect();
+          gain.disconnect();
+        },
+      });
+    }
+  }
+  async syncPreview(
+    microphone: boolean,
+    delay: () => number,
+    tick: (phase: number, level: number, microphoneName: string) => void,
+    fail: (message: string) => void,
+  ) {
+    this.stop();
+    const generation = this.generation;
+    try {
+      const ctx = microphone
+        ? await this.openInput(generation, fail)
+        : await this.unlock();
+      if (!ctx || generation !== this.generation) return;
+      let level = 0;
+      if (!microphone) this.watchDevices(generation, fail);
+      if (microphone)
+        this.connectCapture(
+          ctx,
+          Math.ceil(ctx.currentTime * ctx.sampleRate),
+          Infinity,
+          (packet) => {
+            level = Math.sqrt(
+              packet.pcm.reduce((sum, n) => sum + n * n, 0) / packet.pcm.length,
+            );
+          },
+          fail,
+        );
+      const start = ctx.currentTime + 0.6;
+      this.clicks(
+        ctx,
+        Array.from({ length: 60 }, (_, i) => start + i * 1.4),
+      );
+      this.timer = setInterval(() => {
+        if (
+          ctx.state !== "running" ||
+          this.stream
+            ?.getAudioTracks()
+            .some((t) => t.readyState === "ended" || t.muted)
+        ) {
+          this.stop();
+          fail("Lydtesten blev afbrudt. Start den igen.");
+          return;
+        }
+        const time = ctx.currentTime - start - delay() / 1000;
+        tick(
+          time < 0 ? 1 : (time % 1.4) / 1.4,
+          level,
+          this.stream?.getAudioTracks()[0]?.label || "",
+        );
+        if (time > 84) {
+          this.stop();
+          fail(
+            "Lydtesten er afsluttet. Start den igen, hvis du vil justere mere.",
+          );
+        }
+      }, 20);
+    } catch (e) {
+      if (generation !== this.generation) return;
+      this.stop();
+      throw e;
+    }
+  }
+  async calibrateInput(
+    progress: (value: number) => void,
+    done: (value: DelayMeasurement) => void,
+    fail: (message: string) => void,
+  ) {
+    this.stop();
+    const generation = this.generation;
+    try {
+      const ctx = await this.openInput(generation, fail);
+      if (!ctx) return;
+      const startFrame = Math.ceil((ctx.currentTime + 0.4) * ctx.sampleRate),
+        start = startFrame / ctx.sampleRate,
+        chunks: Float32Array[] = [];
+      this.clicks(
+        ctx,
+        CALIBRATION_PULSES.map((time) => start + time),
+      );
+      this.connectCapture(
+        ctx,
+        startFrame,
+        CALIBRATION_SECONDS,
+        (packet) => {
+          chunks.push(packet.pcm);
+          progress(Math.min(1, packet.time / CALIBRATION_SECONDS));
+          if (packet.done) {
+            const pcm = new Float32Array(
+              chunks.reduce((sum, c) => sum + c.length, 0),
+            );
+            let offset = 0;
+            for (const chunk of chunks) {
+              pcm.set(chunk, offset);
+              offset += chunk.length;
+            }
+            this.stop();
+            try {
+              done(measureDelay(pcm, ctx.sampleRate));
+            } catch (e) {
+              fail(audioError(e));
+            }
+          }
+        },
+        fail,
+      );
+      this.timer = setInterval(() => {
+        if (
+          ctx.state !== "running" ||
+          this.stream
+            ?.getAudioTracks()
+            .some((t) => t.readyState === "ended" || t.muted)
+        ) {
+          this.stop();
+          fail("Målingen blev afbrudt. Prøv igen, mens appen er åben.");
+        }
+      }, 25);
+    } catch (e) {
+      if (generation !== this.generation) return;
+      this.stop();
+      throw e;
+    }
   }
   async follow(
     midi: number,
@@ -282,19 +453,41 @@ export class AudioEngine {
     fail: (message: string) => void,
     position?: (time: number) => void,
     monitorLevel = 0,
+    options?: { accompanied?: boolean; sync?: AudioSync },
   ) {
     this.stop();
     const generation = this.generation;
     try {
       const ctx = await this.openInput(generation, fail);
       if (!ctx) return;
+      const sync = effectiveSync(options?.sync);
+      if (options?.accompanied) await this.piano.prepare(ctx, targets);
+      if (generation !== this.generation) return;
       this.setMonitoring(monitorLevel);
       const stream = this.stream!;
-      const startFrame = Math.ceil((ctx.currentTime + 3) * ctx.sampleRate),
-        start = startFrame / ctx.sampleRate,
+      const timing = singingTiming(
+        ctx.currentTime,
+        ctx.sampleRate,
+        sync,
+        !!options?.accompanied,
+      );
+      const startFrame = timing.captureFrame,
+        start = timing.heardStart,
         duration = durationOf(targets),
         frames: PitchFrame[] = [],
         chunks: Float32Array[] = [];
+      if (options?.accompanied) {
+        const voices = await this.piano.playAlong(
+          ctx,
+          targets,
+          timing.outputStart,
+        );
+        if (generation !== this.generation) {
+          voices.forEach((v) => v.stop());
+          return;
+        }
+        this.voices = voices;
+      }
       this.connectCapture(
         ctx,
         startFrame,
@@ -330,7 +523,10 @@ export class AudioEngine {
           return;
         }
         position?.(Math.min(duration, ctx.currentTime - start));
-        const remaining = Math.max(0, Math.ceil(start - ctx.currentTime));
+        const remaining = Math.min(
+          3,
+          Math.max(0, Math.ceil(start - ctx.currentTime)),
+        );
         if (remaining !== lastCount) {
           lastCount = remaining;
           countdown(remaining);
@@ -351,6 +547,8 @@ export class AudioEngine {
     this.stop();
     const generation = this.generation;
     const ctx = await this.unlock();
+    if (generation !== this.generation) return;
+    this.watchDevices(generation, fail);
     const buffer = await ctx.decodeAudioData(await recording.arrayBuffer());
     if (generation !== this.generation) return;
     const source = ctx.createBufferSource(),
@@ -360,6 +558,7 @@ export class AudioEngine {
     source.connect(gain);
     gain.connect(ctx.destination);
     const start = ctx.currentTime;
+    const outputDelay = effectiveSync().playbackMs / 1000;
     this.voices = [
       {
         stop: () => {
@@ -371,13 +570,6 @@ export class AudioEngine {
         },
       },
     ];
-    source.onended = () => {
-      if (generation === this.generation) {
-        this.stop();
-        tick(buffer.duration);
-        done();
-      }
-    };
     source.start();
     this.timer = setInterval(() => {
       if (ctx.state !== "running") {
@@ -385,7 +577,12 @@ export class AudioEngine {
         fail("Afspilningen blev afbrudt. Prøv igen.");
         return;
       }
-      tick(Math.min(buffer.duration, ctx.currentTime - start));
+      const heard = ctx.currentTime - start - outputDelay;
+      tick(Math.max(0, Math.min(buffer.duration, heard)));
+      if (heard >= buffer.duration) {
+        this.stop();
+        done();
+      }
     }, 25);
   }
 }

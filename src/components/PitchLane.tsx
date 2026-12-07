@@ -10,26 +10,32 @@ export function PitchLane({
   frames,
   time,
   listening = false,
+  inputDelayMs = 0,
 }: {
   targets: Target[];
   frames: PitchFrame[];
   time: number;
   listening?: boolean;
+  inputDelayMs?: number;
 }) {
   const clip = useId();
   const low = Math.min(...targets.map((t) => t.midi)) - 2,
     high = Math.max(...targets.map((t) => t.midi)) + 2;
-  const hitX = 105,
+  const hitX = 105 + Math.min(100, inputDelayMs * 0.092),
     speed = 92,
     x = (t: number) => hitX + (t - time) * speed;
   const y = (m: number) => 260 - ((m - low) / (high - low)) * 202;
   const current = targetAt(targets, time),
     last = frames.at(-1);
-  const live = last?.hz && time - last.time < 0.18 ? hzToMidi(last.hz) : null;
+  const live =
+    last?.hz && time - last.time < 0.18 + inputDelayMs / 1000
+      ? hzToMidi(last.hz)
+      : null;
+  const voiceTarget = last && targetAt(targets, last.time);
   const onPitch =
     live !== null &&
-    current &&
-    Math.abs(centsBetween(last!.hz!, current.midi)) < 20;
+    voiceTarget &&
+    Math.abs(centsBetween(last!.hz!, voiceTarget.midi)) < 20;
   let path = "",
     previous = -1;
   for (const f of frames) {
@@ -107,7 +113,7 @@ export function PitchLane({
         <line x1={hitX} x2={hitX} y1="27" y2="290" className="hit-line" />
         {live !== null && (
           <circle
-            cx={hitX}
+            cx={Math.max(46, Math.min(430, x(last!.time)))}
             cy={Math.max(33, Math.min(284, y(live)))}
             r="7"
             className="voice-dot"

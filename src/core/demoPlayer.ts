@@ -2,6 +2,7 @@ import { Piano } from "./piano";
 import type { PianoVoice } from "./piano";
 import type { Target } from "./exercises";
 import { setAudioMode } from "./audioSettings";
+import { effectiveSync } from "./sync";
 
 type Playback = {
   seconds: number;
@@ -74,14 +75,14 @@ export class DemoPlayer {
       );
     if (generation !== this.generation) return;
     const start = ctx.currentTime;
+    const outputDelay = effectiveSync().playbackMs / 1000;
     let voices: PianoVoice[] = [];
     if (spec.reference)
-      voices = await this.piano.play(
-        ctx,
-        spec.reference,
-        start + (spec.lead || 0),
-        this.gain!,
-      );
+      voices = await (
+        spec.voice
+          ? this.piano.playAlong.bind(this.piano)
+          : this.piano.play.bind(this.piano)
+      )(ctx, spec.reference, start + (spec.lead || 0), this.gain!);
     if (spec.tone !== undefined)
       voices = [await this.piano.sustain(ctx, spec.tone, this.gain!)];
     if (generation !== this.generation) {
@@ -107,7 +108,10 @@ export class DemoPlayer {
     }
     const tick = () => {
       if (generation !== this.generation || this.paused) return;
-      const elapsed = Math.min(spec.seconds, ctx.currentTime - start);
+      const elapsed = Math.max(
+        0,
+        Math.min(spec.seconds, ctx.currentTime - start - outputDelay),
+      );
       onTime(elapsed);
       if (elapsed >= spec.seconds) {
         this.stop();
