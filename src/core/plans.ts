@@ -192,8 +192,10 @@ export function makeDailyPlan(
     if (
       chosen.id === plan.tasks.at(-1)?.step &&
       !(block >= 3 && (block % 4 === 3 || block % 4 === 1))
-    )
+    ) {
       chosen = eligible.find((s) => s.family !== chosen.family) || chosen;
+      reason = "Variation mellem færdighederne.";
+    }
     const before = plan.tasks.length;
     addBlock(plan, chosen, history, reason, random);
     block++;
