@@ -115,6 +115,7 @@ export function History({
                     ? ` · niveau ${a.practice.curriculum.tier}`
                     : ""}
                   {a.monitoring ? " · medhør" : ""}
+                  {a.visualFeedback === "after" ? " · uden pitchvisning" : ""}
                   {a.sync?.enabled
                     ? ` · synk ${new Date(a.sync.savedAt).toLocaleString("da-DK")}`
                     : ""}
@@ -130,6 +131,7 @@ export function History({
                     ? ` · niveau ${a.practice.curriculum.tier}`
                     : ""}
                   {a.monitoring ? " · medhør" : ""}
+                  {a.visualFeedback === "after" ? " · uden pitchvisning" : ""}
                   {a.sync?.enabled
                     ? ` · synk ${new Date(a.sync.savedAt).toLocaleString("da-DK", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`
                     : ""}

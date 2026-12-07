@@ -258,6 +258,7 @@ export default function App() {
           <Trail
             history={stored.attempts}
             range={range}
+            headphones={dailyHeadphones || monitoring.headphones}
             onStart={(s) => navigate(`pas/path/${s.id}`)}
           />
         )}

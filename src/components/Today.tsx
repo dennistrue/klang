@@ -18,7 +18,7 @@ export function Today({
   onStart: () => void;
 }) {
   const completed = completedTasks(plan, history),
-    next = currentStep(history, plan.range),
+    next = currentStep(history, plan.range, headphones),
     progress = skillProgress(next, history, plan.range);
   const groups = plan.tasks
     .filter((t, i) => !i || t.step !== plan.tasks[i - 1].step)
@@ -69,7 +69,7 @@ export function Today({
       </section>
       <label className="daily-headphones">
         <Headphones size={18} />
-        <span>Tag øvelser med klaverstøtte med</span>
+        <span>Med klaverstøtte i hovedtelefoner</span>
         <input
           type="checkbox"
           checked={headphones}
@@ -78,7 +78,8 @@ export function Today({
       </label>
       {headphones && (
         <p className="small muted">
-          Brug hovedtelefoner, så klaveret ikke bliver målt som din stemme.
+          Klaverøvelserne giver også point og fremdrift på stien. Brug
+          hovedtelefoner, så klaveret ikke bliver målt som din stemme.
         </p>
       )}
       <section className="daily-outline">

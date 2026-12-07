@@ -18,10 +18,12 @@ const xs = [
 export function Trail({
   history,
   range,
+  headphones = false,
   onStart,
 }: {
   history: Attempt[];
   range: VoiceRange;
+  headphones?: boolean;
   onStart: (step: SkillStep) => void;
 }) {
   const [selected, setSelected] = useState<SkillStep | null>(null);
@@ -55,7 +57,7 @@ export function Trail({
       document.removeEventListener("keydown", keydown);
     };
   }, [selected]);
-  const current = currentStep(history, range),
+  const current = currentStep(history, range, headphones),
     passed = SKILL_STEPS.filter(
       (s) => skillProgress(s, history, range).passed,
     ).length;
@@ -170,7 +172,7 @@ export function Trail({
               <strong>
                 {s.title} {s.tier}
               </strong>
-              {s.optional && <small>Med klaver · valgfrit</small>}
+              {s.optional && <small>Med hovedtelefoner</small>}
             </div>
           );
         })}
@@ -188,8 +190,9 @@ export function Trail({
         <p>
           Få tre godkendte, forskellige forløb blandt dine seneste fem på et
           trin. Beståede trin forbliver beståede. Dagens træning og fri træning
-          tæller også, når niveau og register er det samme. Klavertrin er
-          valgfrie og kræver hovedtelefoner.
+          tæller også, når niveau og register er det samme. Klavertrinene kræver
+          hovedtelefoner og låses op via de foregående klaverniveauer. Du kan
+          begynde både med og uden klaver.
         </p>
         <p>
           På højere niveauer udvides registeret, tonerne bliver længere,
@@ -258,9 +261,11 @@ export function Trail({
               </button>
             ) : (
               <p className="locked-explanation">
-                <LockKeyhole size={16} /> Gennemfør de tidligere trin uden
-                klaver for at åbne dette trin. Alle øvelsestyper er tilgængelige
-                i fri træning.
+                <LockKeyhole size={16} />
+                {selected.family === "support"
+                  ? "Bestå de tidligere klaverniveauer for at åbne dette trin."
+                  : "Gennemfør de tidligere trin uden klaver for at åbne dette trin."}{" "}
+                Alle øvelsestyper er tilgængelige i fri træning.
               </p>
             )}
           </section>

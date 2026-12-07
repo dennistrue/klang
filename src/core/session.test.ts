@@ -9,6 +9,8 @@ import {
   skillProgress,
   stepUnlocked,
   qualifiesForStep,
+  currentStep,
+  CURRICULUM_VERSION,
 } from "./curriculum";
 import {
   makeDailyPlan,
@@ -16,6 +18,7 @@ import {
   planSeconds,
   completedTasks,
   dailyPlan,
+  PLAN_VERSION,
 } from "./plans";
 import { variedHistoryKey, isPracticeContext } from "./practice";
 import type { Attempt } from "./storage";
@@ -106,6 +109,38 @@ describe("continuous audio windows", () => {
     });
 });
 describe("recurring skill progression", () => {
+  it("starts piano practice immediately and unlocks each piano tier through piano results", () => {
+    expect(SKILL_STEPS[0].id).toBe("support-1");
+    expect(currentStep([], range).id).toBe("match-1");
+    expect(currentStep([], range, true).id).toBe("support-1");
+    const history: Attempt[] = [];
+    for (let tier = 1; tier <= 4; tier++) {
+      const step = stepById(`support-${tier}`)!;
+      expect(stepUnlocked(step, history, range)).toBe(true);
+      if (tier < 4) {
+        const next = stepById(`support-${tier + 1}`)!;
+        expect(stepUnlocked(next, history, range)).toBe(false);
+        history.push(attempt(step.id, "A"), attempt(step.id, "B"));
+        expect(stepUnlocked(next, history, range)).toBe(false);
+        history.push(attempt(step.id, "C"));
+        expect(stepUnlocked(next, history, range)).toBe(true);
+      }
+    }
+    expect(stepUnlocked(stepById("match-1")!, history, range)).toBe(true);
+    expect(stepUnlocked(stepById("hold-1")!, history, range)).toBe(false);
+    expect(skillProgress(stepById("match-1")!, history, range).completed).toBe(
+      0,
+    );
+    expect(CURRICULUM_VERSION).toBe(1);
+  });
+  it("retains access and credit for previously mastered optional piano tiers", () => {
+    const history = ["A", "B", "C"].map((n) => attempt("support-3", n));
+    expect(skillProgress(stepById("support-3")!, history, range).passed).toBe(
+      true,
+    );
+    expect(stepUnlocked(stepById("support-3")!, history, range)).toBe(true);
+    expect(stepUnlocked(stepById("support-4")!, history, range)).toBe(false);
+  });
   it("all tiers generate five distinct in-range tasks and change real difficulty", () => {
     for (const r of [{ low: 36, high: 43 }, range, { low: 77, high: 84 }])
       for (const s of SKILL_STEPS) {
@@ -186,6 +221,9 @@ describe("recurring skill progression", () => {
     const a = attempt(),
       b = attempt("match-2");
     expect(variedHistoryKey(a)).not.toBe(variedHistoryKey(b));
+    expect(variedHistoryKey({ ...a, visualFeedback: "after" })).toBe(
+      `${variedHistoryKey(a)}:no-visual`,
+    );
     delete a.practice!.curriculum;
     expect(variedHistoryKey(a)).toBe("varied:g1:55-67:v2:match");
     expect(isPracticeContext(b.practice)).toBe(true);
@@ -194,6 +232,44 @@ describe("recurring skill progression", () => {
   });
 });
 describe("adaptive daily practice", () => {
+  it("guarantees two varied piano rounds at the next supported tier, including advanced histories", () => {
+    for (let tier = 1; tier <= 4; tier++) {
+      for (const masteredMain of [false, true]) {
+        const history = SKILL_STEPS.filter((s) =>
+          s.family === "support" ? s.tier < tier : masteredMain,
+        ).flatMap((s) => ["A", "B", "C"].map((n) => attempt(s.id, n)));
+        for (const rng of [() => 0, () => 0.999999, random]) {
+          const plan = makeDailyPlan(range, history, true, rng);
+          expect(Math.abs(planSeconds(plan.tasks) - 600)).toBeLessThan(12);
+          const supported = plan.tasks.filter(
+            (t) => t.step === `support-${tier}`,
+          );
+          expect(supported.length).toBeGreaterThanOrEqual(10);
+          expect(plan.tasks[0].step).toBe(`support-${tier}`);
+          expect(
+            new Set(
+              supported
+                .slice(0, 5)
+                .map((t) => t.targets.map((n) => n.midi).join(",")),
+            ).size,
+          ).toBe(5);
+          expect(
+            plan.tasks.every((t) =>
+              t.targets.every(
+                (n) => n.midi >= range.low && n.midi <= range.high,
+              ),
+            ),
+          ).toBe(true);
+        }
+      }
+    }
+    const mastered = SKILL_STEPS.flatMap((s) =>
+      ["A", "B", "C"].map((n) => attempt(s.id, n)),
+    );
+    expect(makeDailyPlan(range, mastered, true).tasks[0].step).toBe(
+      "support-4",
+    );
+  });
   it("builds about ten minutes with a balanced starting mix and no headphones required by default", () => {
     for (let i = 0; i < 20; i++) {
       const p = makeDailyPlan(range, [], false, random);
@@ -268,6 +344,30 @@ it("daily cache survives reload, history growth and corruption without touching 
     expect(regenerated.tasks.length).toBeGreaterThan(5);
     expect(store.get("klang.history.v1")).toBe("existing-history");
     expect(dailyPlan({ low: 60, high: 72 }, []).id).not.toBe(regenerated.id);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it("refreshes an untouched older daily plan but preserves an already started one", () => {
+  const store = new Map<string, string>();
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => store.get(key) || null,
+    setItem: (key: string, value: string) => store.set(key, value),
+  });
+  try {
+    const old = { ...dailyPlan(range, [], true), version: 1 };
+    const key = [...store.keys()][0];
+    store.set(key, JSON.stringify(old));
+    const refreshed = dailyPlan(range, [], true);
+    expect(refreshed.version).toBe(PLAN_VERSION);
+    expect(refreshed.id).not.toBe(old.id);
+    store.set(key, JSON.stringify(old));
+    const a = attempt(old.tasks[0].step);
+    a.practice!.curriculum!.session = old.id;
+    a.practice!.curriculum!.task = old.tasks[0].id;
+    expect(dailyPlan(range, [a], true)).toEqual(old);
+    expect(completedTasks(old, [a]).size).toBe(1);
   } finally {
     vi.unstubAllGlobals();
   }

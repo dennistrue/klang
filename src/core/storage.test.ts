@@ -34,6 +34,16 @@ it("persists attempts and settings across reads", () => {
   saveRange({ low: 60, high: 72 });
   expect(loadRange()).toEqual({ low: 60, high: 72 });
 });
+it("preserves hidden-pitch context without invalidating old results", () => {
+  saveAttempt(attempt);
+  const hidden = { ...attempt, id: "hidden", visualFeedback: "after" as const };
+  saveAttempt(hidden);
+  expect(loadHistory().attempts).toEqual([attempt, hidden]);
+  expect(() =>
+    saveAttempt({ ...hidden, visualFeedback: "invalid" as "after" }),
+  ).toThrow("ugyldige");
+  expect(loadHistory().attempts).toEqual([attempt, hidden]);
+});
 it("round-trips curriculum attempts and rejects invalid new data before changing history", () => {
   saveAttempt(attempt);
   const practice = {

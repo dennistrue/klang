@@ -121,6 +121,148 @@ test("today, trail and exercise details fit iPhone screens", async ({
   }
 });
 
+test("headphone daily plans include scored piano rounds and piano tiers have their own prerequisites", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page
+    .getByRole("checkbox", { name: "Med klaverstøtte i hovedtelefoner" })
+    .check();
+  await expect(page.locator(".daily-skills")).toContainText(
+    "Syng med klaver 1",
+  );
+  const plan = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("klang.daily.v1.55-67.true")!),
+  );
+  expect(
+    plan.tasks.filter((t: any) => t.step === "support-1").length,
+  ).toBeGreaterThanOrEqual(10);
+  await page.getByRole("link", { name: "Sti", exact: true }).click();
+  await expect(page.locator(".trail-node").first()).toHaveAccessibleName(
+    "Syng med klaver, niveau 1, 0 af 3 godkendt",
+  );
+  await page
+    .getByRole("button", {
+      name: "Syng med klaver, niveau 2, 0 af 3 godkendt, låst",
+      exact: true,
+    })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "Bestå de tidligere klaverniveauer",
+  );
+  await page.getByRole("button", { name: "Luk trin" }).click();
+  await page.getByRole("link", { name: "Øvelser", exact: true }).click();
+  const piano = page.locator(".exercise-group").filter({
+    has: page.getByRole("heading", { name: "Med klaver", exact: true }),
+  });
+  await expect(piano.locator(".exercise-option")).toHaveCount(4);
+  await expect(piano).toContainText("Niveau 4 · fem forløb med score");
+  await expect(
+    page.getByRole("heading", { name: "Fri opvarmning" }),
+  ).toBeVisible();
+});
+
+test("piano training without visual cues keeps real scoring, asks for reflection, and unlocks the next piano tier", async ({
+  page,
+}) => {
+  test.setTimeout(100000);
+  await sessionMic(page, "support-1");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./#sti");
+  await page
+    .getByRole("button", {
+      name: "Syng med klaver, niveau 1, 0 af 3 godkendt",
+      exact: true,
+    })
+    .click();
+  await page.getByRole("button", { name: "Start fem forløb" }).click();
+  const start = page.getByRole("button", { name: "Start passet", exact: true });
+  await expect(start).toBeDisabled();
+  await page
+    .getByRole("checkbox", {
+      name: "Jeg bruger hovedtelefoner til klaverstøtten",
+    })
+    .check();
+  await page.getByText("Træn dit eget øre", { exact: true }).click();
+  await page.getByRole("checkbox", { name: /^Uden pitchvisning/ }).check();
+  await expect(
+    page.getByRole("checkbox", { name: /^Vurdér før resultat/ }),
+  ).toBeChecked();
+  await start.click();
+  await expect(page.locator("[data-phase=singing]")).toBeVisible({
+    timeout: 15000,
+  });
+  await page.waitForTimeout(800);
+  await expect(page.getByRole("img", { name: /^Rytmebane/ })).toBeVisible();
+  await expect(page.locator(".voice-trail")).toHaveAttribute("d", "");
+  await expect(
+    page.locator(".voice-dot, .lane-note text, .pitch-lane .axis-label"),
+  ).toHaveCount(0);
+  await expect(page.locator(".pitch-lane.on-pitch")).toHaveCount(0);
+  await page.screenshot({ path: `${screens}/12-uden-pitchvisning.png` });
+  await expect(
+    page.getByRole("heading", { name: "Hvor tæt var du på tonerne?" }),
+  ).toBeVisible({ timeout: 75000 });
+  await expect(page.locator(".session-score, .session-results")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Se mit resultat", exact: true }),
+  ).toBeDisabled();
+  await page.getByRole("button", { name: "Meget tæt", exact: true }).click();
+  await page.screenshot({ path: `${screens}/13-egen-vurdering.png` });
+  await page
+    .getByRole("button", { name: "Se mit resultat", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Godt sunget." }),
+  ).toBeVisible();
+  await expect(page.locator(".reflection-result")).toContainText(
+    "Målt præcision: Meget tæt",
+  );
+  const history = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("klang.history.v1")!),
+  );
+  expect(history).toHaveLength(5);
+  for (const a of history) {
+    expect(a.metrics.score).toBeGreaterThanOrEqual(95);
+    expect(a.metrics.coverage).toBeGreaterThanOrEqual(0.95);
+    expect(a.visualFeedback).toBe("after");
+    expect(a.key).toContain(":no-visual");
+    expect(a.exerciseId).toBe("guided-hold");
+    expect(a.practice.curriculum.step).toBe("support-1");
+  }
+  expect(await page.evaluate(() => (window as any).micCalls)).toBe(1);
+  await page
+    .getByRole("button", { name: "Tilbage til stien", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", {
+      name: "Syng med klaver, niveau 1, 3 af 3 godkendt",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", {
+      name: "Syng med klaver, niveau 2, 0 af 3 godkendt",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", {
+      name: "Hold tonen, niveau 1, 0 af 3 godkendt, låst",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Udvikling", exact: true }).click();
+  await page
+    .getByRole("combobox", { name: "Øvelse", exact: true })
+    .selectOption("guided-hold");
+  await expect(
+    page.locator("select").filter({
+      has: page.locator("option", { hasText: "uden pitchvisning" }),
+    }),
+  ).toHaveCount(1);
+});
+
 test("one start runs five real captures, saves each, shares path credit and replays singing only", async ({
   page,
   context,

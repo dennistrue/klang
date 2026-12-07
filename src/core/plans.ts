@@ -6,7 +6,6 @@ import {
   stepExercise,
   stepRound,
   stepUnlocked,
-  CURRICULUM_VERSION,
 } from "./curriculum";
 import type { SkillStep } from "./curriculum";
 import type { Target, VoiceRange } from "./exercises";
@@ -15,6 +14,7 @@ import { sequenceName } from "./practice";
 import { SCORING_VERSION } from "./scoring";
 import { sessionTimeline } from "./session";
 
+export const PLAN_VERSION = 2;
 export type SessionTask = {
   id: string;
   step: string;
@@ -90,7 +90,7 @@ function newPlan(
 ): SessionPlan {
   return {
     id: crypto.randomUUID(),
-    version: CURRICULUM_VERSION,
+    version: PLAN_VERSION,
     day,
     kind,
     range: { ...range },
@@ -118,7 +118,7 @@ export function makeDailyPlan(
   day = localDay(),
 ) {
   const plan = newPlan("daily", range, day);
-  const current = currentStep(history, range);
+  const current = currentStep(history, range, headphones);
   const eligible = SKILL_STEPS.filter(
     (s) =>
       (!s.optional || headphones) &&
@@ -161,17 +161,29 @@ export function makeDailyPlan(
     );
   };
   const weakest = [...eligible].sort((a, b) => strength(a) - strength(b))[0];
+  const supported = eligible.filter((s) => s.family === "support");
+  const nextSupported =
+    supported.find((s) => !skillProgress(s, history, range).passed) ||
+    supported.at(-1);
+  const introduction = headphones ? 4 : 3;
   // Begin with a balanced introduction; later blocks rotate focus, review and challenge.
   let block = 0;
   while (planSeconds(plan.tasks) < 600) {
     let chosen: SkillStep, reason: string;
-    if (block < 3) {
-      const family = ["match", "hold", "attack"][block];
-      chosen = eligible.filter((s) => s.family === family).at(-1)!;
+    const guidedBlock = headphones && (block === 0 || block === 4);
+    if (guidedBlock) {
+      chosen = nextSupported!;
       reason =
         block === 0
+          ? "Find ind i stemmen med klaveret. Resultaterne tæller på stien."
+          : "Byg videre på dit klaverniveau med nye toner.";
+    } else if (block < introduction) {
+      const family = ["match", "hold", "attack"][block - (headphones ? 1 : 0)];
+      chosen = eligible.filter((s) => s.family === family).at(-1)!;
+      reason =
+        family === "match"
           ? "Find ind i stemmen."
-          : block === 1
+          : family === "hold"
             ? "Giv tonen ro."
             : "Øv en sikker start.";
     } else if (block % 4 === 3 || block % 4 === 1) {
@@ -191,7 +203,8 @@ export function makeDailyPlan(
     // Break up repeated blocks while keeping the selected focus in the mix.
     if (
       chosen.id === plan.tasks.at(-1)?.step &&
-      !(block >= 3 && (block % 4 === 3 || block % 4 === 1))
+      !guidedBlock &&
+      !(block >= introduction && (block % 4 === 3 || block % 4 === 1))
     ) {
       chosen = eligible.find((s) => s.family !== chosen.family) || chosen;
       reason = "Variation mellem færdighederne.";
@@ -221,7 +234,7 @@ function validPlan(
   return (
     typeof p.id === "string" &&
     p.kind === "daily" &&
-    p.version === CURRICULUM_VERSION &&
+    [1, PLAN_VERSION].includes(p.version) &&
     p.day === day &&
     p.range?.low === range.low &&
     p.range.high === range.high &&
@@ -263,7 +276,12 @@ export function dailyPlan(
     key = `klang.daily.v1.${range.low}-${range.high}.${headphones}`;
   try {
     const saved = JSON.parse(localStorage.getItem(key) || "null");
-    if (validPlan(saved, range, day)) return saved;
+    if (
+      validPlan(saved, range, day) &&
+      (saved.version === PLAN_VERSION ||
+        completedTasks(saved, history).size > 0)
+    )
+      return saved;
   } catch {
     /* Invalid cache may be regenerated; history is separate. */
   }

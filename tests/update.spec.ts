@@ -92,6 +92,9 @@ test("an installed app offers a safe update, preserves history and works offline
       localStorage.setItem("klang.history.v1", JSON.stringify(history));
       await navigator.serviceWorker.ready;
     }, original);
+    await expect(
+      page.getByRole("button", { name: "Opdater appen", exact: true }),
+    ).toHaveCount(0);
     await page.reload();
     await expect(page.locator("meta[name=test-release]")).toHaveAttribute(
       "content",
@@ -147,6 +150,9 @@ test("an installed app offers a safe update, preserves history and works offline
       "content",
       "2",
     );
+    await expect(
+      page.getByRole("button", { name: "Opdater appen", exact: true }),
+    ).toHaveCount(0);
     await expect(
       page.getByRole("heading", { name: "Træn frit." }),
     ).toBeVisible();

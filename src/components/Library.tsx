@@ -6,19 +6,14 @@ import { SkillIcon, skillColors } from "./SkillIcon";
 const groups = [
   {
     title: "Med klaver",
-    ids: [
-      "follow",
-      "guided-hold",
-      "guided-small",
-      "guided-three",
-      "guided-melody",
-    ],
+    ids: ["guided-hold", "guided-small", "guided-three", "guided-melody"],
   },
   { title: "Enkelttoner", ids: ["match", "hold", "attack"] },
   {
     title: "Intervaller & melodier",
     ids: ["small", "large", "three", "melody"],
   },
+  { title: "Fri opvarmning", ids: ["follow"] },
 ];
 export function Library({
   range,
@@ -49,6 +44,7 @@ export function Library({
               {group.ids.map((id) => {
                 const exercise = EXERCISES.find((e) => e.id === id);
                 const title = exercise?.title || "Syng med tonen";
+                const step = SKILL_STEPS.find((s) => s.exerciseId === id);
                 return (
                   <button
                     className="exercise-option"
@@ -76,7 +72,10 @@ export function Library({
                     <span className="exercise-copy">
                       <strong>{title}</strong>
                       <span>
-                        {exercise?.description || "Fri træning · uden score"}
+                        {exercise?.accompanied
+                          ? `Niveau ${step?.tier} · fem forløb med score`
+                          : exercise?.description ||
+                            "Uden tidsgrænse · uden score"}
                       </span>
                     </span>
                     <ChevronRight

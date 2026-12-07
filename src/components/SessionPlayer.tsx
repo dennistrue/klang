@@ -20,6 +20,7 @@ import { useMonitoring } from "../hooks/useMonitoring";
 import { MonitoringControls } from "./MonitoringControls";
 import { PitchLane } from "./PitchLane";
 import { SkillIcon, skillColors } from "./SkillIcon";
+import { measuredPrecision, PRECISION_BANDS } from "../core/reflection";
 
 export function SessionPlayer({
   plan,
@@ -32,6 +33,15 @@ export function SessionPlayer({
 }) {
   const [engine] = useState(() => new AudioEngine());
   const [history, setHistory] = useState(() => loadHistory().attempts);
+  const [hidePitch, setHidePitch] = useState(
+    () =>
+      loadHistory().attempts.find(
+        (a) => a.practice?.curriculum?.session === plan.id,
+      )?.visualFeedback === "after",
+  );
+  const [reflect, setReflect] = useState(hidePitch);
+  const [revealed, setRevealed] = useState(false);
+  const [estimate, setEstimate] = useState<number | null>(null);
   const [status, setStatus] = useState<
     "ready" | "loading" | "running" | "paused" | "done"
   >(() =>
@@ -129,10 +139,11 @@ export function SessionPlayer({
                 id: crypto.randomUUID(),
                 date: new Date().toISOString(),
                 exerciseId: ex.id,
-                key: `${comparisonKey(ex, task.targets, usedMonitor, usedSync)}:skill${CURRICULUM_VERSION}:${s.id}`,
+                key: `${comparisonKey(ex, task.targets, usedMonitor, usedSync)}:skill${CURRICULUM_VERSION}:${s.id}${hidePitch ? ":no-visual" : ""}`,
                 notes: sequenceName(task.targets),
                 version: SCORING_VERSION,
                 monitoring: usedMonitor,
+                visualFeedback: hidePitch ? "after" : undefined,
                 sync: usedSync.enabled ? usedSync : undefined,
                 practice: {
                   mode: "varied",
@@ -185,6 +196,7 @@ export function SessionPlayer({
         results.reduce((sum, a) => sum + a.metrics.score, 0) / results.length,
       )
     : 0;
+  const precision = measuredPrecision(results.map((a) => a.metrics));
   const phase = position?.phase;
   const phaseTitle =
     status === "loading"
@@ -282,6 +294,7 @@ export function SessionPlayer({
           >
             <PitchLane
               tall={window.innerWidth < 761 && window.innerHeight > 650}
+              rhythmOnly={hidePitch}
               targets={activeTask.targets}
               frames={phase === "singing" || phase === "rest" ? frames : []}
               time={position?.time ?? -2}
@@ -301,6 +314,44 @@ export function SessionPlayer({
             </button>
           </footer>
         </>
+      ) : status === "done" && reflect && !revealed ? (
+        <section className="session-summary page-enter reflection-screen">
+          <span className="eyebrow">LYT TIL DIN EGEN VURDERING</span>
+          <h1>Hvor tæt var du på tonerne?</h1>
+          <p>Tænk på hele passet. Vælg din vurdering, før du ser målingen.</p>
+          <div
+            className="reflection-choices"
+            role="group"
+            aria-label="Din vurdering af præcision"
+          >
+            {PRECISION_BANDS.map((label, i) => (
+              <button
+                key={label}
+                className="secondary"
+                aria-pressed={estimate === i}
+                onClick={() => setEstimate(i)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <button
+            className="primary"
+            disabled={estimate === null}
+            onClick={() => setRevealed(true)}
+          >
+            Se mit resultat
+          </button>
+          <button
+            className="text-button"
+            onClick={() => {
+              setEstimate(null);
+              setRevealed(true);
+            }}
+          >
+            Jeg er i tvivl – vis resultatet
+          </button>
+        </section>
       ) : status === "done" ? (
         <section className="session-summary page-enter">
           <span className="completion-seal">
@@ -314,6 +365,32 @@ export function SessionPlayer({
             <strong>{avg}</strong>
             <span>gennemsnit / 100</span>
           </div>
+          {reflect && revealed && (
+            <div className="reflection-result">
+              <p>
+                Din vurdering:{" "}
+                <strong>
+                  {estimate === null ? "I tvivl" : PRECISION_BANDS[estimate]}
+                </strong>
+              </p>
+              <p>
+                {precision ? (
+                  <>
+                    Målt præcision:{" "}
+                    <strong>{PRECISION_BANDS[precision.band]}</strong> ·{" "}
+                    {Math.round(precision.cents)} cents i gennemsnit.
+                  </>
+                ) : (
+                  "Der blev målt for lidt stemme til at sammenligne din vurdering med præcisionen."
+                )}
+              </p>
+              <p className="small muted">
+                Meget tæt: højst 25 cents. Nogenlunde tæt: højst 75 cents. Din
+                vurdering ændrer ikke sangscoren. Lyt gerne til dine optagelser
+                nedenfor.
+              </p>
+            </div>
+          )}
           <div className="session-results">
             {results.map((a, i) => {
               const s = stepById(a.practice!.curriculum!.step)!;
@@ -403,6 +480,43 @@ export function SessionPlayer({
               ? "Fortsæt passet"
               : "Start passet"}
           </button>
+          <details className="help-details session-options">
+            <summary>Træn dit eget øre</summary>
+            <label className="practice-choice">
+              <input
+                type="checkbox"
+                checked={hidePitch}
+                disabled={done.size > 0}
+                onChange={(e) => {
+                  setHidePitch(e.target.checked);
+                  if (e.target.checked) setReflect(true);
+                }}
+              />
+              <span>
+                Uden pitchvisning
+                <small>Se kun rytmen. Brug øret til at finde tonen.</small>
+              </span>
+            </label>
+            <label className="practice-choice">
+              <input
+                type="checkbox"
+                checked={reflect}
+                onChange={(e) => setReflect(e.target.checked)}
+              />
+              <span>
+                Vurdér før resultat
+                <small>
+                  Vurdér din præcision efter passet, før scoren vises.
+                </small>
+              </span>
+            </label>
+            {done.size > 0 && (
+              <p className="small muted">
+                Visningen er låst for resten af dette pas, så forsøgene er
+                sammenlignelige.
+              </p>
+            )}
+          </details>
           <details className="help-details session-options">
             <summary>Lyd og medhør</summary>
             <MonitoringControls compact />

@@ -36,6 +36,14 @@ const step = (
 });
 export const SKILL_STEPS: SkillStep[] = [
   step(
+    "support",
+    1,
+    "guided-hold",
+    "Syng med klaver",
+    "Find ro på én tone med klaverstøtte.",
+    { optional: true, central: true },
+  ),
+  step(
     "match",
     1,
     "match",
@@ -52,11 +60,11 @@ export const SKILL_STEPS: SkillStep[] = [
   }),
   step(
     "support",
-    1,
-    "guided-hold",
+    2,
+    "guided-small",
     "Syng med klaver",
-    "Find ro på én tone med klaverstøtte.",
-    { optional: true, central: true },
+    "Følg to toner med klaverstøtte.",
+    { optional: true },
   ),
   step(
     "interval",
@@ -81,10 +89,10 @@ export const SKILL_STEPS: SkillStep[] = [
   ),
   step(
     "support",
-    2,
-    "guided-small",
+    3,
+    "guided-three",
     "Syng med klaver",
-    "Følg to toner med klaverstøtte.",
+    "Følg tre toner med klaverstøtte.",
     { optional: true },
   ),
   step(
@@ -107,14 +115,6 @@ export const SKILL_STEPS: SkillStep[] = [
     "attack",
     "Ram tonen",
     "Sikre ansatser på nye toner i hele dit register.",
-  ),
-  step(
-    "support",
-    3,
-    "guided-three",
-    "Syng med klaver",
-    "Følg tre toner med klaverstøtte.",
-    { optional: true },
   ),
   step(
     "match",
@@ -140,19 +140,19 @@ export const SKILL_STEPS: SkillStep[] = [
     { seconds: 1.2 },
   ),
   step(
-    "melody",
-    2,
-    "melody",
-    "Melodier",
-    "Gengiv fem toner og flere retningsskift.",
-  ),
-  step(
     "support",
     4,
     "guided-melody",
     "Syng med klaver",
     "Følg hele melodier med klaverstøtte.",
     { optional: true },
+  ),
+  step(
+    "melody",
+    2,
+    "melody",
+    "Melodier",
+    "Gengiv fem toner og flere retningsskift.",
   ),
   step(
     "melody",
@@ -248,17 +248,35 @@ export function stepUnlocked(
   range: VoiceRange,
 ) {
   const i = SKILL_STEPS.indexOf(s);
+  // Keep access to previously mastered piano steps when changing their prerequisites.
+  if (
+    i >= 0 &&
+    s.family === "support" &&
+    skillProgress(s, history, range).passed
+  )
+    return true;
   return (
     i >= 0 &&
     SKILL_STEPS.slice(0, i)
-      .filter((s) => !s.optional)
+      .filter((previous) =>
+        s.family === "support"
+          ? previous.family === "support"
+          : !previous.optional,
+      )
       .every((s) => skillProgress(s, history, range).passed)
   );
 }
-export function currentStep(history: Attempt[], range: VoiceRange) {
+export function currentStep(
+  history: Attempt[],
+  range: VoiceRange,
+  includeSupport = false,
+) {
   return (
     SKILL_STEPS.find(
-      (s) => !s.optional && !skillProgress(s, history, range).passed,
+      (s) =>
+        (includeSupport || !s.optional) &&
+        !skillProgress(s, history, range).passed &&
+        stepUnlocked(s, history, range),
     ) || SKILL_STEPS.at(-1)!
   );
 }

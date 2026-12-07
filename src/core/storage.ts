@@ -14,6 +14,7 @@ export type Attempt = {
   version: number;
   practice?: PracticeContext;
   monitoring?: boolean;
+  visualFeedback?: "after";
   sync?: AudioSync;
   metrics: Metrics;
 };
@@ -43,6 +44,7 @@ function isAttempt(v: unknown): v is Attempt {
     typeof a.key === "string" &&
     typeof a.notes === "string" &&
     (a.monitoring === undefined || typeof a.monitoring === "boolean") &&
+    (a.visualFeedback === undefined || a.visualFeedback === "after") &&
     (a.sync === undefined || isAudioSync(a.sync)) &&
     (a.practice === undefined || isPracticeContext(a.practice)) &&
     Number.isInteger(a.version) &&

@@ -21,7 +21,14 @@ export function AppUpdate() {
     const hadController = !!navigator.serviceWorker.controller;
     const installing = new Set<ServiceWorker>();
     const stateChanged = () => {
-      if (!disposed && registration.current?.waiting) setAvailable(true);
+      // A first installation can briefly be waiting before activation. It is
+      // only an update when a previous worker is already active.
+      if (
+        !disposed &&
+        registration.current?.waiting &&
+        registration.current.active
+      )
+        setAvailable(true);
     };
     const updateFound = () => {
       const worker = registration.current?.installing;
