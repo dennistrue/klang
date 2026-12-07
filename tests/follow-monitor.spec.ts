@@ -442,9 +442,7 @@ test("graded attempts with and without medhør keep the same accuracy and separa
   await page.getByRole("button", { name: "Medhør", exact: true }).click();
   for (const enabled of [true, false]) {
     await page.getByRole("link", { name: "Øvelser", exact: true }).click();
-    await page
-      .getByRole("button", { name: "Vælg Find en tone", exact: true })
-      .click();
+    await page.goto("./#oevelse/match");
     if (enabled)
       await expect(page.locator(".monitor-status")).toContainText("Til");
     else await expect(page.locator(".monitor-status")).toHaveCount(0);

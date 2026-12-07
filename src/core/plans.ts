@@ -1,0 +1,275 @@
+import {
+  currentStep,
+  SKILL_STEPS,
+  skillProgress,
+  stepById,
+  stepExercise,
+  stepRound,
+  stepUnlocked,
+  CURRICULUM_VERSION,
+} from "./curriculum";
+import type { SkillStep } from "./curriculum";
+import type { Target, VoiceRange } from "./exercises";
+import type { Attempt } from "./storage";
+import { sequenceName } from "./practice";
+import { SCORING_VERSION } from "./scoring";
+import { sessionTimeline } from "./session";
+
+export type SessionTask = {
+  id: string;
+  step: string;
+  targets: Target[];
+  reason: string;
+  restAfter: number;
+};
+export type SessionPlan = {
+  id: string;
+  version: number;
+  day: string;
+  kind: "daily" | "path" | "free";
+  range: VoiceRange;
+  tasks: SessionTask[];
+};
+export const localDay = (date = new Date()) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+export const planCues = (tasks: SessionTask[]) =>
+  tasks.map((t) => ({
+    targets: t.targets,
+    accompanied: stepExercise(stepById(t.step)!).accompanied,
+    restAfter: t.restAfter,
+  }));
+export const planSeconds = (tasks: SessionTask[]) =>
+  sessionTimeline(planCues(tasks)).at(-1)?.next || 0;
+export function completedTasks(plan: SessionPlan, history: Attempt[]) {
+  const taskIds = new Set(plan.tasks.map((t) => t.id));
+  return new Set(
+    history
+      .filter(
+        (a) =>
+          a.practice?.curriculum?.session === plan.id &&
+          taskIds.has(a.practice.curriculum.task),
+      )
+      .map((a) => a.practice!.curriculum!.task),
+  );
+}
+function addBlock(
+  plan: SessionPlan,
+  step: SkillStep,
+  history: Attempt[],
+  reason: string,
+  random: () => number,
+) {
+  const recent = [
+    ...history
+      .filter((a) => a.exerciseId === step.exerciseId)
+      .slice(-20)
+      .map((a) => a.notes),
+    ...plan.tasks
+      .filter((t) => t.step === step.id)
+      .map((t) => sequenceName(t.targets)),
+  ];
+  for (const [i, targets] of stepRound(
+    step,
+    plan.range,
+    recent,
+    random,
+  ).entries()) {
+    plan.tasks.push({
+      id: `${plan.id}:${plan.tasks.length}`,
+      step: step.id,
+      targets,
+      reason,
+      restAfter: i === 4 ? 6 : 2,
+    });
+  }
+}
+function newPlan(
+  kind: SessionPlan["kind"],
+  range: VoiceRange,
+  day = localDay(),
+): SessionPlan {
+  return {
+    id: crypto.randomUUID(),
+    version: CURRICULUM_VERSION,
+    day,
+    kind,
+    range: { ...range },
+    tasks: [],
+  };
+}
+export function makeStepPlan(
+  step: SkillStep,
+  range: VoiceRange,
+  history: Attempt[],
+  kind: "path" | "free" = "path",
+  random = Math.random,
+) {
+  const plan = newPlan(kind, range);
+  addBlock(plan, step, history, step.description, random);
+  return plan;
+}
+/** Local, explainable practice selection. Recent reliable trials determine focus;
+ * one failed microphone reading cannot label a skill weak. Notes stay random. */
+export function makeDailyPlan(
+  range: VoiceRange,
+  history: Attempt[],
+  headphones = false,
+  random = Math.random,
+  day = localDay(),
+) {
+  const plan = newPlan("daily", range, day);
+  const current = currentStep(history, range);
+  const eligible = SKILL_STEPS.filter(
+    (s) =>
+      (!s.optional || headphones) &&
+      (skillProgress(s, history, range).passed ||
+        s.id === current.id ||
+        ["match-1", "hold-1", "attack-1"].includes(s.id) ||
+        (headphones &&
+          s.optional &&
+          (s.id === "support-1" || stepUnlocked(s, history, range)))),
+  );
+  const recentFor = (s: SkillStep) =>
+    history
+      .filter(
+        (a) =>
+          a.version === SCORING_VERSION &&
+          a.exerciseId === s.exerciseId &&
+          a.practice?.range.low === range.low &&
+          a.practice.range.high === range.high &&
+          a.metrics.coverage >= 0.6 &&
+          (!a.practice.curriculum || a.practice.curriculum.step === s.id),
+      )
+      .slice(-10);
+  const strength = (s: SkillStep) => {
+    const recent = recentFor(s);
+    if (recent.length < 3) return 65;
+    // Include each exercise's relevant raw skill as well as total score.
+    return (
+      recent.reduce(
+        (sum, a) =>
+          sum +
+          (a.metrics.score +
+            (s.family === "hold"
+              ? a.metrics.stability
+              : s.family === "attack"
+                ? a.metrics.onset
+                : a.metrics.accuracy)) /
+            2,
+        0,
+      ) / recent.length
+    );
+  };
+  const weakest = [...eligible].sort((a, b) => strength(a) - strength(b))[0];
+  // Begin with a balanced introduction; later blocks rotate focus, review and challenge.
+  let block = 0;
+  while (planSeconds(plan.tasks) < 600) {
+    let chosen: SkillStep, reason: string;
+    if (block < 3) {
+      const family = ["match", "hold", "attack"][block];
+      chosen = eligible.filter((s) => s.family === family).at(-1)!;
+      reason =
+        block === 0
+          ? "Find ind i stemmen."
+          : block === 1
+            ? "Giv tonen ro."
+            : "Øv en sikker start.";
+    } else if (block % 4 === 3 || block % 4 === 1) {
+      chosen = weakest;
+      reason =
+        recentFor(chosen).length >= 3
+          ? "Ekstra plads til det, der er sværest lige nu."
+          : "Lær dine styrker at kende.";
+    } else if (block % 4 === 2) {
+      chosen = current;
+      reason = "Dit næste skridt på stien.";
+    } else {
+      const pool = eligible.filter((s) => s.id !== plan.tasks.at(-1)?.step);
+      chosen = pool[Math.floor(random() * pool.length)] || current;
+      reason = "Variation holder færdigheden frisk.";
+    }
+    // Break up repeated blocks while keeping the selected focus in the mix.
+    if (
+      chosen.id === plan.tasks.at(-1)?.step &&
+      !(block >= 3 && (block % 4 === 3 || block % 4 === 1))
+    )
+      chosen = eligible.find((s) => s.family !== chosen.family) || chosen;
+    const before = plan.tasks.length;
+    addBlock(plan, chosen, history, reason, random);
+    block++;
+    if (planSeconds(plan.tasks) >= 600) {
+      while (
+        plan.tasks.length > before + 1 &&
+        Math.abs(planSeconds(plan.tasks.slice(0, -1)) - 600) <
+          Math.abs(planSeconds(plan.tasks) - 600)
+      )
+        plan.tasks.pop();
+      break;
+    }
+  }
+  return plan;
+}
+function validPlan(
+  value: unknown,
+  range: VoiceRange,
+  day: string,
+): value is SessionPlan {
+  if (!value || typeof value !== "object") return false;
+  const p = value as SessionPlan;
+  return (
+    typeof p.id === "string" &&
+    p.kind === "daily" &&
+    p.version === CURRICULUM_VERSION &&
+    p.day === day &&
+    p.range?.low === range.low &&
+    p.range.high === range.high &&
+    Array.isArray(p.tasks) &&
+    p.tasks.length > 0 &&
+    p.tasks.length < 150 &&
+    new Set(p.tasks.map((t) => t.id)).size === p.tasks.length &&
+    p.tasks.every((t) => {
+      const step = stepById(t.step);
+      if (
+        !step ||
+        typeof t.id !== "string" ||
+        typeof t.reason !== "string" ||
+        ![2, 6].includes(t.restAfter) ||
+        !Array.isArray(t.targets)
+      )
+        return false;
+      const ex = stepExercise(step);
+      return (
+        t.targets.length === ex.offsets.length &&
+        t.targets.every(
+          (n, i) =>
+            Number.isInteger(n.midi) &&
+            n.midi >= range.low &&
+            n.midi <= range.high &&
+            n.duration === ex.seconds &&
+            Math.abs(n.start - i * ex.seconds) < 1e-8,
+        )
+      );
+    })
+  );
+}
+export function dailyPlan(
+  range: VoiceRange,
+  history: Attempt[],
+  headphones = false,
+) {
+  const day = localDay(),
+    key = `klang.daily.v1.${range.low}-${range.high}.${headphones}`;
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || "null");
+    if (validPlan(saved, range, day)) return saved;
+  } catch {
+    /* Invalid cache may be regenerated; history is separate. */
+  }
+  const plan = makeDailyPlan(range, history, headphones, Math.random, day);
+  try {
+    localStorage.setItem(key, JSON.stringify(plan));
+  } catch {
+    /* History save will report blocked storage before progressing. */
+  }
+  return plan;
+}

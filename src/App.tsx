@@ -5,11 +5,18 @@ import {
   SlidersHorizontal,
   Music2,
   Route,
+  Sun,
 } from "lucide-react";
 import { EXERCISES, noteName } from "./core/exercises";
 import type { VoiceRange } from "./core/exercises";
 import { loadHistory, loadRange } from "./core/storage";
-import { LearningPath } from "./components/LearningPath";
+import { Today } from "./components/Today";
+import { Trail } from "./components/Trail";
+import { SessionPlayer } from "./components/SessionPlayer";
+import { dailyPlan, makeStepPlan } from "./core/plans";
+import { SKILL_STEPS, stepById, stepUnlocked } from "./core/curriculum";
+import { useMonitoring } from "./hooks/useMonitoring";
+import type { SessionPlan } from "./core/plans";
 import { LevelSession } from "./components/LevelSession";
 import { LEVELS, levelUnlocked } from "./core/levels";
 import { Library } from "./components/Library";
@@ -20,8 +27,9 @@ import { Settings } from "./components/Settings";
 import { History } from "./components/History";
 import { AudioCalibration } from "./components/AudioCalibration";
 import { invalidateSync } from "./core/sync";
-import { loadPracticeMode, savePracticeMode } from "./core/practice";
+import { loadPracticeMode } from "./core/practice";
 import "./styles.css";
+import "./journey.css";
 const readRoute = () => window.location.hash.slice(1) || "traening";
 export function navigate(route: string, replace = false) {
   if (replace) {
@@ -30,7 +38,15 @@ export function navigate(route: string, replace = false) {
   } else window.location.hash = route;
 }
 export default function App() {
-  const [mode, setMode] = useState(loadPracticeMode);
+  const [mode] = useState(loadPracticeMode);
+  const monitoring = useMonitoring();
+  const [dailyHeadphones, setDailyHeadphones] = useState(() => {
+    try {
+      return localStorage.getItem("klang.daily-headphones") === "true";
+    } catch {
+      return false;
+    }
+  });
   const [route, setRoute] = useState(readRoute);
   const [range, setRange] = useState<VoiceRange>(loadRange);
   const [stored, setStored] = useState(loadHistory);
@@ -60,6 +76,45 @@ export default function App() {
   const levelIndex =
     section === "niveau" ? LEVELS.findIndex((l) => l.id === id) : -1;
   const refreshHistory = () => setStored(loadHistory());
+  const today = () => dailyPlan(range, stored.attempts, dailyHeadphones);
+  if (section === "pas") {
+    const kind = id,
+      stepId = route.split("/")[2];
+    const step =
+      kind === "path"
+        ? stepById(stepId)
+        : SKILL_STEPS.find((s) => s.exerciseId === stepId);
+    if (
+      kind === "daily" ||
+      (step && (kind === "free" || stepUnlocked(step, stored.attempts, range)))
+    )
+      return (
+        <PlannedSession
+          key={`${route}-${range.low}-${range.high}`}
+          create={() =>
+            kind === "daily"
+              ? today()
+              : makeStepPlan(
+                  step!,
+                  range,
+                  stored.attempts,
+                  kind === "free" ? "free" : "path",
+                )
+          }
+          onSaved={refreshHistory}
+          onExit={() =>
+            navigate(
+              kind === "daily"
+                ? "traening"
+                : kind === "path"
+                  ? "sti"
+                  : "oevelser",
+              true,
+            )
+          }
+        />
+      );
+  }
   if (levelIndex >= 0 && levelUnlocked(levelIndex, stored.attempts, range))
     return (
       <LevelSession
@@ -112,9 +167,11 @@ export default function App() {
       ? "udvikling"
       : section === "indstillinger"
         ? "indstillinger"
-        : section === "traening" || section === "niveau"
-          ? "traening"
-          : "oevelser";
+        : section === "sti"
+          ? "sti"
+          : section === "traening" || section === "niveau"
+            ? "traening"
+            : "oevelser";
   return (
     <div className="app-shell">
       <aside className="app-rail">
@@ -129,8 +186,12 @@ export default function App() {
             href="#traening"
             aria-current={page === "traening" ? "page" : undefined}
           >
+            <Sun size={22} />
+            <span>I dag</span>
+          </a>
+          <a href="#sti" aria-current={page === "sti" ? "page" : undefined}>
             <Route size={22} />
-            <span>Forløb</span>
+            <span>Sti</span>
           </a>
           <a
             href="#oevelser"
@@ -147,6 +208,7 @@ export default function App() {
             <span>Udvikling</span>
           </a>
           <a
+            className="nav-settings"
             href="#indstillinger"
             aria-current={page === "indstillinger" ? "page" : undefined}
           >
@@ -178,21 +240,33 @@ export default function App() {
           </div>
         )}
         {page === "traening" && (
-          <LearningPath
+          <Today
+            plan={today()}
+            history={stored.attempts}
+            headphones={dailyHeadphones}
+            onHeadphones={(v) => {
+              setDailyHeadphones(v);
+              try {
+                localStorage.setItem("klang.daily-headphones", String(v));
+              } catch {}
+              monitoring.setHeadphones(v);
+            }}
+            onStart={() => navigate("pas/daily")}
+          />
+        )}
+        {page === "sti" && (
+          <Trail
             history={stored.attempts}
             range={range}
-            requestedLevel={section === "niveau" ? id : undefined}
+            onStart={(s) => navigate(`pas/path/${s.id}`)}
           />
         )}
         {page === "oevelser" && (
           <Library
-            mode={mode}
-            onMode={(value) => {
-              setMode(value);
-              savePracticeMode(value);
-            }}
             range={range}
-            onSelect={(id) => navigate(`oevelse/${id}`)}
+            onSelect={(id) =>
+              navigate(id === "follow" ? "oevelse/follow" : `pas/free/${id}`)
+            }
           />
         )}
         {page === "udvikling" && (
@@ -210,4 +284,17 @@ export default function App() {
       </main>
     </div>
   );
+}
+
+function PlannedSession({
+  create,
+  onSaved,
+  onExit,
+}: {
+  create: () => SessionPlan;
+  onSaved: () => void;
+  onExit: () => void;
+}) {
+  const [plan] = useState(create);
+  return <SessionPlayer plan={plan} onSaved={onSaved} onExit={onExit} />;
 }

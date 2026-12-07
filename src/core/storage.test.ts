@@ -34,6 +34,40 @@ it("persists attempts and settings across reads", () => {
   saveRange({ low: 60, high: 72 });
   expect(loadRange()).toEqual({ low: 60, high: 72 });
 });
+it("round-trips curriculum attempts and rejects invalid new data before changing history", () => {
+  saveAttempt(attempt);
+  const practice = {
+    mode: "varied" as const,
+    range: { low: 55, high: 67 },
+    generator: 1,
+    curriculum: {
+      step: "match-1",
+      tier: 1,
+      version: 1,
+      session: "session",
+      task: "task",
+      source: "daily" as const,
+    },
+  };
+  const next = { ...attempt, id: "new", practice };
+  saveAttempt(next);
+  expect(loadHistory().attempts).toEqual([attempt, next]);
+  expect(() =>
+    saveAttempt({
+      ...next,
+      sync: {
+        id: "",
+        enabled: false,
+        playbackMs: 0,
+        captureOutputMs: 0,
+        inputMs: 0,
+        inputMeasured: false,
+        savedAt: "",
+      },
+    }),
+  ).toThrow("ugyldige");
+  expect(loadHistory().attempts).toEqual([attempt, next]);
+});
 it("round-trips optional level progress without invalidating older history", () => {
   saveAttempt(attempt);
   const practice = {

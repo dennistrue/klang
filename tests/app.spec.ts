@@ -4,9 +4,14 @@ import { synthesizeMic, fixedRoundOrder } from "./helpers";
 test.beforeEach(async ({ page }) => fixedRoundOrder(page));
 async function choose(page: Page, title = "Find en tone") {
   await page.goto("./#oevelser");
-  await page
-    .getByRole("button", { name: `Vælg ${title}`, exact: true })
-    .click();
+  // Existing lesson URLs retain compatibility for saved bookmarks and audio regressions.
+  const ids: Record<string, string> = {
+    "Find en tone": "match",
+    "Hold tonen": "hold",
+    "Ram tonen direkte": "attack",
+    "En lille melodi": "melody",
+  };
+  await page.goto(`./#oevelse/${ids[title]}`);
 }
 async function listen(page: Page) {
   await page
@@ -28,16 +33,14 @@ test("exercise menu, dedicated lesson and persistent register at mobile sizes", 
   page,
 }) => {
   await page.goto("./#oevelser");
-  await expect(
-    page.getByRole("heading", { name: "Find tonen." }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Træn frit." })).toBeVisible();
   await expect(page.locator(".exercise-option")).toHaveCount(12);
   await expect(
     page.getByRole("link", { name: /Se Klang i aktion/ }),
   ).toHaveCount(0);
   await page.goto("./#demo");
   await expect(
-    page.getByRole("heading", { name: "Find tonen.", exact: true }),
+    page.getByRole("heading", { name: "Træn frit.", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Start demo", exact: true }),
@@ -56,13 +59,14 @@ test("exercise menu, dedicated lesson and persistent register at mobile sizes", 
     .getByRole("button", { name: "Vælg En lille melodi", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Lyt til tonerne" }),
+    page.getByRole("heading", { name: "Melodier · niveau 2" }),
   ).toBeVisible();
-  await expect(page.locator(".lane-note text")).toHaveCount(5);
+  await expect(
+    page.getByRole("button", { name: "Start passet", exact: true }),
+  ).toBeVisible();
   await expect(page.getByRole("navigation")).toHaveCount(0);
-  await expect(page.locator(".exercise-option")).toHaveCount(0);
-  await page.getByRole("button", { name: "Afslut øvelse" }).click();
-  await page.getByRole("link", { name: "Indstillinger", exact: true }).click();
+  await page.getByRole("button", { name: "Afslut passet" }).click();
+  await page.locator(".mobile-header .range-chip").click();
   await page.getByRole("button", { name: /Lyst C4–C5/ }).click();
   await page.reload();
   await expect(
@@ -73,7 +77,7 @@ test("exercise menu, dedicated lesson and persistent register at mobile sizes", 
     "C4–C5",
   );
 });
-test("listen, sing, result, repeat and next are separate steps with real audio scoring", async ({
+test("legacy lesson URLs retain real audio scoring and replay", async ({
   page,
 }) => {
   test.setTimeout(45000);
@@ -250,7 +254,7 @@ test("previous V1 history remains visible and changing register does not overwri
   await expect(
     page.getByRole("img", { name: "Præcision over 1 forsøg" }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Indstillinger", exact: true }).click();
+  await page.goto("./#indstillinger");
   await page.getByRole("button", { name: /Lyst C4–C5/ }).click();
   expect(
     await page.evaluate(() =>
@@ -296,15 +300,13 @@ test("desktop layout and narrow lesson screens have no overflow or runtime error
     fullPage: true,
     animations: "disabled",
   });
-  await page
-    .getByRole("button", { name: "Vælg En lille melodi", exact: true })
-    .click();
+  await page.goto("./#oevelse/melody");
   for (const width of [1440, 390, 320]) {
     await page.setViewportSize({ width, height: 740 });
     await assertFits(page);
   }
   await page.getByRole("button", { name: "Afslut øvelse" }).click();
-  await page.getByRole("link", { name: "Indstillinger", exact: true }).click();
+  await page.goto("./#indstillinger");
   await assertFits(page);
   expect(errors).toEqual([]);
 });

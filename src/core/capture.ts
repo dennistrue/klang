@@ -5,7 +5,45 @@ export type CapturePacket = {
   samples: Float32Array;
   pcm: Float32Array;
   done: boolean;
+  window?: number;
 };
+export type CaptureWindow = { startFrame: number; duration: number };
+/** Warms a single detector window between attempts while recording only the
+ * explicitly scheduled singing windows. No reference or rest PCM is retained. */
+export class CaptureQueue {
+  private index = 0;
+  private accumulator: CaptureAccumulator | undefined;
+  constructor(
+    private rate: number,
+    private windows: CaptureWindow[],
+  ) {
+    this.next();
+  }
+  private next() {
+    const w = this.windows[this.index];
+    this.accumulator = w
+      ? new CaptureAccumulator(this.rate, w.startFrame, w.duration)
+      : undefined;
+  }
+  push(
+    input: Float32Array,
+    absoluteFrame: number,
+    emit: (p: CapturePacket) => void,
+  ) {
+    let finished = false;
+    this.accumulator?.push(input, absoluteFrame, (packet) => {
+      emit({ ...packet, window: this.index });
+      finished = packet.done;
+    });
+    if (finished) {
+      this.index++;
+      this.next();
+      // Reusing the quantum only warms the next window; its absolute start
+      // prevents any previous samples from entering that recording.
+      if (this.accumulator) this.push(input, absoluteFrame, emit);
+    }
+  }
+}
 /** Sample-clock capture. UI stalls delay delivery but cannot remove audio bins.
  * The ring warms during the lead-in; only the sung interval enters the recording.
  */

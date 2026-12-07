@@ -5,7 +5,9 @@ import type { PitchFrame } from "./scoring";
 import { Piano } from "./piano";
 import type { PianoVoice } from "./piano";
 import captureUrl from "./capture.worklet.ts?worker&url";
-import type { CapturePacket } from "./capture";
+import type { CapturePacket, CaptureWindow } from "./capture";
+import { sessionTimeline, sessionPosition } from "./session";
+import type { SessionCue, SessionPosition } from "./session";
 import { encodeWav } from "./recording";
 import { loadVolume, peakGain, setAudioMode } from "./audioSettings";
 import { effectiveSync, singingTiming } from "./sync";
@@ -211,6 +213,7 @@ export class AudioEngine {
     duration: number,
     packet: (data: CapturePacket) => void,
     fail: (message: string) => void,
+    windows?: CaptureWindow[],
   ) {
     const generation = this.generation;
     const capture = new AudioWorkletNode(ctx, "klang-capture", {
@@ -220,7 +223,7 @@ export class AudioEngine {
       channelCountMode: "explicit",
       channelInterpretation: "speakers",
       outputChannelCount: [1],
-      processorOptions: { startFrame, duration },
+      processorOptions: { startFrame, duration, windows },
     });
     this.capture = capture;
     capture.onprocessorerror = () => {
@@ -580,6 +583,128 @@ export class AudioEngine {
         if (remaining !== lastCount) {
           lastCount = remaining;
           countdown(remaining);
+        }
+      }, 25);
+    } catch (error) {
+      if (generation !== this.generation) return;
+      this.stop();
+      throw error;
+    }
+  }
+  /** One capture route and one sample clock for an entire uninterrupted pass. */
+  async session(
+    cues: SessionCue[],
+    callbacks: {
+      position: (p: SessionPosition) => void;
+      frame: (index: number, f: PitchFrame) => void;
+      result: (index: number, frames: PitchFrame[], recording: Blob) => void;
+      done: () => void;
+      fail: (message: string) => void;
+    },
+    options: { sync: AudioSync; monitorLevel: number },
+  ) {
+    this.stop();
+    const generation = this.generation;
+    const fail = callbacks.fail;
+    try {
+      if (!cues.length)
+        throw new Error("Der er ingen øvelser tilbage i passet.");
+      const ctx = await this.openInput(generation, fail);
+      if (!ctx) return;
+      const allTargets = cues.flatMap((c) => c.targets);
+      await this.piano.prepare(ctx, allTargets);
+      await this.piano.prepareSustain(
+        ctx,
+        cues.filter((c) => c.accompanied).flatMap((c) => c.targets),
+      );
+      if (generation !== this.generation) return;
+      const sync = effectiveSync(options.sync),
+        windows = sessionTimeline(cues);
+      const base = ctx.currentTime + 0.6;
+      const outputDelay = sync.captureOutputMs / 1000;
+      const captureWindows = windows.map((w) => ({
+        startFrame: Math.ceil(
+          (base + w.sing + sync.inputMs / 1000) * ctx.sampleRate,
+        ),
+        duration: w.duration,
+      }));
+      // Buffers/loops are prepared before assigning any time. Web Audio then
+      // schedules all references independently of JS rendering and timers.
+      for (const w of windows) {
+        const voices = await this.piano.play(
+          ctx,
+          cues[w.index].targets,
+          base + w.reference - outputDelay,
+        );
+        if (generation !== this.generation) {
+          voices.forEach((v) => v.stop());
+          return;
+        }
+        this.voices.push(...voices);
+        if (cues[w.index].accompanied) {
+          const held = await this.piano.playAlong(
+            ctx,
+            cues[w.index].targets,
+            base + w.sing - outputDelay,
+          );
+          if (generation !== this.generation) {
+            held.forEach((v) => v.stop());
+            return;
+          }
+          this.voices.push(...held);
+        }
+      }
+      this.setMonitoring(options.monitorLevel);
+      const frames = new Map<number, PitchFrame[]>(),
+        chunks = new Map<number, Float32Array[]>();
+      let completed = 0;
+      this.connectCapture(
+        ctx,
+        0,
+        1,
+        (packet) => {
+          const index = packet.window!;
+          const list = frames.get(index) || [],
+            pcm = chunks.get(index) || [];
+          const frame = {
+            time: packet.time,
+            hz: this.detector.detect(packet.samples, ctx.sampleRate),
+          };
+          list.push(frame);
+          pcm.push(packet.pcm);
+          frames.set(index, list);
+          chunks.set(index, pcm);
+          callbacks.frame(index, frame);
+          if (packet.done) {
+            completed++;
+            callbacks.result(index, list, encodeWav(pcm, ctx.sampleRate));
+            frames.delete(index);
+            chunks.delete(index);
+          }
+        },
+        fail,
+        captureWindows,
+      );
+      const stream = this.stream!;
+      this.timer = setInterval(() => {
+        if (
+          ctx.state !== "running" ||
+          stream
+            .getAudioTracks()
+            .some((t) => t.readyState === "ended" || t.muted)
+        ) {
+          this.stop();
+          fail(
+            "Lyden blev afbrudt. Færdige forsøg er gemt; fortsæt passet for at prøve det aktuelle forløb igen.",
+          );
+          return;
+        }
+        const p = sessionPosition(windows, ctx.currentTime - base);
+        callbacks.position(p);
+        // Wait for the worklet's final packets, even after a stalled UI.
+        if (p.phase === "finished" && completed === cues.length) {
+          this.stop();
+          callbacks.done();
         }
       }, 25);
     } catch (error) {

@@ -68,6 +68,10 @@ function isAttempt(v: unknown): v is Attempt {
   );
 }
 export function saveAttempt(attempt: Attempt): Attempt[] {
+  if (!isAttempt(attempt))
+    throw new Error(
+      "Resultatet kunne ikke gemmes, fordi måledata er ugyldige. Din eksisterende historik er bevaret.",
+    );
   const existing = loadHistory();
   if (existing.warning) throw new Error(existing.warning);
   const attempts = [...existing.attempts, attempt];

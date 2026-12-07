@@ -1,7 +1,8 @@
 import { ChevronRight } from "lucide-react";
 import { EXERCISES, noteName } from "../core/exercises";
 import type { VoiceRange } from "../core/exercises";
-import type { PracticeMode } from "../core/practice";
+import { SKILL_STEPS } from "../core/curriculum";
+import { SkillIcon, skillColors } from "./SkillIcon";
 const groups = [
   {
     title: "Med klaver",
@@ -20,51 +21,26 @@ const groups = [
   },
 ];
 export function Library({
-  mode,
-  onMode,
   range,
   onSelect,
 }: {
-  mode: PracticeMode;
-  onMode: (mode: PracticeMode) => void;
   range: VoiceRange;
   onSelect: (id: string) => void;
 }) {
   return (
     <div className="library-page page-enter">
       <div className="page-heading">
-        <h1>Find tonen.</h1>
+        <h1>Træn frit.</h1>
         <a className="range-chip desktop-range" href="#indstillinger">
           {noteName(range.low)}–{noteName(range.high)}
         </a>
       </div>
       <div className="library-toolbar">
         <span>Vælg en øvelse</span>
-        <label className="mode-select">
-          <span className="sr-only">Træningsform</span>
-          <select
-            value={mode}
-            onChange={(e) => onMode(e.target.value as PracticeMode)}
-          >
-            <option value="varied">Nye forløb</option>
-            <option value="fixed">Faste forløb</option>
-          </select>
-        </label>
       </div>
-      <details className="library-help help-details">
-        <summary>Om forløbene</summary>
-        <div>
-          <p>
-            En runde har fem forløb i dit register. Nye forløb varierer tonerne
-            fra gang til gang. Faste forløb gentager de samme opgaver til
-            sammenligning over tid.
-          </p>
-          <p>
-            Prøv igen beholder altid de samme toner. Syng med tonen er fri
-            træning uden score.
-          </p>
-        </div>
-      </details>
+      <p className="library-description">
+        Vælg frit. Fem varierede forløb i ét sammenhængende pas.
+      </p>
       <div className="exercise-groups">
         {groups.map((group) => (
           <section className="exercise-group" key={group.title}>
@@ -80,6 +56,23 @@ export function Library({
                     onClick={() => onSelect(id)}
                     aria-label={`Vælg ${title}`}
                   >
+                    <span
+                      className="library-skill"
+                      style={{
+                        color:
+                          skillColors[
+                            SKILL_STEPS.find((s) => s.exerciseId === id)
+                              ?.family || "support"
+                          ],
+                      }}
+                    >
+                      <SkillIcon
+                        family={
+                          SKILL_STEPS.find((s) => s.exerciseId === id)
+                            ?.family || "support"
+                        }
+                      />
+                    </span>
                     <span className="exercise-copy">
                       <strong>{title}</strong>
                       <span>

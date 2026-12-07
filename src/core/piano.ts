@@ -20,6 +20,30 @@ export function pianoSample(midi: number) {
 }
 export class Piano {
   private buffers = new Map<number, Promise<AudioBuffer>>();
+  private held = new Map<number, AudioBuffer>();
+  async prepareSustain(context: AudioContext, targets: Target[]) {
+    await this.prepare(context, targets);
+    for (const midi of new Set(targets.map((t) => pianoSample(t.midi).midi))) {
+      if (this.held.has(midi)) continue;
+      const buffer = await this.buffers.get(midi)!;
+      const sample = pianoSample(midi);
+      const channels = Array.from({ length: buffer.numberOfChannels }, (_, i) =>
+        buffer.getChannelData(i),
+      );
+      const loop = sustainLoop(
+        channels,
+        buffer.sampleRate,
+        midiToHz(midi + sample.tuningCents / 100),
+      );
+      const held = context.createBuffer(
+        loop.length,
+        loop[0].length,
+        buffer.sampleRate,
+      );
+      loop.forEach((channel, i) => held.getChannelData(i).set(channel));
+      this.held.set(midi, held);
+    }
+  }
   async prepare(context: AudioContext, targets: Target[]) {
     await Promise.all(
       targets.map((target) => {
@@ -52,23 +76,9 @@ export class Piano {
     when?: number,
     duration?: number,
   ): Promise<PianoVoice> {
-    await this.prepare(context, [{ midi, start: 0, duration: 1 }]);
+    await this.prepareSustain(context, [{ midi, start: 0, duration: 1 }]);
     const sample = pianoSample(midi),
-      buffer = await this.buffers.get(sample.midi)!;
-    const channels = Array.from({ length: buffer.numberOfChannels }, (_, i) =>
-      buffer.getChannelData(i),
-    );
-    const loop = sustainLoop(
-      channels,
-      buffer.sampleRate,
-      midiToHz(sample.midi + sample.tuningCents / 100),
-    );
-    const held = context.createBuffer(
-      loop.length,
-      loop[0].length,
-      buffer.sampleRate,
-    );
-    loop.forEach((channel, i) => held.getChannelData(i).set(channel));
+      held = this.held.get(sample.midi)!;
     const source = context.createBufferSource(),
       gain = context.createGain();
     source.buffer = held;

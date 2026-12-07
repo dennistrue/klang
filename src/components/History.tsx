@@ -111,6 +111,9 @@ export function History({
                   Varieret træning · {noteName(a.practice!.range.low)}–
                   {noteName(a.practice!.range.high)} · serie{" "}
                   {a.practice!.generator} · målemetode {a.version}
+                  {a.practice?.curriculum
+                    ? ` · niveau ${a.practice.curriculum.tier}`
+                    : ""}
                   {a.monitoring ? " · medhør" : ""}
                   {a.sync?.enabled
                     ? ` · synk ${new Date(a.sync.savedAt).toLocaleString("da-DK")}`
@@ -123,6 +126,9 @@ export function History({
               return (
                 <option key={k} value={k}>
                   {a.notes} · målemetode {a.version}
+                  {a.practice?.curriculum
+                    ? ` · niveau ${a.practice.curriculum.tier}`
+                    : ""}
                   {a.monitoring ? " · medhør" : ""}
                   {a.sync?.enabled
                     ? ` · synk ${new Date(a.sync.savedAt).toLocaleString("da-DK", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`

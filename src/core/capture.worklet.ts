@@ -1,4 +1,5 @@
-import { CaptureAccumulator } from "./capture";
+import { CaptureAccumulator, CaptureQueue } from "./capture";
+import type { CaptureWindow } from "./capture";
 declare const sampleRate: number;
 declare const currentFrame: number;
 declare class AudioWorkletProcessor {
@@ -9,17 +10,23 @@ declare function registerProcessor(
   processor: typeof AudioWorkletProcessor,
 ): void;
 class KlangCapture extends AudioWorkletProcessor {
-  private capture: CaptureAccumulator;
+  private capture: CaptureAccumulator | CaptureQueue;
   private silence = new Float32Array(128);
   constructor(options: {
-    processorOptions: { startFrame: number; duration: number };
+    processorOptions: {
+      startFrame: number;
+      duration: number;
+      windows?: CaptureWindow[];
+    };
   }) {
     super();
-    this.capture = new CaptureAccumulator(
-      sampleRate,
-      options.processorOptions.startFrame,
-      options.processorOptions.duration,
-    );
+    this.capture = options.processorOptions.windows
+      ? new CaptureQueue(sampleRate, options.processorOptions.windows)
+      : new CaptureAccumulator(
+          sampleRate,
+          options.processorOptions.startFrame,
+          options.processorOptions.duration,
+        );
   }
   process(inputs: Float32Array[][]) {
     this.capture.push(

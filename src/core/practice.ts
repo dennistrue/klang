@@ -10,6 +10,14 @@ export type PracticeContext = {
   range: VoiceRange;
   generator: number;
   level?: { id: string; protocol: number; firstAttempt: boolean };
+  curriculum?: {
+    step: string;
+    tier: number;
+    version: number;
+    session: string;
+    task: string;
+    source: "daily" | "path" | "free";
+  };
 };
 export const GENERATOR_VERSION = 1;
 const MODE_KEY = "klang.practice-mode.v1";
@@ -34,6 +42,16 @@ export function isPracticeContext(value: unknown): value is PracticeContext {
     (p.mode === "fixed" || p.mode === "varied") &&
     Number.isInteger(p.generator) &&
     p.generator > 0 &&
+    (p.curriculum === undefined ||
+      (!!p.curriculum &&
+        typeof p.curriculum.step === "string" &&
+        typeof p.curriculum.session === "string" &&
+        typeof p.curriculum.task === "string" &&
+        Number.isInteger(p.curriculum.tier) &&
+        p.curriculum.tier > 0 &&
+        Number.isInteger(p.curriculum.version) &&
+        p.curriculum.version > 0 &&
+        ["daily", "path", "free"].includes(p.curriculum.source))) &&
     (p.level === undefined ||
       (!!p.level &&
         typeof p.level.id === "string" &&
@@ -57,7 +75,7 @@ export const sequenceName = (targets: Target[]) =>
 export function variedHistoryKey(a: Attempt): string | undefined {
   const p = a.practice;
   if (p?.mode !== "varied") return undefined;
-  return `varied:g${p.generator}:${p.range.low}-${p.range.high}:v${a.version}:${a.exerciseId}${a.monitoring ? ":monitor" : ""}${syncSuffix(a.sync || NO_SYNC)}`;
+  return `varied:g${p.generator}:${p.range.low}-${p.range.high}:v${a.version}:${a.exerciseId}${p.curriculum ? `:skill${p.curriculum.version}:${p.curriculum.step}` : ""}${a.monitoring ? ":monitor" : ""}${syncSuffix(a.sync || NO_SYNC)}`;
 }
 
 // Musical walks through a major/minor five-note scale, spanning at most a fifth.

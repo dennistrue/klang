@@ -1,0 +1,421 @@
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, Pause, Play, Check, Volume2, X } from "lucide-react";
+import { AudioEngine, audioError } from "../core/audio";
+import {
+  stepById,
+  stepExercise,
+  qualifiesForStep,
+  CURRICULUM_VERSION,
+} from "../core/curriculum";
+import { completedTasks, planCues, planSeconds } from "../core/plans";
+import type { SessionPlan } from "../core/plans";
+import { scoreAttempt, comparisonKey, SCORING_VERSION } from "../core/scoring";
+import type { PitchFrame } from "../core/scoring";
+import { loadHistory, saveAttempt } from "../core/storage";
+import { GENERATOR_VERSION, sequenceName } from "../core/practice";
+import type { SessionPosition } from "../core/session";
+import { effectiveSync } from "../core/sync";
+import { useAudioSync } from "../hooks/useAudioSync";
+import { useMonitoring } from "../hooks/useMonitoring";
+import { MonitoringControls } from "./MonitoringControls";
+import { PitchLane } from "./PitchLane";
+import { SkillIcon, skillColors } from "./SkillIcon";
+
+export function SessionPlayer({
+  plan,
+  onExit,
+  onSaved,
+}: {
+  plan: SessionPlan;
+  onExit: () => void;
+  onSaved: () => void;
+}) {
+  const [engine] = useState(() => new AudioEngine());
+  const [history, setHistory] = useState(() => loadHistory().attempts);
+  const [status, setStatus] = useState<
+    "ready" | "loading" | "running" | "paused" | "done"
+  >(() =>
+    completedTasks(plan, loadHistory().attempts).size === plan.tasks.length
+      ? "done"
+      : "ready",
+  );
+  const [error, setError] = useState(""),
+    [position, setPosition] = useState<SessionPosition | null>(null),
+    [frames, setFrames] = useState<PitchFrame[]>([]);
+  const [activeTask, setActiveTask] = useState(plan.tasks[0]),
+    [replaying, setReplaying] = useState<string | null>(null);
+  const recordings = useRef(new Map<string, Blob>()),
+    epoch = useRef(0),
+    state = useRef(status);
+  state.current = status;
+  const sync = useAudioSync(),
+    monitor = useMonitoring();
+  const done = completedTasks(plan, history),
+    remaining = plan.tasks.filter((t) => !done.has(t.id));
+  const supported = remaining.some(
+    (t) => stepExercise(stepById(t.step)!).accompanied,
+  );
+  const step = stepById(activeTask.step)!;
+  const active = status === "running" || status === "loading";
+  function pause(message = "") {
+    epoch.current++;
+    engine.stop();
+    setError(message);
+    setStatus("paused");
+    setReplaying(null);
+  }
+  useEffect(() => {
+    const hidden = () => {
+      if (
+        document.hidden &&
+        (state.current === "running" || state.current === "loading")
+      )
+        pause("Passet er sat på pause. Det ufærdige forsøg starter forfra.");
+    };
+    document.addEventListener("visibilitychange", hidden);
+    return () => {
+      epoch.current++;
+      engine.close();
+      document.removeEventListener("visibilitychange", hidden);
+    };
+  }, [engine]);
+  useEffect(() => {
+    engine.setMonitoring(
+      active && monitor.enabled && monitor.headphones ? monitor.level : 0,
+    );
+  }, [engine, active, monitor.enabled, monitor.headphones, monitor.level]);
+  async function start() {
+    const tasks = plan.tasks.filter(
+      (t) => !completedTasks(plan, loadHistory().attempts).has(t.id),
+    );
+    if (!tasks.length) {
+      setStatus("done");
+      return;
+    }
+    if (supported && !monitor.headphones) return;
+    const run = ++epoch.current;
+    const frameLists = new Map<number, PitchFrame[]>();
+    const usedSync = effectiveSync(sync),
+      usedMonitor = monitor.enabled && monitor.headphones;
+    setError("");
+    setStatus("loading");
+    setFrames([]);
+    setPosition(null);
+    setActiveTask(tasks[0]);
+    try {
+      await engine.session(
+        planCues(tasks),
+        {
+          position: (p) => {
+            if (run !== epoch.current) return;
+            setPosition(p);
+            setActiveTask(tasks[p.index]);
+            setFrames(frameLists.get(p.index) || []);
+            setStatus("running");
+          },
+          frame: (i, f) => {
+            if (run !== epoch.current) return;
+            frameLists.set(i, [...(frameLists.get(i) || []), f]);
+          },
+          result: (i, frames, blob) => {
+            if (run !== epoch.current) return;
+            const task = tasks[i],
+              s = stepById(task.step)!,
+              ex = stepExercise(s);
+            const existing = loadHistory();
+            if (completedTasks(plan, existing.attempts).has(task.id)) return;
+            try {
+              const next = saveAttempt({
+                id: crypto.randomUUID(),
+                date: new Date().toISOString(),
+                exerciseId: ex.id,
+                key: `${comparisonKey(ex, task.targets, usedMonitor, usedSync)}:skill${CURRICULUM_VERSION}:${s.id}`,
+                notes: sequenceName(task.targets),
+                version: SCORING_VERSION,
+                monitoring: usedMonitor,
+                sync: usedSync.enabled ? usedSync : undefined,
+                practice: {
+                  mode: "varied",
+                  range: plan.range,
+                  generator: GENERATOR_VERSION,
+                  curriculum: {
+                    step: s.id,
+                    tier: s.tier,
+                    version: CURRICULUM_VERSION,
+                    session: plan.id,
+                    task: task.id,
+                    source: plan.kind,
+                  },
+                },
+                metrics: scoreAttempt(ex, task.targets, frames),
+              });
+              recordings.current.set(task.id, blob);
+              setHistory(next);
+              onSaved();
+            } catch (e) {
+              pause(audioError(e));
+            }
+          },
+          done: () => {
+            if (run === epoch.current) {
+              setStatus("done");
+              setPosition(null);
+              onSaved();
+            }
+          },
+          fail: (message) => {
+            if (run === epoch.current) pause(message);
+          },
+        },
+        { sync: usedSync, monitorLevel: usedMonitor ? monitor.level : 0 },
+      );
+    } catch (e) {
+      if (run === epoch.current) pause(audioError(e));
+    }
+  }
+  const title =
+    plan.kind === "daily"
+      ? "Dagens træning"
+      : `${stepById(plan.tasks[0].step)!.title} · niveau ${stepById(plan.tasks[0].step)!.tier}`;
+  const results = history.filter(
+    (a) => a.practice?.curriculum?.session === plan.id,
+  );
+  const avg = results.length
+    ? Math.round(
+        results.reduce((sum, a) => sum + a.metrics.score, 0) / results.length,
+      )
+    : 0;
+  const phase = position?.phase;
+  const phaseTitle =
+    status === "loading"
+      ? "Gør lyden klar …"
+      : phase === "reference"
+        ? "Lyt til klaveret"
+        : phase === "prepare"
+          ? "Din tur om lidt"
+          : phase === "singing"
+            ? "Syng tonerne"
+            : phase === "finished"
+              ? "Samler dit resultat"
+              : phase === "rest"
+                ? "Tag en rolig vejrtrækning"
+                : "Gør dig klar";
+  async function replay(task: string) {
+    const blob = recordings.current.get(task);
+    if (!blob) return;
+    setReplaying(task);
+    setError("");
+    try {
+      await engine.replay(
+        blob,
+        () => {},
+        () => setReplaying(null),
+        (m) => {
+          setError(m);
+          setReplaying(null);
+        },
+      );
+    } catch (e) {
+      setError(audioError(e));
+      setReplaying(null);
+    }
+  }
+  return (
+    <main
+      className={`session-screen ${active ? "is-playing" : ""}`}
+      style={
+        { "--skill-color": skillColors[step.family] } as React.CSSProperties
+      }
+    >
+      <header className="session-top">
+        <button
+          className="icon-button"
+          aria-label="Afslut passet"
+          onClick={() => {
+            engine.stop();
+            onExit();
+          }}
+        >
+          <X size={23} />
+        </button>
+        <span>{title}</span>
+        <span>
+          {done.size}/{plan.tasks.length}
+        </span>
+      </header>
+      <div
+        className="session-progress"
+        role="progressbar"
+        aria-label="Færdige forsøg"
+        aria-valuemin={0}
+        aria-valuemax={plan.tasks.length}
+        aria-valuenow={done.size}
+      >
+        <i style={{ width: `${(done.size / plan.tasks.length) * 100}%` }} />
+      </div>
+      {error && (
+        <p className="notice" role="alert">
+          {error}
+        </p>
+      )}
+      {active ? (
+        <>
+          <div className="session-cue">
+            <span className="eyebrow">
+              {step.title} · NIVEAU {step.tier}
+            </span>
+            <h1 aria-live="off">{phaseTitle}</h1>
+            <p>
+              {phase === "singing"
+                ? stepExercise(step).accompanied
+                  ? "Følg klaveret med stemmen"
+                  : "Følg tonerne med stemmen"
+                : phase === "rest"
+                  ? "Næste reference kommer automatisk"
+                  : "Tonerne rammer linjen fra højre"}
+            </p>
+          </div>
+          <div
+            className={`session-stage phase-${phase}`}
+            data-phase={phase || "loading"}
+            data-task={activeTask.id}
+          >
+            <PitchLane
+              tall={window.innerWidth < 761 && window.innerHeight > 650}
+              targets={activeTask.targets}
+              frames={phase === "singing" || phase === "rest" ? frames : []}
+              time={position?.time ?? -2}
+              inputDelayMs={
+                phase === "singing" ? effectiveSync(sync).inputMs : 0
+              }
+            />
+          </div>
+          <footer className="session-bottom">
+            <span>
+              {position
+                ? `${Math.max(0, Math.ceil((position.total - position.elapsed) / 60))} min. tilbage`
+                : "Mikrofon og klaver starter"}{" "}
+            </span>
+            <button className="secondary" onClick={() => pause()}>
+              <Pause size={18} /> Pause
+            </button>
+          </footer>
+        </>
+      ) : status === "done" ? (
+        <section className="session-summary page-enter">
+          <span className="completion-seal">
+            <Check size={34} />
+          </span>
+          <h1>Godt sunget.</h1>
+          <p>
+            {results.length} forsøg gemt. Dine resultater tæller også på stien.
+          </p>
+          <div className="session-score">
+            <strong>{avg}</strong>
+            <span>gennemsnit / 100</span>
+          </div>
+          <div className="session-results">
+            {results.map((a, i) => {
+              const s = stepById(a.practice!.curriculum!.step)!;
+              const task = a.practice!.curriculum!.task;
+              return (
+                <div key={a.id}>
+                  <SkillIcon family={s.family} size={20} />
+                  <span>
+                    <strong>
+                      {s.title} {s.tier}
+                    </strong>
+                    <small>{a.notes}</small>
+                  </span>
+                  <b>{a.metrics.score}</b>
+                  {qualifiesForStep(s, a.metrics) && (
+                    <Check size={16} aria-label="Godkendt" />
+                  )}
+                  {recordings.current.has(task) && (
+                    <button
+                      className="icon-button"
+                      disabled={!!replaying}
+                      aria-label={`Hør forsøg ${i + 1}`}
+                      onClick={() => void replay(task)}
+                    >
+                      <Volume2 size={20} />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          <p className="small muted">
+            Optagelser er kun tilgængelige, mens du er på denne side. Score og
+            målinger bliver gemt på din enhed.
+          </p>
+          <button className="primary" onClick={onExit}>
+            Tilbage til{" "}
+            {plan.kind === "daily"
+              ? "i dag"
+              : plan.kind === "path"
+                ? "stien"
+                : "øvelser"}
+          </button>
+        </section>
+      ) : (
+        <section className="session-intro page-enter">
+          <span className="skill-emblem">
+            <SkillIcon
+              family={stepById(remaining[0]?.step || step.id)!.family}
+              size={40}
+            />
+          </span>
+          <span className="eyebrow">
+            {status === "paused" ? "PAUSE" : "ET SAMLET PAS"}
+          </span>
+          <h1>{title}</h1>
+          <p>
+            {status === "paused"
+              ? "Færdige forsøg er gemt. Det næste forsøg starter med referencen igen."
+              : "Lyt. Syng. Lad den næste tone komme til dig."}
+          </p>
+          <div className="session-facts">
+            <span>{remaining.length} forløb</span>
+            <span>
+              Ca. {Math.max(1, Math.round(planSeconds(remaining) / 60))} min.
+            </span>
+            <span>Nye toner hver gang</span>
+          </div>
+          {plan.kind !== "daily" && <p>{stepExercise(step).instruction}</p>}
+          {supported && (
+            <label className="headphones-check">
+              <input
+                type="checkbox"
+                checked={monitor.headphones}
+                onChange={(e) => monitor.setHeadphones(e.target.checked)}
+              />{" "}
+              Jeg bruger hovedtelefoner til klaverstøtten
+            </label>
+          )}
+          <button
+            className="primary"
+            onClick={() => void start()}
+            disabled={supported && !monitor.headphones}
+          >
+            <Play size={19} fill="currentColor" />
+            {done.size || status === "paused"
+              ? "Fortsæt passet"
+              : "Start passet"}
+          </button>
+          <details className="help-details session-options">
+            <summary>Lyd og medhør</summary>
+            <MonitoringControls compact />
+            <p className="small">
+              Bluetooth? Justér <a href="#synk">lydsynk i Indstillinger</a> før
+              passet. Trådløst medhør kan stadig høres forsinket.
+            </p>
+          </details>
+          <button className="text-button" onClick={onExit}>
+            <ArrowLeft size={16} /> Tilbage
+          </button>
+        </section>
+      )}
+    </main>
+  );
+}

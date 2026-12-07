@@ -3,7 +3,7 @@ import { synthesizeMic } from "./helpers";
 import { EXERCISES, midiToHz } from "../src/core/exercises";
 import { makePracticeRound } from "../src/core/practice";
 
-test("new practice is default; retry keeps notes, next varies, and both history views work offline", async ({
+test("legacy varied lesson URLs keep notes and both history views offline", async ({
   page,
   context,
 }) => {
@@ -25,15 +25,13 @@ test("new practice is default; retry keeps notes, next varies, and both history 
   await page.goto("./#oevelser");
   await expect(
     page.getByRole("combobox", { name: "Træningsform", exact: true }),
-  ).toHaveValue("varied");
+  ).toHaveCount(0);
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
   await page.reload();
   await context.setOffline(true);
-  await page
-    .getByRole("button", { name: "Vælg Find en tone", exact: true })
-    .click();
+  await page.goto("./#oevelse/match");
   const original = await page.locator(".lane-note text").allTextContents();
   for (let i = 0; i < 3; i++) {
     await page
@@ -84,13 +82,9 @@ test("new practice is default; retry keeps notes, next varies, and both history 
     .selectOption(saved[0].key);
   await expect(page.locator("tbody tr")).toHaveCount(2);
   await page.getByRole("link", { name: "Øvelser", exact: true }).click();
-  await page
-    .getByRole("combobox", { name: "Træningsform", exact: true })
-    .selectOption("fixed");
-  await page.reload();
   await expect(
     page.getByRole("combobox", { name: "Træningsform", exact: true }),
-  ).toHaveValue("fixed");
+  ).toHaveCount(0);
 });
 
 test("microphone check shows actual input and stops automatically, on exit and when backgrounded", async ({
@@ -131,7 +125,7 @@ test("microphone check shows actual input and stops automatically, on exit and w
   ).toBeVisible();
   await page.getByRole("link", { name: "Øvelser", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Find tonen.", exact: true }),
+    page.getByRole("heading", { name: "Træn frit.", exact: true }),
   ).toBeVisible();
   await expect
     .poll(() =>
@@ -140,7 +134,7 @@ test("microphone check shows actual input and stops automatically, on exit and w
       ),
     )
     .toBe(2);
-  await page.getByRole("link", { name: "Indstillinger", exact: true }).click();
+  await page.goto("./#indstillinger");
   await page
     .getByRole("button", { name: "Test mikrofon", exact: true })
     .click();

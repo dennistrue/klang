@@ -1,0 +1,330 @@
+import { test, expect, type Page } from "@playwright/test";
+import { stepById, stepRound } from "../src/core/curriculum";
+const screens = process.env.KLANG_SCREENSHOTS || "test-results/screens";
+const range = { low: 55, high: 67 };
+async function sessionMic(page: Page, stepId: string) {
+  const targets = stepRound(stepById(stepId)!, range, [], () => 0.999999);
+  await page.addInitScript(
+    ({ targets }) => {
+      Math.random = () => 0.999999;
+      const state = window as any;
+      state.micCalls = 0;
+      state.targetSequences = targets;
+      state.stops = 0;
+      state.captureWindows = [];
+      let input: AudioContext, osc: OscillatorNode, gain: GainNode;
+      Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+        configurable: true,
+        value: async () => {
+          state.micCalls++;
+          input = new AudioContext();
+          osc = input.createOscillator();
+          gain = input.createGain();
+          const dest = input.createMediaStreamDestination();
+          gain.gain.value = 0.18;
+          osc.frequency.value = 900;
+          osc.connect(gain);
+          gain.connect(dest);
+          await input.resume();
+          osc.start();
+          dest.stream.getTracks().forEach((t) => {
+            const stop = t.stop.bind(t);
+            t.stop = () => {
+              state.stops++;
+              stop();
+              osc.stop();
+              void input.close();
+            };
+          });
+          return dest.stream;
+        },
+      });
+      const Native = window.AudioWorkletNode;
+      window.AudioWorkletNode = class extends Native {
+        constructor(
+          context: BaseAudioContext,
+          name: string,
+          options?: AudioWorkletNodeOptions,
+        ) {
+          super(context, name, options);
+          const windows = options?.processorOptions.windows;
+          if (windows) {
+            state.captureWindows = windows;
+            windows.forEach((w: any, i: number) => {
+              const base =
+                input.currentTime +
+                w.startFrame / context.sampleRate -
+                context.currentTime;
+              for (const n of state.targetSequences[i])
+                osc.frequency.setValueAtTime(
+                  440 * 2 ** ((n.midi - 69) / 12),
+                  base + n.start - 0.025,
+                );
+              osc.frequency.setValueAtTime(900, base + w.duration + 0.03);
+            });
+          }
+        }
+      };
+    },
+    { targets },
+  );
+  return targets;
+}
+
+test("today, trail and exercise details fit iPhone screens", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./");
+  await expect(
+    page.getByRole("heading", { name: "Find din klang." }),
+  ).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({
+    path: `${screens}/01-i-dag.png`,
+    animations: "disabled",
+  });
+  await page.getByRole("link", { name: "Sti", exact: true }).click();
+  await expect(page.locator(".trail-node")).toHaveCount(18);
+  await page.screenshot({
+    path: `${screens}/02-sti.png`,
+    animations: "disabled",
+  });
+  await page
+    .getByRole("button", {
+      name: "Find tonen, niveau 1, 0 af 3 godkendt",
+      exact: true,
+    })
+    .click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.screenshot({
+    path: `${screens}/03-trin.png`,
+    animations: "disabled",
+  });
+  await page.getByRole("button", { name: "Luk trin" }).click();
+  await page.getByRole("link", { name: "Øvelser", exact: true }).click();
+  await expect(page.locator(".exercise-option")).toHaveCount(12);
+  await expect(
+    page.getByRole("combobox", { name: "Træningsform" }),
+  ).toHaveCount(0);
+  await page.screenshot({
+    path: `${screens}/04-oevelser.png`,
+    animations: "disabled",
+  });
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+});
+
+test("one start runs five real captures, saves each, shares path credit and replays singing only", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(80000);
+  const targets = await sessionMic(page, "match-1");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./#pas/free/match");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await context.setOffline(true);
+  await page.screenshot({
+    path: `${screens}/05-start.png`,
+    animations: "disabled",
+  });
+  await page.getByRole("button", { name: "Start passet", exact: true }).click();
+  await expect(page.locator("[data-phase=reference]")).toBeVisible({
+    timeout: 10000,
+  });
+  await page.screenshot({
+    path: `${screens}/06-lyt.png`,
+    animations: "disabled",
+  });
+  await expect(page.locator("[data-phase=singing]")).toBeVisible({
+    timeout: 8000,
+  });
+  await page.waitForTimeout(900);
+  await page.screenshot({
+    path: `${screens}/07-syng-en-tone.png`,
+    animations: "disabled",
+  });
+  // Block main-thread delivery late in the first note: no worklet frames may disappear.
+  await page.evaluate(() => {
+    const until = performance.now() + 650;
+    while (performance.now() < until) {}
+  });
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          () =>
+            JSON.parse(localStorage.getItem("klang.history.v1") || "[]").length,
+        ),
+      { timeout: 8000 },
+    )
+    .toBe(1);
+  await expect(page.getByRole("heading", { name: "Godt sunget." })).toBeVisible(
+    { timeout: 55000 },
+  );
+  const history = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("klang.history.v1")!),
+  );
+  expect(history).toHaveLength(5);
+  expect(new Set(history.map((a: any) => a.notes)).size).toBe(5);
+  for (const a of history) {
+    expect(a.metrics.score).toBeGreaterThanOrEqual(95);
+    expect(a.metrics.coverage).toBeGreaterThanOrEqual(0.95);
+    expect(a.practice.curriculum.source).toBe("free");
+  }
+  expect(await page.evaluate(() => (window as any).micCalls)).toBe(1);
+  expect(await page.evaluate(() => (window as any).stops)).toBe(1);
+  await page.screenshot({
+    path: `${screens}/08-resultat.png`,
+    animations: "disabled",
+  });
+  await page.evaluate(() => {
+    const original = AudioContext.prototype.createBufferSource;
+    AudioContext.prototype.createBufferSource = function () {
+      const source = original.call(this);
+      (window as any).replayed = source;
+      return source;
+    };
+  });
+  await page.getByRole("button", { name: "Hør forsøg 1", exact: true }).click();
+  await expect
+    .poll(() => page.evaluate(() => (window as any).replayed?.buffer?.duration))
+    .toBe(3);
+  await page.goto("./#sti");
+  await expect(
+    page.getByRole("button", {
+      name: "Find tonen, niveau 1, 3 af 3 godkendt",
+      exact: true,
+    }),
+  ).toBeVisible();
+  expect(targets.length).toBe(5);
+});
+
+test("melody, interval and supported screens use the full lane; pause never saves unfinished singing", async ({
+  page,
+}) => {
+  test.setTimeout(65000);
+  await sessionMic(page, "melody-2");
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [id, file, stepId] of [
+    ["melody", "09-melodi", "melody-2"],
+    ["small", "10-interval", "interval-1"],
+    ["guided-three", "11-med-klaver", "support-3"],
+  ]) {
+    await page.goto(`./#pas/free/${id}`);
+    await page.evaluate(
+      (targets) => {
+        (window as any).targetSequences = targets;
+      },
+      stepRound(stepById(stepId)!, range, [], () => 0.999999),
+    );
+    if (id.startsWith("guided"))
+      await page
+        .getByRole("checkbox", {
+          name: "Jeg bruger hovedtelefoner til klaverstøtten",
+        })
+        .check();
+    await page
+      .getByRole("button", { name: "Start passet", exact: true })
+      .click();
+    await expect(page.locator("[data-phase=singing]")).toBeVisible({
+      timeout: 12000,
+    });
+    await page.waitForTimeout(750);
+    await page.screenshot({
+      path: `${screens}/${file}.png`,
+      animations: "disabled",
+    });
+    await page.getByRole("button", { name: "Pause", exact: true }).click();
+    await expect(
+      page.getByRole("button", { name: "Fortsæt passet", exact: true }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () =>
+          JSON.parse(localStorage.getItem("klang.history.v1") || "[]").length,
+      ),
+    ).toBe(0);
+  }
+});
+
+test("continuous session uses capture-route Bluetooth output delay and separate input compensation", async ({
+  page,
+}) => {
+  test.setTimeout(25000);
+  await sessionMic(page, "match-1");
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "klang.sync.v1",
+      JSON.stringify({
+        id: "bluetooth-test",
+        enabled: true,
+        playbackMs: 950,
+        captureOutputMs: 250,
+        inputMs: 150,
+        inputMeasured: true,
+        savedAt: new Date().toISOString(),
+      }),
+    );
+    const state = window as any;
+    state.playStarts = [];
+    const original = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (
+      ...args: Parameters<typeof original>
+    ) {
+      state.playStarts.push(args[0]);
+      return original.apply(this, args);
+    };
+    const Native = window.AudioWorkletNode;
+    window.AudioWorkletNode = class extends Native {
+      constructor(
+        context: BaseAudioContext,
+        name: string,
+        options?: AudioWorkletNodeOptions,
+      ) {
+        super(context, name, options);
+        state.captureRate = context.sampleRate;
+      }
+    };
+  });
+  await page.goto("./#pas/free/match");
+  await page.getByRole("button", { name: "Start passet", exact: true }).click();
+  await expect(page.locator("[data-phase=reference]")).toBeVisible({
+    timeout: 8000,
+  });
+  const timing = await page.evaluate(() => {
+    const s = window as any;
+    return s.captureWindows[0].startFrame / s.captureRate - s.playStarts[0];
+  });
+  expect(Math.abs(timing - (3 + 1.5 + 0.25 + 0.15))).toBeLessThan(0.001);
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          () =>
+            JSON.parse(localStorage.getItem("klang.history.v1") || "[]").length,
+        ),
+      { timeout: 10000 },
+    )
+    .toBe(1);
+  const first = await page.evaluate(
+    () => JSON.parse(localStorage.getItem("klang.history.v1")!)[0],
+  );
+  expect(first.metrics.score).toBeGreaterThanOrEqual(95);
+  expect(first.sync.id).toBe("bluetooth-test");
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Fortsæt passet", exact: true }),
+  ).toBeVisible();
+  expect(await page.evaluate(() => (window as any).stops)).toBe(1);
+});

@@ -46,49 +46,31 @@ async function sing(page: Page) {
   await expect(page.locator(".result")).toBeVisible({ timeout: 12000 });
 }
 
-test("learning path is the home screen, gates direct links, keeps free training open and fits mobile", async ({
+test("new trail gates steps while free practice stays open", async ({
   page,
 }) => {
-  await page.goto("./");
+  await page.goto("./#sti");
+  await expect(page.locator(".trail-node")).toHaveCount(18);
+  await page
+    .getByRole("button", {
+      name: "Hold tonen, niveau 1, 0 af 3 godkendt, låst",
+      exact: true,
+    })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "Gennemfør de tidligere trin",
+  );
   await expect(
-    page.getByRole("heading", { name: "Din vej til tonen." }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("progressbar", { name: "Beståede niveauer" }),
-  ).toHaveAttribute("aria-valuenow", "0");
-  await expect(page.locator(".path-step.active")).toHaveCount(1);
-  await expect(page.locator(".path-step.locked")).toHaveCount(5);
-  await expect(page.locator(".level-skills li")).toHaveCount(3);
-  await expect(
-    page.getByRole("link", { name: "Start niveau 1" }),
-  ).toBeVisible();
-  for (const [width, height] of [
-    [320, 740],
-    [390, 844],
-    [1440, 1000],
-  ]) {
-    await page.setViewportSize({ width, height });
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= window.innerWidth,
-      ),
-    ).toBe(true);
-    await expect(
-      page.getByRole("link", { name: "Indstillinger", exact: true }),
-    ).toBeInViewport();
-    await page.screenshot({
-      path: `test-results/levels-${width}.png`,
-      fullPage: true,
-    });
-  }
-  await page.goto("./#niveau/onset");
-  await expect(
-    page.getByText("Gennemfør de tidligere niveauer for at åbne dette."),
-  ).toBeVisible();
-  await expect(page.locator(".lesson")).toHaveCount(0);
+    page.getByRole("button", { name: "Start fem forløb" }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Luk trin" }).click();
   await page.getByRole("link", { name: "Øvelser", exact: true }).click();
-  await expect(page.locator(".exercise-option")).toHaveCount(12);
-  await expect(page.getByText(/demo/i)).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Vælg En lille melodi", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Start passet", exact: true }),
+  ).toBeVisible();
 });
 
 test("only a fresh passing performance unlocks the next level; retries, reload and offline retain honest progress", async ({
@@ -136,7 +118,7 @@ test("only a fresh passing performance unlocks the next level; retries, reload a
   });
   await page.reload();
   await context.setOffline(true);
-  await page.getByRole("link", { name: "Fortsæt niveau 1" }).click();
+  await page.goto(`./#niveau/${LEVELS[0].id}`);
   await expect(
     page.getByRole("progressbar", { name: "Niveauets fremdrift" }),
   ).toHaveAttribute("aria-valuenow", "5");
@@ -191,17 +173,16 @@ test("only a fresh passing performance unlocks the next level; retries, reload a
   });
   await page.getByRole("button", { name: "Fortsæt til niveau 2" }).click();
   await expect(page.locator(".lesson-meta")).toContainText("Niveau 2");
-  await page.goto("./");
+  await page.goto("./#sti");
   await page.reload();
+  await page.getByText("Dine tidligere niveauer", { exact: true }).click();
   await expect(
-    page.getByRole("progressbar", { name: "Beståede niveauer" }),
-  ).toHaveAttribute("aria-valuenow", "1");
+    page.getByText("Find dit leje: bestået", { exact: true }),
+  ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Start niveau 2" }),
-  ).toBeInViewport();
-  await expect(page.locator(".path-step.passed")).toHaveCount(1);
-  await page.screenshot({
-    path: "test-results/level-progress-mobile.png",
-    fullPage: true,
-  });
+    page.getByRole("button", {
+      name: "Find tonen, niveau 1, 0 af 3 godkendt",
+      exact: true,
+    }),
+  ).toBeVisible();
 });

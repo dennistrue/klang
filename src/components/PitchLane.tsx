@@ -10,19 +10,23 @@ export function PitchLane({
   frames,
   time,
   inputDelayMs = 0,
+  tall = false,
 }: {
   targets: Target[];
   frames: PitchFrame[];
   time: number;
   inputDelayMs?: number;
+  tall?: boolean;
 }) {
   const clip = useId();
+  const height = tall ? 500 : 315;
   const low = Math.min(...targets.map((t) => t.midi)) - 2,
     high = Math.max(...targets.map((t) => t.midi)) + 2;
   const hitX = 105 + Math.min(100, inputDelayMs * 0.092),
     speed = 92,
     x = (t: number) => hitX + (t - time) * speed;
-  const y = (m: number) => 260 - ((m - low) / (high - low)) * 202;
+  const y = (m: number) =>
+    height - 55 - ((m - low) / (high - low)) * (height - 113);
   const current = targetAt(targets, time),
     last = frames.at(-1);
   const live =
@@ -50,13 +54,13 @@ export function PitchLane({
   return (
     <div className={`pitch-lane ${onPitch ? "on-pitch" : ""}`}>
       <svg
-        viewBox="0 0 430 315"
+        viewBox={`0 0 430 ${height}`}
         role="img"
         aria-label="Tonebane: tonerne bevæger sig fra højre mod venstre. Syng, når de rammer den faste linje."
       >
         <defs>
           <clipPath id={clip}>
-            <rect x="46" y="30" width="384" height="258" rx="8" />
+            <rect x="46" y="30" width="384" height={height - 57} rx="8" />
           </clipPath>
         </defs>
         {rows
@@ -79,7 +83,7 @@ export function PitchLane({
           x={hitX - 9}
           y="30"
           width="18"
-          height="258"
+          height={height - 57}
           rx="9"
           className="hit-zone"
         />
@@ -104,16 +108,22 @@ export function PitchLane({
           ))}
           <path d={path} className="voice-trail" />
         </g>
-        <line x1={hitX} x2={hitX} y1="27" y2="290" className="hit-line" />
+        <line
+          x1={hitX}
+          x2={hitX}
+          y1="27"
+          y2={height - 25}
+          className="hit-line"
+        />
         {live !== null && (
           <circle
             cx={Math.max(46, Math.min(430, x(last!.time)))}
-            cy={Math.max(33, Math.min(284, y(live)))}
+            cy={Math.max(33, Math.min(height - 31, y(live)))}
             r="7"
             className="voice-dot"
           />
         )}
-        <text x={hitX} y="310" textAnchor="middle" className="hit-label">
+        <text x={hitX} y={height - 5} textAnchor="middle" className="hit-label">
           {time < 0 ? "SNART" : "NU"}
         </text>
       </svg>
