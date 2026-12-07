@@ -1,6 +1,6 @@
 # Klang
 
-En lille dansk PWA til intonationstræning i sang. En fri intro med vedvarende klavertone, elleve åbne øvelsestyper med fem forløb i hver runde, guidet registertest, valgfrit medhør i hovedtelefoner, pitchgraf i realtid, automatisk scoring og lokal historik. Ingen konto, backend eller eksterne analysetjenester. Sang kan genafspilles lokalt fra en midlertidig optagelse på resultatskærmen; lyden gemmes ikke i historikken.
+En lille dansk PWA til intonationstræning i sang. En niveausti med seks blandede niveauer, en fri intro med vedvarende klavertone, elleve åbne øvelsestyper med fem forløb i hver runde, guidet registertest, valgfrit medhør i hovedtelefoner, pitchgraf i realtid, automatisk scoring og lokal historik. Ingen konto, backend eller eksterne analysetjenester. Sang kan genafspilles lokalt fra en midlertidig optagelse på resultatskærmen; lyden gemmes ikke i historikken.
 
 ## Kør lokalt
 
@@ -41,6 +41,7 @@ React + TypeScript + Vite. Web Audio afspiller optagede klavertoner som referenc
 - `src/hooks/useMonitoring.tsx`, `src/components/MonitoringControls.tsx`: sessionsbaseret medhør med hovedtelefonbekræftelse og lydstyrke.
 - `src/core/scoring.ts`: ren, versioneret scoring uden UI-afhængigheder.
 - `src/core/storage.ts`: versioneret localStorage, validering og JSON-eksport.
+- `src/core/levels.ts`, `LearningPath.tsx`, `LevelSession.tsx`: niveausti, blandede opgaver og fremdrift udledt af historikken.
 - `src/components/History.tsx`: kurver og tabel for hvert toneforløb.
 - `src/App.tsx`: appens navigation med hash-ruter til øvelser, udvikling og indstillinger.
 - `src/components/Library.tsx`, `Lesson.tsx`, `Settings.tsx`: øvelsesmenu, dedikerede træningsskærme og indstillinger.
@@ -51,6 +52,14 @@ Alle toner ligger inden for brugerens register. Registeret skal spænde over min
 **Faste forløb** bevarer den oprindelige bank på fem forløb i blandet rækkefølge. Samme register giver samme opgaver og historiknøgler. Valget gemmes lokalt. Introøvelsen uden score bruger fortsat fem faste toner. **Prøv igen** og referenceafspilning ændrer aldrig den aktuelle opgave; først **Næste forløb** eller **Ny runde** skifter toner.
 
 Alle gennemførte forsøg gemmes straks, også ved en afbrudt runde. Rundens afslutning viser gennemsnittet af det seneste forsøg i hvert forløb; selve rundesammendraget er midlertidigt. Nye forsøg gemmer træningsform, register og generatorversion. Historikken kan vise en beskrivende tendens på tværs af varierede forløb med samme øvelsestype, register, generatorversion, scoringversion, medhør og kalibrering. Forskellig sværhedsgrad kan påvirke tendensen; den er ikke en test på identiske opgaver. Alle forsøg kan stadig vælges efter præcise toner, varighed og måleopsætning. Ældre historik og sammenligningsnøgler bevares. Noteetiketter bruger international notation (B = dansk H).
+
+## Niveausti
+
+Forsiden er en sti med seks niveauer. Hvert niveau blander tre øvelsestyper og kræver to forskellige godkendte forløb i hver type, før det næste åbner. Niveauerne går fra enkelttoner med klaverstøtte til ansats, små intervaller, større spring, tre toner og melodier. Der prioriteres øvelser med færre godkendte forløb, og typerne veksler, når der er flere tilbage.
+
+Godkendelse kræver mindst **80 point, 90 % tonedækning og højst 25 cents gennemsnitlig afvigelse** på første gennemførte forsøg på opgaven. En gentagelse gemmes og kan bruges til træning, men giver ikke niveaukredit. Næste øvelse genererer nye toner. Den samme tonesekvens kan kun tælle én gang pr. øvelsestype og niveau; nye varianter undgår allerede godkendte toner. Alle øvelser er fortsat åbne under Øvelser, uanset niveau.
+
+Fremdrift beregnes af valideret, gemt historik, separat for hvert register, generatorversion, scoringversion og niveauprotokol. Ingen selvstændig kopi af fremdriften skal synkroniseres. Metadata er bagudkompatible og følger med JSON-eksporten. Sletning af historik sletter også niveaufremdriften. Ældre forsøg uden niveaumetadata bevares, men kan ikke tælle, fordi første-forsøg-konteksten er ukendt. Beståede niveauer kan genbesøges som seks opgaver med alle tre typer. De faste grænser er et produktvalg, ikke en klinisk valideret definition af mestring.
 
 ## Trin 0 og medhør
 
@@ -120,9 +129,9 @@ Sammenligningsnøglen indeholder scoringversion, øvelse, måltoner, varigheder 
 
 ## Tests
 
-`npm test`: 199 algoritmetests, inklusive rene og harmoniske toner over hele registeret ved 44,1/48 kHz, detuning, baggrundsstøj, tavshed, ugyldige signaler, monotonicitet, oktavfejl, manglende toner, frame-duplikater, ansats, stabilitet, registergrænser og lagringsfejl. Rundevarianter testes for alle understøttede registerkombinationer, unikhed og uændrede historiknøgler. Registermålingen testes med vibrato, oktavudfald, glid, tavshed, utilstrækkelig dækning og ugyldige data. End-to-end algoritmetests går fra syntetiske bølgeformer gennem sampleopsamling og Pitchy til melodiscore. De kontrollerer også delvise slutpakker, alle toner helt til slutningen, og at ægte tavshed ikke fyldes ud.
+`npm test`: 208 algoritmetests, inklusive rene og harmoniske toner over hele registeret ved 44,1/48 kHz, detuning, baggrundsstøj, tavshed, ugyldige signaler, monotonicitet, oktavfejl, manglende toner, frame-duplikater, ansats, stabilitet, registergrænser og lagringsfejl. Rundevarianter testes for alle understøttede registerkombinationer, unikhed og uændrede historiknøgler. Registermålingen testes med vibrato, oktavudfald, glid, tavshed, utilstrækkelig dækning og ugyldige data. End-to-end algoritmetests går fra syntetiske bølgeformer gennem sampleopsamling og Pitchy til melodiscore. De kontrollerer også delvise slutpakker, alle toner helt til slutningen, og at ægte tavshed ikke fyldes ud.
 
-`npm run test:e2e`: 31 browserforløb i Chromium med syntetisk mikrofon via Web Audio (ægte analyser/pitchdetektor/scoring), 8 browserforløb dækker øvelsesmenu → lyt → syng → resultat, gentagelse og næste forløb, mikrofonafvisning, stop og browserens tilbageknap (med kontrol af frigivet mikrofon), bevarelse af V1-historik, offline/reload på øvelsesruter, responsive størrelser fra 320 px til desktop og runtimefejl. Installer Chromium med `npx playwright install chromium` eller brug `/usr/bin/chromium` lokalt. CI installerer Playwrights Chromium.
+`npm run test:e2e`: 33 browserforløb i Chromium med syntetisk mikrofon via Web Audio (ægte analyser/pitchdetektor/scoring), 8 browserforløb dækker øvelsesmenu → lyt → syng → resultat, gentagelse og næste forløb, mikrofonafvisning, stop og browserens tilbageknap (med kontrol af frigivet mikrofon), bevarelse af V1-historik, offline/reload på øvelsesruter, responsive størrelser fra 320 px til desktop og runtimefejl. Installer Chromium med `npx playwright install chromium` eller brug `/usr/bin/chromium` lokalt. CI installerer Playwrights Chromium.
 
 Fire ekstra browserforløb kontrollerer klaverafspilning uden oscillatorer, at alle toner stopper ved referenceafslutningen, at alle 49 MIDI-toner fra C2 til C6 kan renderes offline inden for 12 cents i et tidligt stabilt målevindue, genforsøg efter en lydfilfejl og afbrydelse under indlæsning.
 
@@ -135,6 +144,8 @@ Fem yderligere browserforløb dækker intro og medhør: vedvarende klavertone of
 Fire browserforløb tester lydkalibrering og klaverstøtte: separate afspilnings-/mikrofontests, akustisk loopback gennem Web Audio og AudioWorklet, lagring og deaktivering ved udstyrsskift, afvisning og afbrydelse af dårlige målinger, samt et to-toneforløb med 620 ms kunstig samlet output-/inputforsinkelse. Det korrigerede forsøg skal få mindst 94 point og forbedres med over 15 point i forhold til samme forsinkede input uden korrektion. En separat kontrol måler, at en 400 ms outputjustering også flytter referencegrafens ankomst. Unit-tests dækker 0–1.100 ms forsinkelse ved 44,1/48 kHz, støj, ekko, mistede testlyde, forkert timing, lagring og adskilte historiknøgler.
 
 De nye generatortests kontrollerer alle elleve øvelsestyper, registergrænser, entydige og varierede forløb, begge retninger, perfekte pitchframes gennem scoringen, bevarelse af den faste bank, historikadskillelse og validering af metadata. Tre yderligere browserforløb kontrollerer nye forløb og gentagelser offline, begge historikvisninger, vedvarende valg af træningsform og mikrofontestens niveauvisning, automatisk stop, navigation, baggrundsskift, afvisning og sen tilladelse efter annullering.
+
+Niveautests dækker fælles score-/dæknings-/præcisionskrav, særskilte toner pr. færdighed, afvisning af gentagelser og inkompatible kontekster, registerafgrænsning, låste direkte ruter og varieret opgavevalg gennem alle seks niveauer. To browserforløb kontrollerer den nye forside ved 320/390/1440 px, adgang til fri træning samt et helt forløb fra fejl til gentagelse og et nyt godkendt forsøg, oplåsning af næste niveau og bevaret fremdrift efter reload offline.
 
 **Manuel fysisk iPhone-test er stadig nødvendig:** tillad/afvis mikrofon; syng enkelttone og melodi; skift app under et forsøg; installér på hjemmeskærmen; genåbn offline; kontrollér historie efter genstart. Browseremulering og syntetisk lyd erstatter ikke en rigtig sangstemme og iOS-lydhardware.
 

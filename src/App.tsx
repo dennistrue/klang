@@ -4,10 +4,14 @@ import {
   ChartNoAxesCombined,
   SlidersHorizontal,
   Music2,
+  Route,
 } from "lucide-react";
 import { EXERCISES, noteName } from "./core/exercises";
 import type { VoiceRange } from "./core/exercises";
 import { loadHistory, loadRange } from "./core/storage";
+import { LearningPath } from "./components/LearningPath";
+import { LevelSession } from "./components/LevelSession";
+import { LEVELS, levelUnlocked } from "./core/levels";
 import { Library } from "./components/Library";
 import { PracticeRound } from "./components/PracticeRound";
 import { RangeTest } from "./components/RangeTest";
@@ -18,7 +22,7 @@ import { AudioCalibration } from "./components/AudioCalibration";
 import { invalidateSync } from "./core/sync";
 import { loadPracticeMode, savePracticeMode } from "./core/practice";
 import "./styles.css";
-const readRoute = () => window.location.hash.slice(1) || "oevelser";
+const readRoute = () => window.location.hash.slice(1) || "traening";
 export function navigate(route: string, replace = false) {
   if (replace) {
     window.history.replaceState(null, "", `#${route}`);
@@ -53,7 +57,22 @@ export default function App() {
   useEffect(() => {
     if (exercise) setLastExercise(exercise.id);
   }, [exercise]);
+  const levelIndex =
+    section === "niveau" ? LEVELS.findIndex((l) => l.id === id) : -1;
   const refreshHistory = () => setStored(loadHistory());
+  if (levelIndex >= 0 && levelUnlocked(levelIndex, stored.attempts, range))
+    return (
+      <LevelSession
+        key={`${id}-${range.low}-${range.high}`}
+        level={LEVELS[levelIndex]}
+        range={range}
+        history={stored.attempts}
+        onSaved={refreshHistory}
+        onExit={() => navigate("traening", true)}
+        onNext={(id) => navigate(`niveau/${id}`, true)}
+        onHistory={(id) => navigate(`udvikling/${id}`, true)}
+      />
+    );
   if (section === "synk")
     return <AudioCalibration onExit={() => navigate("indstillinger", true)} />;
   if (section === "oevelse" && id === "follow")
@@ -93,17 +112,26 @@ export default function App() {
       ? "udvikling"
       : section === "indstillinger"
         ? "indstillinger"
-        : "oevelser";
+        : section === "traening" || section === "niveau"
+          ? "traening"
+          : "oevelser";
   return (
     <div className="app-shell">
       <aside className="app-rail">
-        <a className="brand" href="#oevelser" aria-label="Klang – øvelser">
+        <a className="brand" href="#traening" aria-label="Klang – forløb">
           <AudioLines size={30} />
           <span>
             klang<span>.</span>
           </span>
         </a>
         <nav className="app-nav" aria-label="Hovednavigation">
+          <a
+            href="#traening"
+            aria-current={page === "traening" ? "page" : undefined}
+          >
+            <Route size={22} />
+            <span>Forløb</span>
+          </a>
           <a
             href="#oevelser"
             aria-current={page === "oevelser" ? "page" : undefined}
@@ -129,7 +157,7 @@ export default function App() {
       </aside>
       <main className="app-main">
         <header className="mobile-header">
-          <a className="brand" href="#oevelser" aria-label="Klang – øvelser">
+          <a className="brand" href="#traening" aria-label="Klang – forløb">
             <AudioLines size={25} />
             <span>
               klang<span>.</span>
@@ -148,6 +176,13 @@ export default function App() {
           <div className="notice" role="alert">
             {stored.warning}
           </div>
+        )}
+        {page === "traening" && (
+          <LearningPath
+            history={stored.attempts}
+            range={range}
+            requestedLevel={section === "niveau" ? id : undefined}
+          />
         )}
         {page === "oevelser" && (
           <Library

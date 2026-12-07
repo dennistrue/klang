@@ -9,6 +9,7 @@ export type PracticeContext = {
   mode: PracticeMode;
   range: VoiceRange;
   generator: number;
+  level?: { id: string; protocol: number; firstAttempt: boolean };
 };
 export const GENERATOR_VERSION = 1;
 const MODE_KEY = "klang.practice-mode.v1";
@@ -33,6 +34,12 @@ export function isPracticeContext(value: unknown): value is PracticeContext {
     (p.mode === "fixed" || p.mode === "varied") &&
     Number.isInteger(p.generator) &&
     p.generator > 0 &&
+    (p.level === undefined ||
+      (!!p.level &&
+        typeof p.level.id === "string" &&
+        Number.isInteger(p.level.protocol) &&
+        p.level.protocol > 0 &&
+        typeof p.level.firstAttempt === "boolean")) &&
     !!p.range &&
     Number.isInteger(p.range.low) &&
     Number.isInteger(p.range.high) &&

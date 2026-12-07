@@ -364,10 +364,11 @@ export function Settings({
           <h2>Din historik bliver hos dig</h2>
         </div>
         <p>
-          Resultater gemmes kun i denne browser. Din sang optages midlertidigt,
-          så du kan høre forsøget igen. Lyden sendes ikke nogen steder og
-          slettes, når du går videre eller lukker øvelsen. Eksportér dine
-          resultater, før du rydder browserdata eller skifter enhed.
+          Resultater og niveauernes fremdrift gemmes kun i denne browser. Din
+          sang optages midlertidigt, så du kan høre forsøget igen. Lyden sendes
+          ikke nogen steder og slettes, når du går videre eller lukker øvelsen.
+          Eksportér dine resultater, før du rydder browserdata eller skifter
+          enhed.
         </p>
         <button
           className="secondary"
@@ -387,7 +388,10 @@ export function Settings({
             role="group"
             aria-label="Bekræft sletning"
           >
-            <p>Slet alle gemte forsøg? Det kan ikke fortrydes.</p>
+            <p>
+              Slet alle gemte forsøg og niveauernes fremdrift? Det kan ikke
+              fortrydes.
+            </p>
             <div>
               <button
                 className="danger"

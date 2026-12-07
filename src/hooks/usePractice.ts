@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AudioEngine, audioError } from "../core/audio";
 import { durationOf, noteName } from "../core/exercises";
 import type { Exercise, Target } from "../core/exercises";
@@ -24,6 +24,8 @@ export function usePractice(
   onSaved: () => void,
   context: PracticeContext,
 ) {
+  const completedAttempts = useRef(0);
+  const [firstAttempt, setFirstAttempt] = useState(true);
   const [engine] = useState(() => new AudioEngine());
   const [phase, setPhase] = useState<Phase>("intro"),
     [time, setTime] = useState(0),
@@ -157,6 +159,8 @@ export function usePractice(
           setFrames((previous) => [...previous, f]);
         },
         (all, audio) => {
+          const first = completedAttempts.current++ === 0;
+          setFirstAttempt(first);
           setRecording(audio);
           const metrics = scoreAttempt(exercise, targets, all);
           setFrames(all);
@@ -173,7 +177,12 @@ export function usePractice(
               monitoring: withMonitoring,
               notes: targets.map((t) => noteName(t.midi)).join(" → "),
               version: SCORING_VERSION,
-              practice: context,
+              practice: context.level
+                ? {
+                    ...context,
+                    level: { ...context.level, firstAttempt: first },
+                  }
+                : context,
               metrics,
             });
             onSaved();
@@ -217,6 +226,7 @@ export function usePractice(
     }
   }
   return {
+    firstAttempt,
     microphone,
     headphones: monitoring.headphones,
     setHeadphones: monitoring.setHeadphones,

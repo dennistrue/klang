@@ -79,7 +79,7 @@ test("all piano samples are available offline and every supported pitch renders 
   page,
   context,
 }) => {
-  await page.goto("./");
+  await page.goto("./#oevelser");
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });

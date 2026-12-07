@@ -13,7 +13,7 @@ En mørkere baggrund alene løser ikke dette. Kvalitetsindtrykket skal komme fra
 - **Neutral grundfarve:** kul `#111314`, grafitflader `#1b1e20`, diskrete kanter `#353c40`. Farvede baggrunde fylder kun, når de formidler en konkret tilstand.
 - **Varme hvide tekster og handlinger:** `#f0eee7` til primær tekst, `#ece9df` til den vigtigste knap. Én tydelig primær handling pr. træningstrin.
 - **Funktionel farve:** champagne `#d7c39b` angiver klaverreference; mint `#add9cd` angiver stemmen og bekræftet resultat. Kurver, etiketter og former gør forskellen forståelig uden farve alene.
-- **Færre dekorationer:** ingen maskot, scorestjerner, farvede ikonfliser eller dekorativ toneillustration. Forsiden begynder direkte med øvelserne.
+- **Færre dekorationer:** ingen maskot, scorestjerner, farvede ikonfliser eller dekorativ toneillustration. Forsiden viser den aktuelle plads på niveaustien; fri træning har sin egen enkle øvelsesmenu.
 - **Tydelig typografi:** Manrope til overskrifter, DM Sans til indhold. Moderate vægte, få størrelser, tabellariske tal til målinger. Små versaler bruges sparsomt til kontekst.
 - **Samlet geometri:** flader har 16 px runding, knapper 12 px. Ingen tunge knapskygger eller skiftende dekorative farver pr. øvelsesgruppe.
 - **Mindre tekst på handlingens vej:** korte instruktioner er synlige; uddybning findes i fold-ud-hjælp. Hovedtelefonbekræftelsen ligger ved startknappen.
@@ -47,3 +47,17 @@ Paletten var blevet rolig, men antallet af elementer var stadig højt. Introdukt
 - Ingen demo, demorute, simulator eller tilhørende typografi leveres længere til browseren. Gamle links ender i menuen.
 
 Lyd, scoring, randomisering og historikformat er uændrede. Tonebanen skal fortsat stå på samme position mellem lytning og sang, og alle kontroller skal være tilgængelige ved 320 px.
+
+## Inspiration og niveausti
+
+Brugerens Duolingo-reference handler om at kende sin plads, mærke fremskridt og vide, hvad man skal gøre nu. Vi har set Duolingos officielle før/efter-illustration og beskrivelse af læringsstien fra 2022 og undersøgt de officielle produktbeskrivelser for Apple Fitness+ og Fitbod. Det er inspiration til produktets struktur, ikke dokumentation for en bestemt sangpædagogik.
+
+- [Duolingo: Introducing the new learning path](https://blog.duolingo.com/new-duolingo-home-screen-design/): én tydelig næste opgave, en synlig sti og blanding af nye færdigheder med repetition. Klang bruger seks navngivne niveauer med tre øvelsestyper i hver. Tidligere færdigheder vender tilbage i senere niveauer. Der er ingen valuta, liv eller maskot.
+- [Apple Fitness+](https://www.apple.com/apple-fitness-plus/): aktuelle målinger under træning og opsamling efter træning. Klang holder tonebanen central under sang og placerer detaljer i resultatets fold-ud-visning.
+- [Fitbod](https://www.fitbod.me/): sammensatte træningspas og synlig historik. Klang sammensætter et varieret øvelsesmiks og knytter fremdrift til gemte præstationer. Der bruges ingen AI eller backend.
+
+Stien er en rolig lodret linje med små markører. Kun det aktuelle niveau foldes ud med tre færdigheder og to fremdriftsprikker pr. færdighed. Fremtidige niveauer viser titel og lås; beståede niveauer får en diskret markering og kan genbesøges. Den primære knap begynder eller fortsætter det aktuelle niveau. Fire faste navigationer giver adgang til Forløb, Øvelser, Udvikling og Indstillinger.
+
+Et niveau kræver to forskellige godkendte forløb i hver øvelsestype: mindst 80 point, mindst 90 % tonedækning og højst 25 cents gennemsnitlig afvigelse. Kun første gennemførte forsøg på den genererede opgave kan tælle; gentagelser er fri øvelse. Tallene er et eksplicit produktvalg i niveauprotokol 1, ikke en valideret grænse for at mestre sang. Scoringen selv er uændret. Kravene skal kunne justeres ud fra reel brug uden at blande inkompatible protokoller.
+
+Fremdrift udledes af historikken for det valgte register og gemmes straks. Et skift af register viser en separat fremdrift; det gamle registers resultater bevares. Tidligere forsøg uden niveaumetadata vises fortsat i historikken, men får ikke efterfølgende tildelt niveaukredit. Fri træning er altid åben. Fokus er egen udvikling frem for konkurrencer og ranglister.

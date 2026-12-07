@@ -64,7 +64,7 @@ test("step zero sustains piano offline, detects voice independently, changes ton
   await synthesizeMic(page, 293.66477);
   await observeAudio(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("./");
+  await page.goto("./#oevelser");
   await page
     .getByRole("button", { name: "Vælg Syng med tonen", exact: true })
     .click();
@@ -243,7 +243,7 @@ test("step zero sustains piano offline, detects voice independently, changes ton
 test("continuous piano loops stay in tune through seams across the supported register", async ({
   page,
 }) => {
-  await page.goto("./");
+  await page.goto("./#oevelser");
   // Run the production loop builder against the real decoded sample bank.
   await page.addScriptTag({
     content: `window.makeLoop = ${sustainLoop.toString()}`,

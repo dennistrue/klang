@@ -25,6 +25,7 @@ import { PitchLane } from "./PitchLane";
 import { PitchChart } from "./PitchChart";
 import { fmt } from "./History";
 import { MicrophoneStatus, MicrophoneGuide } from "./MicrophoneInfo";
+import { levelFeedback } from "../core/levels";
 import type { PracticeContext } from "../core/practice";
 function ScoringInfo({ exercise }: { exercise: Exercise }) {
   return (
@@ -55,6 +56,7 @@ function ScoringInfo({ exercise }: { exercise: Exercise }) {
   );
 }
 export function Lesson({
+  session,
   context,
   exercise,
   targets,
@@ -65,6 +67,12 @@ export function Lesson({
   onContinue,
   onHistory,
 }: {
+  session?: {
+    label: string;
+    completed: number;
+    total: number;
+    continueLabel?: string;
+  };
   context: PracticeContext;
   exercise: Exercise;
   targets: TargetNote[];
@@ -75,6 +83,7 @@ export function Lesson({
   onContinue: (result: Metrics) => void;
   onHistory: () => void;
 }) {
+  const total = session?.total || ROUND_LENGTH;
   const practice = usePractice(exercise, targets, onSaved, context);
   const {
     recording,
@@ -151,28 +160,42 @@ export function Lesson({
         </button>
         <div className="lesson-progress">
           <div className="lesson-meta">
-            <span>{exercise.title}</span>
             <span>
-              Forløb {roundIndex + 1} af {ROUND_LENGTH}
+              {session && `${session.label} · `}
+              {exercise.title}
+            </span>
+            <span>
+              {session
+                ? `${session.completed} af ${total} godkendt`
+                : `Forløb ${roundIndex + 1} af ${total}`}
             </span>
           </div>
           <div
             className="step-track"
             role="progressbar"
-            aria-label="Rundens forløb"
+            aria-label={session ? "Niveauets fremdrift" : "Rundens forløb"}
             aria-valuemin={0}
-            aria-valuemax={ROUND_LENGTH}
-            aria-valuenow={roundIndex + (screen === "result" ? 1 : 0)}
+            aria-valuemax={total}
+            aria-valuenow={
+              session
+                ? session.completed
+                : roundIndex + (screen === "result" ? 1 : 0)
+            }
           >
-            {Array.from({ length: ROUND_LENGTH }, (_, n) => (
+            {Array.from({ length: total }, (_, n) => (
               <span
                 key={n}
                 className={
-                  n < roundIndex || (n === roundIndex && screen === "result")
-                    ? "filled"
-                    : n === roundIndex
-                      ? "current"
+                  session
+                    ? n < session.completed
+                      ? "filled"
                       : ""
+                    : n < roundIndex ||
+                        (n === roundIndex && screen === "result")
+                      ? "filled"
+                      : n === roundIndex
+                        ? "current"
+                        : ""
                 }
               />
             ))}
@@ -267,6 +290,13 @@ export function Lesson({
                   </span>
                 ) : null}
               </div>
+              {session && (
+                <p className="level-result-note" role="status">
+                  {saveWarning
+                    ? "Forsøget kunne ikke gemmes og tæller derfor ikke med."
+                    : levelFeedback(result, practice.firstAttempt)}
+                </p>
+              )}
               {recording && (
                 <div className="recording-player">
                   <button className="secondary full" onClick={replay}>
@@ -420,9 +450,14 @@ export function Lesson({
                 className="primary full"
                 onClick={() => onContinue(result!)}
               >
-                {roundIndex + 1 === ROUND_LENGTH
-                  ? "Se rundens resultat"
-                  : "Næste forløb"}
+                {session?.continueLabel ||
+                  (session
+                    ? session.completed === session.total
+                      ? "Se niveauets resultat"
+                      : "Næste øvelse"
+                    : roundIndex + 1 === ROUND_LENGTH
+                      ? "Se rundens resultat"
+                      : "Næste forløb")}
               </button>
               <button className="secondary full" onClick={retry}>
                 <RotateCcw size={18} /> Prøv igen

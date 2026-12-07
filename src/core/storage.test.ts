@@ -34,6 +34,32 @@ it("persists attempts and settings across reads", () => {
   saveRange({ low: 60, high: 72 });
   expect(loadRange()).toEqual({ low: 60, high: 72 });
 });
+it("round-trips optional level progress without invalidating older history", () => {
+  saveAttempt(attempt);
+  const practice = {
+    mode: "varied" as const,
+    range: { low: 55, high: 67 },
+    generator: 1,
+    level: { id: "find", protocol: 1, firstAttempt: false },
+  };
+  saveAttempt({ ...attempt, id: "level-attempt", practice });
+  expect(loadHistory().attempts).toEqual([
+    attempt,
+    { ...attempt, id: "level-attempt", practice },
+  ]);
+  for (const level of [
+    null,
+    {},
+    { ...practice.level, protocol: 0 },
+    { ...practice.level, firstAttempt: "yes" },
+  ]) {
+    store.set(
+      "klang.history.v1",
+      JSON.stringify([{ ...attempt, practice: { ...practice, level } }]),
+    );
+    expect(loadHistory().warning).not.toBe("");
+  }
+});
 it("preserves corrupt history instead of silently overwriting", () => {
   store.set("klang.history.v1", "corrupt");
   expect(loadHistory().warning).not.toBe("");

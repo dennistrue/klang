@@ -22,7 +22,7 @@ test("new practice is default; retry keeps notes, next varies, and both history 
   await page.addInitScript(() => {
     Math.random = () => 0.999999;
   });
-  await page.goto("./");
+  await page.goto("./#oevelser");
   await expect(
     page.getByRole("combobox", { name: "Træningsform", exact: true }),
   ).toHaveValue("varied");

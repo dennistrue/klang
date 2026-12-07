@@ -3523,3 +3523,212 @@ input[type="range"],
   border-radius: 0;
   padding: 0;
 }
+
+/* A visible learning path; completed work remains quiet and the next step clear. */
+.path-page {
+  max-width: 700px;
+  margin: 0 auto;
+}
+.path-page .page-heading {
+  margin: 22px 0 24px;
+}
+.path-page .page-heading h1 {
+  font-size: 34px;
+  font-weight: 550;
+  letter-spacing: -1.3px;
+}
+.path-page .page-heading p {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 12px 0 0;
+}
+.path-overview {
+  display: flex;
+  gap: 5px;
+  height: 4px;
+  margin-bottom: 36px;
+}
+.path-overview > span {
+  flex: 1;
+  background: var(--surface-raised);
+  border-radius: 3px;
+}
+.path-overview > .done {
+  background: var(--voice);
+}
+.learning-path {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.path-step {
+  scroll-margin-top: 24px;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 20px;
+  position: relative;
+  padding-bottom: 34px;
+}
+.path-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 38px;
+  bottom: 3px;
+  left: 17px;
+  width: 1px;
+  background: var(--line);
+}
+.path-marker {
+  position: relative;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  border-radius: 50%;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.path-step.active .path-marker {
+  background: var(--action);
+  color: var(--on-action);
+  border-color: var(--action);
+}
+.path-step.passed .path-marker {
+  border-color: var(--success-line);
+  color: var(--voice);
+}
+.path-title > span {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.path-title h2 {
+  font-size: 19px;
+  font-weight: 550;
+  margin: 6px 0 0;
+  line-height: 1.4;
+}
+.path-content > p {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+}
+.path-step.locked .path-title h2 {
+  color: var(--text-secondary);
+}
+.path-step.locked .path-content > p {
+  display: none;
+}
+.level-skills {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+}
+.level-skills li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--surface-raised);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.level-skills li > span:last-child {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.level-skills i {
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.level-skills i.done {
+  background: var(--voice);
+  border-color: var(--voice);
+}
+.level-progress-caption {
+  display: block;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 12px;
+}
+.path-content > .level-target {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin: 0 0 14px;
+}
+.path-revisit {
+  margin-top: 8px;
+  padding-left: 0;
+  font-size: 12px;
+}
+.level-rules {
+  margin-top: 4px;
+  border: 0;
+}
+.path-free-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 0;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.path-complete,
+.level-summary-copy {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.level-result-note {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  text-align: center;
+  margin: 0 0 24px;
+}
+.level-success-mark {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 1px solid var(--success-line);
+  color: var(--voice);
+  display: grid;
+  place-items: center;
+  margin: 30px auto;
+}
+.level-summary-copy {
+  text-align: center;
+  max-width: 320px;
+  margin: 0 auto;
+}
+.lesson-meta > span:last-child {
+  flex-shrink: 0;
+}
+@media (max-width: 760px) {
+  .app-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .app-nav a {
+    min-width: 0;
+    padding-inline: 3px;
+  }
+  .path-page .page-heading h1 {
+    font-size: 30px;
+  }
+  .path-step {
+    gap: 16px;
+  }
+  .path-title h2 {
+    font-size: 18px;
+  }
+}

@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { synthesizeMic, fixedRoundOrder } from "./helpers";
 test.beforeEach(async ({ page }) => fixedRoundOrder(page));
 async function choose(page: Page, title = "Find en tone") {
-  await page.goto("./");
+  await page.goto("./#oevelser");
   await page
     .getByRole("button", { name: `Vælg ${title}`, exact: true })
     .click();
@@ -27,7 +27,7 @@ async function assertFits(page: Page) {
 test("exercise menu, dedicated lesson and persistent register at mobile sizes", async ({
   page,
 }) => {
-  await page.goto("./");
+  await page.goto("./#oevelser");
   await expect(
     page.getByRole("heading", { name: "Find tonen." }),
   ).toBeVisible();
@@ -237,7 +237,7 @@ test("previous V1 history remains visible and changing register does not overwri
       coverage: 1,
     },
   };
-  await page.goto("./");
+  await page.goto("./#oevelser");
   await page.evaluate(
     (a) => localStorage.setItem("klang.history.v1", JSON.stringify([a])),
     attempt,
@@ -289,7 +289,7 @@ test("desktop layout and narrow lesson screens have no overflow or runtime error
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto("./");
+  await page.goto("./#oevelser");
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({
     path: "test-results/menu-desktop.png",
