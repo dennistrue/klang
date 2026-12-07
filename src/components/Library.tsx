@@ -16,6 +16,7 @@ import {
 import { EXERCISES, noteName } from "../core/exercises";
 import type { VoiceRange } from "../core/exercises";
 import type { Attempt } from "../core/storage";
+import type { PracticeMode } from "../core/practice";
 const icons = [Target, Waves, Zap, Activity, MoveUpRight, Music2, Music4];
 const groups = [
   {
@@ -44,10 +45,14 @@ const groups = [
   },
 ];
 export function Library({
+  mode,
+  onMode,
   history,
   range,
   onSelect,
 }: {
+  mode: PracticeMode;
+  onMode: (mode: PracticeMode) => void;
   history: Attempt[];
   range: VoiceRange;
   onSelect: (id: string) => void;
@@ -147,6 +152,34 @@ export function Library({
         <h2>Vælg en øvelse</h2>
         <span>Dit tempo. Alle niveauer.</span>
       </div>
+      <section className="practice-choice" aria-label="Træningsform">
+        <div
+          className="practice-switch"
+          role="group"
+          aria-label="Vælg træningsform"
+        >
+          <button
+            aria-pressed={mode === "varied"}
+            onClick={() => onMode("varied")}
+          >
+            Nye forløb
+          </button>
+          <button
+            aria-pressed={mode === "fixed"}
+            onClick={() => onMode("fixed")}
+          >
+            Faste forløb
+          </button>
+        </div>
+        <p>
+          {mode === "varied"
+            ? "Nye toner og bevægelser i hver runde. Fem forløb, tilpasset dit register og øvelsens niveau."
+            : "De samme fem forløb i blandet rækkefølge. Brug dem jævnligt til at følge din udvikling på ens opgaver."}
+        </p>
+        <span>
+          Gælder øvelser med score. Prøv igen gentager altid samme forløb.
+        </span>
+      </section>
       <div className="exercise-groups">
         <section className="exercise-group intro-group">
           <div className="group-heading">

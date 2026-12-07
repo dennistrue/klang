@@ -4,7 +4,8 @@ import {
   ChartNoAxesCombined,
   ArrowDownRight,
 } from "lucide-react";
-import { EXERCISES } from "../core/exercises";
+import { variedHistoryKey } from "../core/practice";
+import { EXERCISES, noteName } from "../core/exercises";
 import type { Attempt } from "../core/storage";
 const metricInfo = {
   score: { label: "Score", unit: "", lower: false },
@@ -27,9 +28,20 @@ export function History({
     [key, setKey] = useState(""),
     [metric, setMetric] = useState<Metric>("score");
   const all = history.filter((a) => a.exerciseId === exercise),
-    groups = [...new Set(all.map((a) => a.key))];
-  const selected = groups.includes(key) ? key : groups.at(-1),
-    attempts = all.filter((a) => a.key === selected);
+    groups = [...new Set(all.map((a) => a.key))],
+    variedGroups = [
+      ...new Set(all.map(variedHistoryKey).filter((k): k is string => !!k)),
+    ];
+  const latest = all.at(-1);
+  const selected = [...groups, ...variedGroups].includes(key)
+    ? key
+    : latest
+      ? variedHistoryKey(latest) || latest.key
+      : undefined;
+  const overview = !!selected && variedGroups.includes(selected);
+  const attempts = all.filter((a) =>
+    overview ? variedHistoryKey(a) === selected : a.key === selected,
+  );
   const info = metricInfo[metric],
     val = (a: Attempt) =>
       a.metrics[metric] === null
@@ -65,7 +77,7 @@ export function History({
         <div>
           <span className="eyebrow">TRÆNING OVER TID</span>
           <h1>Din udvikling</h1>
-          <p>Se dine fremskridt, ét toneforløb ad gangen.</p>
+          <p>Se tendensen i din træning, eller sammenlign ens toneforløb.</p>
         </div>
         <ChartNoAxesCombined size={40} strokeWidth={1} />
       </div>
@@ -94,6 +106,20 @@ export function History({
             disabled={!groups.length}
           >
             {!groups.length && <option>Ingen forsøg endnu</option>}
+            {variedGroups.map((k) => {
+              const a = all.find((a) => variedHistoryKey(a) === k)!;
+              return (
+                <option key={k} value={k}>
+                  Varieret træning · {noteName(a.practice!.range.low)}–
+                  {noteName(a.practice!.range.high)} · serie{" "}
+                  {a.practice!.generator} · målemetode {a.version}
+                  {a.monitoring ? " · medhør" : ""}
+                  {a.sync?.enabled
+                    ? ` · synk ${new Date(a.sync.savedAt).toLocaleString("da-DK")}`
+                    : ""}
+                </option>
+              );
+            })}
             {groups.map((k) => {
               const a = all.find((a) => a.key === k)!;
               return (
@@ -227,7 +253,9 @@ export function History({
               {info.lower
                 ? "Lavere er bedre. 100 cents svarer til én halvtone."
                 : "Højere er bedre."}{" "}
-              Samme øvelse, toner, varighed og målemetode.{" "}
+              {overview
+                ? "Varierende toner og forløb, samme øvelsestype, register og måleindstillinger. Kurven viser en tendens; opgaverne er ikke lige svære. Brug Faste forløb til sammenligning på ens opgaver."
+                : "Samme øvelse, toner, varighed og målemetode."}{" "}
               {change !== null
                 ? "Ændringen sammenligner de første 5 med de seneste 5 forsøg."
                 : ""}
@@ -243,7 +271,10 @@ export function History({
       </div>
       <div className="section-title">
         <h2>Alle forsøg</h2>
-        <span>{attempts.length} i dette toneforløb</span>
+        <span>
+          {attempts.length}{" "}
+          {overview ? "i varieret træning" : "i dette toneforløb"}
+        </span>
       </div>
       {attempts.length > 0 ? (
         <div className="table-scroll">
@@ -251,6 +282,7 @@ export function History({
             <thead>
               <tr>
                 <th>Dato</th>
+                {overview && <th>Toner</th>}
                 <th>Score</th>
                 <th>Præcision</th>
                 <th>Stabilitet</th>
@@ -270,6 +302,7 @@ export function History({
                       year: "numeric",
                     })}
                   </td>
+                  {overview && <td className="history-notes">{a.notes}</td>}
                   <td>
                     <strong>{a.metrics.score}</strong>
                     <span className="muted"> / 100</span>

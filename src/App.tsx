@@ -18,6 +18,7 @@ import { History } from "./components/History";
 import { Demo } from "./components/Demo";
 import { AudioCalibration } from "./components/AudioCalibration";
 import { invalidateSync } from "./core/sync";
+import { loadPracticeMode, savePracticeMode } from "./core/practice";
 import "./styles.css";
 const readRoute = () => window.location.hash.slice(1) || "oevelser";
 export function navigate(route: string, replace = false) {
@@ -27,6 +28,7 @@ export function navigate(route: string, replace = false) {
   } else window.location.hash = route;
 }
 export default function App() {
+  const [mode, setMode] = useState(loadPracticeMode);
   const [route, setRoute] = useState(readRoute);
   const [range, setRange] = useState<VoiceRange>(loadRange);
   const [stored, setStored] = useState(loadHistory);
@@ -68,7 +70,8 @@ export default function App() {
   if (exercise)
     return (
       <PracticeRound
-        key={exercise.id}
+        key={`${exercise.id}-${mode}`}
+        mode={mode}
         exercise={exercise}
         range={range}
         history={stored.attempts}
@@ -162,6 +165,11 @@ export default function App() {
         )}
         {page === "oevelser" && (
           <Library
+            mode={mode}
+            onMode={(value) => {
+              setMode(value);
+              savePracticeMode(value);
+            }}
             history={stored.attempts}
             range={range}
             onSelect={(id) => navigate(`oevelse/${id}`)}

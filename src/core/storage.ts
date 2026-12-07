@@ -1,3 +1,5 @@
+import { isPracticeContext } from "./practice";
+import type { PracticeContext } from "./practice";
 import { DEFAULT_RANGE } from "./exercises";
 import type { VoiceRange } from "./exercises";
 import type { Metrics } from "./scoring";
@@ -10,6 +12,7 @@ export type Attempt = {
   key: string;
   notes: string;
   version: number;
+  practice?: PracticeContext;
   monitoring?: boolean;
   sync?: AudioSync;
   metrics: Metrics;
@@ -41,6 +44,7 @@ function isAttempt(v: unknown): v is Attempt {
     typeof a.notes === "string" &&
     (a.monitoring === undefined || typeof a.monitoring === "boolean") &&
     (a.sync === undefined || isAudioSync(a.sync)) &&
+    (a.practice === undefined || isPracticeContext(a.practice)) &&
     Number.isInteger(a.version) &&
     typeof a.date === "string" &&
     Number.isFinite(Date.parse(a.date)) &&

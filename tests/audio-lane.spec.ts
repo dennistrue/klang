@@ -124,7 +124,7 @@ test("sample-clock capture survives a late UI stall and replays the actual voice
     page.getByRole("button", { name: "Hør din sang", exact: true }),
   ).toHaveCount(0);
   const keys = await page.evaluate(() => Object.keys(localStorage));
-  expect(keys).toEqual(["klang.history.v1"]);
+  expect(keys.sort()).toEqual(["klang.history.v1", "klang.practice-mode.v1"]);
 });
 
 test("the same lane carries reference, lead-in and singing toward a fixed hit line", async ({

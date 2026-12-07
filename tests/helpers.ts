@@ -10,6 +10,7 @@ export async function synthesizeMic(
       state.stoppedTracks = 0;
       let recording = 0;
       Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+        configurable: true,
         value: async () => {
           const context = new AudioContext(),
             oscillator = context.createOscillator(),
@@ -48,5 +49,6 @@ export async function synthesizeMic(
 export async function fixedRoundOrder(page: Page) {
   await page.addInitScript(() => {
     Math.random = () => 0.999999;
+    localStorage.setItem("klang.practice-mode.v1", "fixed");
   });
 }

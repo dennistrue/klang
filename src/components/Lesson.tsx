@@ -30,6 +30,7 @@ import { PitchLane } from "./PitchLane";
 import { PitchChart } from "./PitchChart";
 import { fmt } from "./History";
 import { MicrophoneStatus, MicrophoneGuide } from "./MicrophoneInfo";
+import type { PracticeContext } from "../core/practice";
 function ScoringInfo({ exercise }: { exercise: Exercise }) {
   return (
     <details className="scoring-info">
@@ -59,6 +60,7 @@ function ScoringInfo({ exercise }: { exercise: Exercise }) {
   );
 }
 export function Lesson({
+  context,
   exercise,
   targets,
   roundIndex,
@@ -68,6 +70,7 @@ export function Lesson({
   onContinue,
   onHistory,
 }: {
+  context: PracticeContext;
   exercise: Exercise;
   targets: TargetNote[];
   roundIndex: number;
@@ -77,7 +80,7 @@ export function Lesson({
   onContinue: (result: Metrics) => void;
   onHistory: () => void;
 }) {
-  const practice = usePractice(exercise, targets, onSaved);
+  const practice = usePractice(exercise, targets, onSaved, context);
   const {
     recording,
     replaying,
@@ -203,7 +206,7 @@ export function Lesson({
           <div className="lesson-heading">
             <span className="eyebrow">
               {step === 1
-                ? "FØRST LYTTER DU"
+                ? `${context.mode === "varied" ? "NYE FORLØB" : "FASTE FORLØB"} · FØRST LYTTER DU`
                 : step === 2
                   ? "SÅ SYNGER DU"
                   : "DIT RESULTAT"}

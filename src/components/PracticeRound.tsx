@@ -6,8 +6,15 @@ import { makeRound, ROUND_LENGTH } from "../core/rounds";
 import type { Metrics } from "../core/scoring";
 import type { Attempt } from "../core/storage";
 import { Lesson } from "./Lesson";
+import {
+  makePracticeRound,
+  GENERATOR_VERSION,
+  sequenceName,
+} from "../core/practice";
+import type { PracticeMode } from "../core/practice";
 type Completed = { targets: Target[]; metrics: Metrics };
 export function PracticeRound({
+  mode,
   exercise,
   range,
   history,
@@ -16,6 +23,7 @@ export function PracticeRound({
   onNext,
   onHistory,
 }: {
+  mode: PracticeMode;
   exercise: Exercise;
   range: VoiceRange;
   history: Attempt[];
@@ -24,7 +32,15 @@ export function PracticeRound({
   onNext: (id: string) => void;
   onHistory: () => void;
 }) {
-  const [variants, setVariants] = useState(() => makeRound(exercise, range));
+  const recent = history
+    .filter((a) => a.exerciseId === exercise.id)
+    .slice(-20)
+    .map((a) => a.notes);
+  const generate = (extra: string[] = []) =>
+    mode === "fixed"
+      ? makeRound(exercise, range)
+      : makePracticeRound(exercise, range, [...recent, ...extra]);
+  const [variants, setVariants] = useState(() => generate());
   const [completed, setCompleted] = useState<Completed[]>([]),
     [roundNumber, setRoundNumber] = useState(0);
   const order = [
@@ -34,7 +50,7 @@ export function PracticeRound({
   const index = completed.length,
     next = order[order.indexOf(exercise) + 1];
   function newRound() {
-    setVariants(makeRound(exercise, range));
+    setVariants(generate(variants.map(sequenceName)));
     setCompleted([]);
     setRoundNumber((n) => n + 1);
     window.scrollTo(0, 0);
@@ -43,6 +59,7 @@ export function PracticeRound({
     return (
       <Lesson
         key={`${roundNumber}-${index}`}
+        context={{ mode, range, generator: GENERATOR_VERSION }}
         exercise={exercise}
         targets={variants[index]}
         roundIndex={index}
@@ -90,7 +107,11 @@ export function PracticeRound({
         <div className="lesson-heading">
           <span className="eyebrow">FEM FORLØB. GODT ARBEJDE.</span>
           <h1>Runden er gennemført!</h1>
-          <p>Fem forskellige toneforløb. Ét skridt videre.</p>
+          <p>
+            {mode === "varied"
+              ? "Nye forløb · varieret træning"
+              : "Faste forløb · sammenlignelig træning"}
+          </p>
         </div>
         <div className="score-area">
           <Trophy size={30} />
@@ -127,7 +148,10 @@ export function PracticeRound({
         </div>
         <p className="metrics-caption">
           Gennemsnittet bruger dit seneste forsøg i hvert forløb.
-          <br />I historikken sammenlignes ens toneforløb hver for sig.
+          <br />
+          {mode === "varied"
+            ? "Se tendensen i varieret træning, eller sammenlign helt ens forløb i historikken."
+            : "I historikken sammenlignes ens toneforløb hver for sig."}
         </p>
       </main>
       <footer className="lesson-footer">

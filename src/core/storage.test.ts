@@ -60,3 +60,25 @@ it("falls back from invalid register data", () => {
   store.set("klang.range.v1", '{"low":90,"high":20}');
   expect(loadRange()).toEqual({ low: 55, high: 67 });
 });
+it("preserves old history and validates optional practice context", () => {
+  saveAttempt(attempt);
+  const practice = {
+    mode: "varied" as const,
+    range: { low: 55, high: 67 },
+    generator: 1,
+  };
+  saveAttempt({ ...attempt, id: "b", practice });
+  expect(loadHistory().attempts).toHaveLength(2);
+  expect(loadHistory().attempts[1].practice).toEqual(practice);
+  for (const invalid of [
+    { ...practice, mode: "anything" },
+    { ...practice, generator: 0 },
+    { ...practice, range: { low: 60, high: 62 } },
+  ]) {
+    store.set(
+      "klang.history.v1",
+      JSON.stringify([{ ...attempt, practice: invalid }]),
+    );
+    expect(loadHistory().warning).not.toBe("");
+  }
+});

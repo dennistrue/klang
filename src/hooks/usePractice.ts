@@ -9,6 +9,7 @@ import { saveAttempt } from "../core/storage";
 import { useMicrophone } from "./useMicrophone";
 import { useAudioSync } from "./useAudioSync";
 import { effectiveSync } from "../core/sync";
+import type { PracticeContext } from "../core/practice";
 export type Phase =
   | "intro"
   | "reference"
@@ -21,6 +22,7 @@ export function usePractice(
   exercise: Exercise,
   targets: Target[],
   onSaved: () => void,
+  context: PracticeContext,
 ) {
   const [engine] = useState(() => new AudioEngine());
   const [phase, setPhase] = useState<Phase>("intro"),
@@ -171,6 +173,7 @@ export function usePractice(
               monitoring: withMonitoring,
               notes: targets.map((t) => noteName(t.midi)).join(" → "),
               version: SCORING_VERSION,
+              practice: context,
               metrics,
             });
             onSaved();

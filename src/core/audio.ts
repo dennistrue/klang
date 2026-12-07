@@ -384,6 +384,56 @@ export class AudioEngine {
       throw e;
     }
   }
+  /** Ten-second, silent input check. No recording, pitch score or monitoring. */
+  async checkMicrophone(
+    level: (rms: number, peak: number) => void,
+    ready: () => void,
+    done: () => void,
+    fail: (message: string) => void,
+  ) {
+    this.stop();
+    const generation = this.generation;
+    try {
+      const ctx = await this.openInput(generation, fail);
+      if (!ctx) return;
+      const stream = this.stream!;
+      this.connectCapture(
+        ctx,
+        Math.ceil((ctx.currentTime + 0.1) * ctx.sampleRate),
+        10,
+        (data) => {
+          let energy = 0,
+            peak = 0;
+          for (const sample of data.pcm) {
+            energy += sample * sample;
+            peak = Math.max(peak, Math.abs(sample));
+          }
+          level(Math.sqrt(energy / data.pcm.length), peak);
+          if (data.done) {
+            this.stop();
+            done();
+          }
+        },
+        fail,
+      );
+      this.timer = setInterval(() => {
+        if (
+          ctx.state !== "running" ||
+          stream
+            .getAudioTracks()
+            .some((t) => t.readyState === "ended" || t.muted)
+        ) {
+          this.stop();
+          fail("Mikrofonen blev afbrudt. Start testen igen.");
+        }
+      }, 50);
+      ready();
+    } catch (error) {
+      if (generation !== this.generation) return;
+      this.stop();
+      throw error;
+    }
+  }
   async follow(
     midi: number,
     frame: (frame: PitchFrame) => void,

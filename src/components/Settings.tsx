@@ -4,7 +4,8 @@ import { RANGE_PRESETS, noteName } from "../core/exercises";
 import type { VoiceRange } from "../core/exercises";
 import { saveRange, clearHistory, exportHistory } from "../core/storage";
 import { AudioEngine, audioError } from "../core/audio";
-import { MicrophoneGuide } from "./MicrophoneInfo";
+import { useMicrophone } from "../hooks/useMicrophone";
+import { MicrophoneStatus, MicrophoneGuide } from "./MicrophoneInfo";
 import { MonitoringControls } from "./MonitoringControls";
 import { loadVolume, saveVolume } from "../core/audioSettings";
 import { useAudioSync } from "../hooks/useAudioSync";
@@ -25,8 +26,65 @@ export function Settings({
     [previewing, setPreviewing] = useState(false);
   const [audio] = useState(() => new AudioEngine());
   const sync = useAudioSync();
+  const microphone = useMicrophone(audio);
+  const [checking, setChecking] = useState<"idle" | "loading" | "running">(
+    "idle",
+  );
+  const [input, setInput] = useState<{ rms: number; peak: number } | null>(
+    null,
+  );
+  const [microphoneError, setMicrophoneError] = useState("");
+  const [checkFinished, setCheckFinished] = useState(false);
+  useEffect(() => {
+    const hidden = () => {
+      if (document.hidden) {
+        audio.stop();
+        setChecking("idle");
+        setPreviewing(false);
+        setInput(null);
+      }
+    };
+    document.addEventListener("visibilitychange", hidden);
+    return () => document.removeEventListener("visibilitychange", hidden);
+  }, [audio]);
+  async function checkMicrophone() {
+    if (checking !== "idle") {
+      audio.stop();
+      setChecking("idle");
+      setInput(null);
+      return;
+    }
+    audio.stop();
+    setPreviewing(false);
+    setMicrophoneError("");
+    setCheckFinished(false);
+    setInput(null);
+    setChecking("loading");
+    const fail = (message: string) => {
+      audio.stop();
+      setChecking("idle");
+      setInput(null);
+      setMicrophoneError(message);
+    };
+    try {
+      await audio.checkMicrophone(
+        (rms, peak) => setInput({ rms, peak }),
+        () => setChecking("running"),
+        () => {
+          setChecking("idle");
+          setInput(null);
+          setCheckFinished(true);
+        },
+        fail,
+      );
+    } catch (e) {
+      fail(audioError(e));
+    }
+  }
   useEffect(() => () => audio.close(), [audio]);
   async function preview() {
+    setChecking("idle");
+    setInput(null);
     if (previewing) {
       audio.stop();
       setPreviewing(false);
@@ -190,9 +248,61 @@ export function Settings({
       <section className="settings-card microphone-card">
         <h2>Din mikrofon</h2>
         <p>
-          iOS vælger mikrofonen. Vi viser dens navn under sang, når browseren
-          oplyser det.
+          Stil telefonen ca. 20–30 cm fra munden, lidt til siden. Hold bunden
+          fri, og syng i et roligt rum med normal styrke.
         </p>
+        <div className="microphone-check">
+          <button className="secondary" onClick={checkMicrophone}>
+            {checking === "loading"
+              ? "Annullér mikrofontest"
+              : checking === "running"
+                ? "Stop mikrofontest"
+                : "Test mikrofon"}
+          </button>
+          <span className="small muted">
+            10 sekunder · ingen optagelse gemmes
+          </span>
+          <MicrophoneStatus name={microphone} />
+          {checking === "loading" && (
+            <p role="status">Venter på mikrofonadgang…</p>
+          )}
+          {checking === "running" && (
+            <div className="microphone-reading">
+              <meter
+                aria-label="Mikrofonens lydniveau"
+                min={0}
+                max={1}
+                value={
+                  input
+                    ? Math.max(
+                        0,
+                        Math.min(
+                          1,
+                          (20 * Math.log10(Math.max(input.rms, 0.00001)) + 60) /
+                            60,
+                        ),
+                      )
+                    : 0
+                }
+              />
+              <p role="status">
+                {input && input.peak >= 0.98
+                  ? "Lyden overstyrer. Syng lidt svagere, eller flyt mikrofonen længere væk."
+                  : input && input.rms >= 0.008
+                    ? "Der kommer lyd ind. Syng en behagelig tone, og se måleren reagere."
+                    : "Syng en behagelig tone. Der kommer meget lidt lyd ind lige nu."}
+              </p>
+            </div>
+          )}
+          {checkFinished && (
+            <p role="status">Testen er afsluttet. Mikrofonen er slukket.</p>
+          )}
+          {microphoneError && (
+            <p className="notice" role="alert">
+              {microphoneError}
+            </p>
+          )}
+        </div>
         <MicrophoneGuide />
       </section>
       <section className="settings-card">

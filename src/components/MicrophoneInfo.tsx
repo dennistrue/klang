@@ -19,18 +19,22 @@ export function MicrophoneGuide() {
       <div>
         <p>
           <strong>Telefonens mikrofon:</strong> Hold eller stil iPhone ca. 20–30
-          cm fra munden, lidt til siden. Lad kanten i bunden være fri, og syng
-          med normal styrke.
+          cm fra munden, lidt til siden, med skærmen mod dig. Stil den gerne på
+          et stativ. Hold bunden fri for hænder og underlag; undgå at puste
+          direkte ind i mikrofonen. Syng med normal styrke i et roligt rum.
         </p>
         <p>
           <strong>Headsettets mikrofon:</strong> Lad headsettet sidde normalt.
           Med Bluetooth kan iOS vælge headsettets mikrofon, selv om du holder
-          telefonen tæt på.
+          telefonen tæt på. Så er afstanden til telefonen ikke afgørende. Test
+          mikrofonen i Indstillinger med det udstyr, du vil synge med.
         </p>
         <p>
-          Vi viser mikrofonens navn, når den er tændt. Et generisk navn afslører
-          ikke altid den fysiske mikrofon. iOS vælger lydruten; Safari lader
-          normalt ikke appen vælge mellem iPhonens indbyggede mikrofoner.
+          <strong>Hvilken af iPhonens mikrofoner?</strong> iPhone har flere, men
+          iOS styrer, hvilken mikrofon eller kombination browseren bruger.
+          Safari lader normalt ikke appen vælge de enkelte indbyggede
+          mikrofoner. Vi viser det navn, browseren oplyser; et generisk navn kan
+          ikke identificere den fysiske mikrofon.
         </p>
       </div>
     </details>
