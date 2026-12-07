@@ -98,13 +98,19 @@ export function History({
               const a = all.find((a) => a.key === k)!;
               return (
                 <option key={k} value={k}>
-                  {a.notes} · scoring v{a.version}
+                  {a.notes} · målemetode {a.version}
                 </option>
               );
             })}
           </select>
         </label>
       </div>
+      {new Set(all.map((a) => a.version)).size > 1 && (
+        <p className="chart-note">
+          Lydmålingen er forbedret. Ældre og nye forsøg vises hver for sig, så
+          en teknisk rettelse ikke ligner et fremskridt i din sang.
+        </p>
+      )}
       <div className="metric-tabs">
         {Object.entries(metricInfo).map(([m, i]) => (
           <button
@@ -157,7 +163,7 @@ export function History({
                       x2="655"
                       y1={180 - f * 150}
                       y2={180 - f * 150}
-                      stroke="#dedfd5"
+                      stroke="#2a3c56"
                       strokeDasharray="3 5"
                     />
                     <text
@@ -171,11 +177,11 @@ export function History({
                   </g>
                 ))}
               </g>
-              <path d={path} stroke="#4b6854" strokeWidth="2.5" fill="none" />
+              <path d={path} stroke="#80baff" strokeWidth="2.5" fill="none" />
               {points.map(
                 (p, i) =>
                   p && (
-                    <circle key={i} cx={p.x} cy={p.y} r="4" fill="#4b6854">
+                    <circle key={i} cx={p.x} cy={p.y} r="4" fill="#80baff">
                       <title>
                         {new Date(attempts[i].date).toLocaleString("da-DK")}:{" "}
                         {fmt(values[i])}
@@ -195,7 +201,7 @@ export function History({
               {info.lower
                 ? "Lavere er bedre. 100 cents svarer til én halvtone."
                 : "Højere er bedre."}{" "}
-              Samme øvelse, toner, varighed og scoringversion.{" "}
+              Samme øvelse, toner, varighed og målemetode.{" "}
               {change !== null
                 ? "Ændringen sammenligner de første 5 med de seneste 5 forsøg."
                 : ""}

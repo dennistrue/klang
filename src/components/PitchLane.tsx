@@ -1,0 +1,132 @@
+import { useId } from "react";
+import { centsBetween, hzToMidi, noteName, targetAt } from "../core/exercises";
+import type { Target } from "../core/exercises";
+import type { PitchFrame } from "../core/scoring";
+/** Time flows right to left through a fixed singing line. Silence is a gap,
+ * never a zero-frequency point. Targets and voice share the same audio clock.
+ */
+export function PitchLane({
+  targets,
+  frames,
+  time,
+  listening = false,
+}: {
+  targets: Target[];
+  frames: PitchFrame[];
+  time: number;
+  listening?: boolean;
+}) {
+  const clip = useId();
+  const low = Math.min(...targets.map((t) => t.midi)) - 2,
+    high = Math.max(...targets.map((t) => t.midi)) + 2;
+  const hitX = 105,
+    speed = 92,
+    x = (t: number) => hitX + (t - time) * speed;
+  const y = (m: number) => 260 - ((m - low) / (high - low)) * 202;
+  const current = targetAt(targets, time),
+    last = frames.at(-1);
+  const live = last?.hz && time - last.time < 0.18 ? hzToMidi(last.hz) : null;
+  const onPitch =
+    live !== null &&
+    current &&
+    Math.abs(centsBetween(last!.hz!, current.midi)) < 20;
+  let path = "",
+    previous = -1;
+  for (const f of frames) {
+    if (f.time < time - 1.1) continue;
+    if (f.hz === null || f.hz <= 0 || !Number.isFinite(f.hz)) {
+      previous = -1;
+      continue;
+    }
+    const py = y(hzToMidi(f.hz));
+    path += `${previous < 0 || f.time - previous > 0.12 ? "M" : "L"}${x(f.time).toFixed(2)},${py.toFixed(2)} `;
+    previous = f.time;
+  }
+  const rows = Array.from({ length: high - low + 1 }, (_, i) => low + i);
+  return (
+    <div className={`pitch-lane ${onPitch ? "on-pitch" : ""}`}>
+      <div className="lane-caption">
+        <span>{listening ? "LYT TIL KLAVERET" : "RAM TONEN VED LINJEN"}</span>
+        <span>←</span>
+      </div>
+      <svg
+        viewBox="0 0 430 315"
+        role="img"
+        aria-label="Tonebane: tonerne bevæger sig fra højre mod venstre. Syng, når de rammer den faste linje."
+      >
+        <defs>
+          <clipPath id={clip}>
+            <rect x="46" y="30" width="384" height="258" rx="8" />
+          </clipPath>
+        </defs>
+        {rows
+          .filter((_, i) => rows.length <= 12 || i % 2 === 0)
+          .map((n) => (
+            <g key={n}>
+              <line
+                x1="46"
+                x2="430"
+                y1={y(n)}
+                y2={y(n)}
+                className="lane-grid"
+              />
+              <text x="34" y={y(n) + 4} textAnchor="end" className="axis-label">
+                {noteName(n)}
+              </text>
+            </g>
+          ))}
+        <rect
+          x={hitX - 9}
+          y="30"
+          width="18"
+          height="258"
+          rx="9"
+          className="hit-zone"
+        />
+        <g clipPath={`url(#${clip})`}>
+          {targets.map((t, i) => (
+            <g
+              key={i}
+              className={`lane-note ${current === t ? "current" : ""}`}
+              data-note-index={i}
+            >
+              <rect
+                x={x(t.start)}
+                y={y(t.midi) - 13}
+                width={t.duration * speed - 4}
+                height="26"
+                rx="8"
+              />
+              <text x={x(t.start) + 12} y={y(t.midi) + 4}>
+                {noteName(t.midi)}
+              </text>
+            </g>
+          ))}
+          <path d={path} className="voice-trail" />
+        </g>
+        <line x1={hitX} x2={hitX} y1="27" y2="290" className="hit-line" />
+        {live !== null && (
+          <circle
+            cx={hitX}
+            cy={Math.max(33, Math.min(284, y(live)))}
+            r="7"
+            className="voice-dot"
+          />
+        )}
+        <text x={hitX} y="310" textAnchor="middle" className="hit-label">
+          {time < 0 ? "SNART" : "NU"}
+        </text>
+      </svg>
+      <div className="lane-legend">
+        <span>
+          <i />
+          Måltone
+        </span>
+        <span>
+          <i />
+          Din stemme
+        </span>
+      </div>
+    </div>
+  );
+}

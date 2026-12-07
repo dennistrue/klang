@@ -45,43 +45,43 @@ export function SoundBuddy({ mood = "happy" }: { mood?: "happy" | "listen" }) {
       fill="none"
       aria-hidden="true"
     >
-      <ellipse cx="90" cy="150" rx="48" ry="8" fill="#526b4620" />
+      <ellipse cx="90" cy="150" rx="48" ry="8" fill="#05102350" />
       <path
         d="M45 75C45 47 62 26 90 26s45 21 45 49v30c0 25-18 40-45 40s-45-15-45-40V75Z"
-        fill="#caf18c"
+        fill="#70b5ff"
       />
       <path
         d="M45 104c0 25 18 40 45 40s45-15 45-40"
-        stroke="#9eca65"
+        stroke="#3e7ec9"
         strokeWidth="6"
       />
       <path
         d="M62 65v15m56-15v15"
-        stroke="#304e3c"
+        stroke="#102744"
         strokeWidth="6"
         strokeLinecap="round"
       />
       {mood === "happy" ? (
         <path
           d="M78 93q12 16 24 0"
-          stroke="#304e3c"
+          stroke="#102744"
           strokeWidth="5"
           strokeLinecap="round"
         />
       ) : (
-        <ellipse cx="90" cy="97" rx="7" ry="10" fill="#304e3c" />
+        <ellipse cx="90" cy="97" rx="7" ry="10" fill="#102744" />
       )}
       <path
         d="M33 87V71c0-34 25-56 57-56s57 22 57 56v16"
-        stroke="#44564f"
+        stroke="#a9d0ff"
         strokeWidth="8"
         strokeLinecap="round"
       />
-      <rect x="24" y="72" width="19" height="34" rx="9.5" fill="#44564f" />
-      <rect x="137" y="72" width="19" height="34" rx="9.5" fill="#44564f" />
+      <rect x="24" y="72" width="19" height="34" rx="9.5" fill="#a9d0ff" />
+      <rect x="137" y="72" width="19" height="34" rx="9.5" fill="#a9d0ff" />
       <path
         d="m155 24 5-9m-141 28-8-4m150 86 9 2"
-        stroke="#9d8bd4"
+        stroke="#87eadb"
         strokeWidth="4"
         strokeLinecap="round"
       />

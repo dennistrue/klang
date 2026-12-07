@@ -93,7 +93,7 @@ export function PracticeRound({
           <div
             className="score-ring"
             style={{
-              background: `conic-gradient(#84b54a ${score * 3.6}deg, #e6eddc 0deg)`,
+              background: `conic-gradient(#57a6ff ${score * 3.6}deg, #23334d 0deg)`,
             }}
           >
             <div>

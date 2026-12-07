@@ -1,6 +1,6 @@
 # Klang
 
-En lille dansk PWA til intonationstræning i sang. Syv åbne øvelsestyper med fem forløb i hver runde, guidet registertest, referenceafspilning, pitchgraf i realtid, automatisk scoring og lokal historik. Ingen konto, backend, lydoptagelser eller eksterne analysetjenester.
+En lille dansk PWA til intonationstræning i sang. Syv åbne øvelsestyper med fem forløb i hver runde, guidet registertest, referenceafspilning, pitchgraf i realtid, automatisk scoring og lokal historik. Ingen konto, backend eller eksterne analysetjenester. Sang kan genafspilles lokalt fra en midlertidig optagelse på resultatskærmen; lyden gemmes ikke i historikken.
 
 ## Kør lokalt
 
@@ -24,7 +24,11 @@ React + TypeScript + Vite. Web Audio afspiller optagede klavertoner som referenc
 - `src/core/rounds.ts`: fem faste varianter pr. øvelsestype; Fisher–Yates blander rækkefølgen.
 - `src/core/range.ts`: robust måling af lav og høj stemmetone.
 - `src/core/pitch.ts`: pitchdetektor og signalfiltrering.
-- `src/core/audio.ts`: reference, tilladelse, nedtælling, analyse, afbrydelse og oprydning.
+- `src/core/audio.ts`: reference, tilladelse, nedtælling, analyse, genafspilning, afbrydelse og oprydning.
+- `src/core/capture.ts`, `capture.worklet.ts`: kontinuerlig samplebaseret opsamling uden mikrofonmonitorering.
+- `src/core/recording.ts`: lokal mono PCM WAV med præcis forsøgsvarighed. Kun i hukommelsen, ryddes ved gentagelse, næste forløb og unmount.
+- `src/core/audioSettings.ts`: lydstyrke, peak-normalisering og Safari-audiosession til afspilning/mikrofon.
+- `src/components/PitchLane.tsx`: fælles, bevægelig tonebane med fast anslagslinje.
 - `src/core/piano.ts`: samplebaseret klaver med 17 lokale optagelser (ca. 1,25 MB), cachede/dekodede lydbuffere, pitchtransponering og blød noteafslutning.
 - `src/core/scoring.ts`: ren, versioneret scoring uden UI-afhængigheder.
 - `src/core/storage.ts`: versioneret localStorage, validering og JSON-eksport.
@@ -41,13 +45,17 @@ Indstillinger → Find dit stemmeregister. Brugeren synger først sin laveste be
 
 De første 400 ms ignoreres. Mindst 20 forskellige 50 ms bins med gyldig stemme kræves (ét sekund). Forskellen mellem 10.- og 90.-percentil skal være højst 70 cents; ellers skal tonen måles igen. Medianen afrundes til nærmeste halvtone. Resultatet er et forslag baseret på to stabile toner, ikke en automatisk afdækning af hele stemmens fysiologiske rækkevidde. Brugeren kan lytte til grænserne med klaver og godkende dem eller måle igen. Et register under syv halvtoner afvises uden at udvide det kunstigt. Afbrydelse eller fejl ændrer ikke det eksisterende register.
 
-## Måle- og scoringprotokol v1
+## Måle- og scoringprotokol v2
 
-1. Afspil og visualisér hele referencen.
+V2 beholder pointformlen og pitchdetektorens tærskler, men ændrer lydopsamlingen. Den tidligere `setInterval`-måling på UI-tråden kunne miste bins under skærmopdateringer: en stabil tone med en påført 650 ms pause sent i et femsekunders forsøg gav 88 % dækning og 88 point. AudioWorklet opsamler nu kontinuerlige samples på lydtråden. Den samme belastning giver 100 % dækning. Derfor får nye forsøg version 2; v1-historikken bevares og vises separat, så rettelsen ikke forveksles med sanglig fremgang.
+
+Tonebanen bevarer samme visning fra reference til optakt og sang. Toneblokke bevæger sig fra højre mod venstre gennem en fast linje. Lydens ur styrer tidslinjen; indgangs- og Bluetooth-forsinkelse kan stadig afhænge af enheden. Stilhed vises som huller, aldrig som en pitch på nul.
+
+1. Afspil og visualisér hele referencen efter 1,2 sekunders visuel optakt.
 2. Brugeren starter mikrofonen med en knap. Tre sekunders visuel nedtælling, ingen reference under sang.
-3. Analyser 4096 samples ad gangen ved enhedens sample rate. Det giver ca. 85–93 ms analysevindue ved 48/44,1 kHz. Livefeedback og ansatsmåling har derfor en lille, enhedsafhængig forsinkelse. Dette er ikke laboratoriepræcis ansatsmåling.
+3. AudioWorklet samler samplepræcise 50 ms pakker med et rullende 4096-sample-vindue. Pakkerne køes, selv når UI-tråden er optaget. Pitchy analyserer dem i rækkefølge ved enhedens sample rate. Det giver ca. 85–93 ms analysevindue ved 48/44,1 kHz. Livefeedback og ansatsmåling har derfor en lille, enhedsafhængig forsinkelse. Dette er ikke laboratoriepræcis ansatsmåling.
 4. Forkast signaler med RMS < 0,008, MPM-clarity < 0,9 eller pitch uden for 65–1500 Hz. Der anvendes ingen oktavfoldning og ingen kunstig fastlåsning til måltonen.
-5. Del tidslinjen i faste 50 ms bins. Første sample i hver bin tæller; manglende bins er tavshed. Dette forhindrer ekstra frames i at hæve vægten. Meget langsomme enheder kan få lavere dækning.
+5. Del tidslinjen i faste 50 ms bins. Første sample i hver bin tæller; manglende bins er tavshed. Dette forhindrer ekstra frames i at hæve vægten. Sangens varighed og sidste pakke bestemmes af samples, ikke af UI-timere. Skærmfeedback kan blive forsinket under belastning, men allerede opsamlet lyd går ikke tabt.
 6. **Præcision:** middelværdi af absolut afvigelse i cents fra hver planlagt tone efter et fast indsvingsrum.
 7. **Stabilitet:** pooled RMS-afvigelse omkring den enkelte tones egen middelværdi, efter indsvingsrummet. En stabil forkert tone har god stabilitet, men dårlig præcision.
 8. **Ansats:** middelværdi af absolut centafvigelse i de første 250 ms fra første detekterede stemme i hver planlagt tone. Måler pitch ved ansats, ikke reaktionstid.
@@ -67,13 +75,15 @@ Sammenligningsnøglen indeholder scoringversion, øvelse, måltoner og varighede
 
 ## Tests
 
-`npm test`: 126 tests, inklusive rene og harmoniske toner over hele registeret ved 44,1/48 kHz, detuning, baggrundsstøj, tavshed, ugyldige signaler, monotonicitet, oktavfejl, manglende toner, frame-duplikater, ansats, stabilitet, registergrænser og lagringsfejl. Rundevarianter testes for alle understøttede registerkombinationer, unikhed og uændrede historiknøgler. Registermålingen testes med vibrato, oktavudfald, glid, tavshed, utilstrækkelig dækning og ugyldige data. En end-to-end algoritmetest går fra syntetiske bølgeformer gennem Pitchy til melodiscore.
+`npm test`: 136 tests, inklusive rene og harmoniske toner over hele registeret ved 44,1/48 kHz, detuning, baggrundsstøj, tavshed, ugyldige signaler, monotonicitet, oktavfejl, manglende toner, frame-duplikater, ansats, stabilitet, registergrænser og lagringsfejl. Rundevarianter testes for alle understøttede registerkombinationer, unikhed og uændrede historiknøgler. Registermålingen testes med vibrato, oktavudfald, glid, tavshed, utilstrækkelig dækning og ugyldige data. End-to-end algoritmetests går fra syntetiske bølgeformer gennem sampleopsamling og Pitchy til melodiscore. De kontrollerer også delvise slutpakker, alle toner helt til slutningen, og at ægte tavshed ikke fyldes ud.
 
 `npm run test:e2e`: Chromium-browser, syntetisk mikrofon via Web Audio (ægte analyser/pitchdetektor/scoring), 8 browserforløb dækker øvelsesmenu → lyt → syng → resultat, gentagelse og næste forløb, mikrofonafvisning, stop og browserens tilbageknap (med kontrol af frigivet mikrofon), bevarelse af V1-historik, offline/reload på øvelsesruter, responsive størrelser fra 320 px til desktop og runtimefejl. Installer Chromium med `npx playwright install chromium` eller brug `/usr/bin/chromium` lokalt. CI installerer Playwrights Chromium.
 
 Fire ekstra browserforløb kontrollerer klaverafspilning uden oscillatorer, at alle toner stopper ved referenceafslutningen, at alle 49 MIDI-toner fra C2 til C6 kan renderes offline inden for 12 cents i et tidligt stabilt målevindue, genforsøg efter en lydfilfejl og afbrydelse under indlæsning.
 
 Fire yderligere browserforløb dækker en komplet runde offline med fem særskilte historiknøgler, registertest og klaverpreview offline, eksplicit anvendelse og lagring af registeret, afvisning af for smalle registre samt afbrydelse med frigivelse af mikrofonen.
+
+Tre yderligere browserforløb dækker en stabil tone under 650 ms UI-blokering, 100 % tonedækning, lokal genafspilning med korrekt pitch og varighed offline, Safari-audiosessionens skift (mock), bevaret tonebane med bevægelse mod fast markør samt gemt lydstyrke.
 
 **Manuel fysisk iPhone-test er stadig nødvendig:** tillad/afvis mikrofon; syng enkelttone og melodi; skift app under et forsøg; installér på hjemmeskærmen; genåbn offline; kontrollér historie efter genstart. Browseremulering og syntetisk lyd erstatter ikke en rigtig sangstemme og iOS-lydhardware.
 
@@ -98,4 +108,4 @@ Den færdige app kan også hostes som statiske filer på anden HTTPS-hosting. Hi
 
 Referencen bruger **Salamander Grand Piano**, optaget af **Alexander Holm** (Yamaha C5), hentet fra [Tonejs/audio](https://github.com/Tonejs/audio/tree/master/salamander). Lydene er licenseret under [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/). Den oprindelige licensinformation ligger i `public/audio/piano/SOURCE-LICENSE.txt`, og kreditering findes også i appens indstillinger.
 
-MP3-filerne er uændrede. Ved afspilning transponeres nærmeste sample højst én halvtone. Der korrigeres desuden for en lille målt stemningsafvigelse pr. sample (`piano-samples.json`): median af MPM-afvigelser med klarhed ≥0,95 i 4096-sample-vinduer ved 48 kHz, målt hvert 50 ms fra 150–750 ms. Naturlig variation og overtoner i et akustisk klaver bevares. Gain er 0,8 med 3 ms indfasning og 120 ms udtoning før hver tones slutning. Hele klaverbanken precaches til offlinebrug. Toner, øvelsesvarighed og scoring er uændrede.
+MP3-filerne er uændrede. Ved afspilning transponeres nærmeste sample højst én halvtone. Der korrigeres desuden for en lille målt stemningsafvigelse pr. sample (`piano-samples.json`): median af MPM-afvigelser med klarhed ≥0,95 i 4096-sample-vinduer ved 48 kHz, målt hvert 50 ms fra 150–750 ms. Naturlig variation og overtoner i et akustisk klaver bevares. Hver sample peak-normaliseres til højst 0,9 (maksimal gain 12) og ganges med brugerens lydstyrke, som starter på 85 %. Der bruges 3 ms indfasning og 120 ms udtoning før hver tones slutning. Safari sættes til playback ved reference og genafspilning og play-and-record ved mikrofonbrug; efter optagelse lukkes capture-konteksten, så efterfølgende afspilning får en frisk kontekst. Den valgte lydudgang styres stadig af iOS. Den faktiske hovedtelefonrute kræver test på telefonen. Hele klaverbanken precaches til offlinebrug. Toner, øvelsesvarighed og pointformlen er uændrede; opsamlingen har fået målemetode 2.

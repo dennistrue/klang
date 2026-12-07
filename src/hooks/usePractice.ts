@@ -25,7 +25,10 @@ export function usePractice(
     [count, setCount] = useState(3),
     [result, setResult] = useState<Metrics | null>(null),
     [error, setError] = useState(""),
-    [saveWarning, setSaveWarning] = useState("");
+    [saveWarning, setSaveWarning] = useState(""),
+    [recording, setRecording] = useState<Blob | null>(null),
+    [replaying, setReplaying] = useState(false),
+    [replayTime, setReplayTime] = useState(0);
   const key = comparisonKey(exercise, targets);
   const busy = ["reference", "permission", "countdown", "singing"].includes(
     phase,
@@ -33,8 +36,10 @@ export function usePractice(
   useEffect(() => () => engine.close(), [engine]);
   useEffect(() => {
     const hidden = () => {
-      if (document.hidden && busy) {
+      if (document.hidden && (busy || replaying)) {
         engine.stop();
+        setReplaying(false);
+        if (replaying) return;
         setPhase("intro");
         setFrames([]);
         setTime(0);
@@ -45,9 +50,11 @@ export function usePractice(
     };
     document.addEventListener("visibilitychange", hidden);
     return () => document.removeEventListener("visibilitychange", hidden);
-  }, [busy, engine]);
+  }, [busy, replaying, engine]);
   function reset() {
     engine.stop();
+    setReplaying(false);
+    setRecording(null);
     setPhase("intro");
     setTime(0);
     setFrames([]);
@@ -65,7 +72,7 @@ export function usePractice(
     setError("");
     setResult(null);
     setFrames([]);
-    setTime(0);
+    setTime(-1.2);
     setPhase("reference");
     try {
       await engine.reference(
@@ -85,6 +92,8 @@ export function usePractice(
     setError("");
     setFrames([]);
     setTime(0);
+    setRecording(null);
+    setTime(-3);
     setPhase("permission");
     try {
       await engine.sing(
@@ -97,7 +106,8 @@ export function usePractice(
           setTime(f.time);
           setFrames((previous) => [...previous, f]);
         },
-        (all) => {
+        (all, audio) => {
+          setRecording(audio);
           const metrics = scoreAttempt(exercise, targets, all);
           setFrames(all);
           setResult(metrics);
@@ -119,12 +129,43 @@ export function usePractice(
           }
         },
         fail,
+        setTime,
       );
     } catch (e) {
       fail(audioError(e));
     }
   }
+  async function replay() {
+    if (replaying) {
+      engine.stop();
+      setReplaying(false);
+      return;
+    }
+    if (!recording) return;
+    setError("");
+    setReplayTime(0);
+    setReplaying(true);
+    const replayFailed = (message: string) => {
+      engine.stop();
+      setReplaying(false);
+      setError(message);
+    };
+    try {
+      await engine.replay(
+        recording,
+        setReplayTime,
+        () => setReplaying(false),
+        replayFailed,
+      );
+    } catch (e) {
+      replayFailed(audioError(e));
+    }
+  }
   return {
+    recording,
+    replaying,
+    replayTime,
+    replay,
     phase,
     time,
     frames,

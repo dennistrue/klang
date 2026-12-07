@@ -12,7 +12,6 @@ import {
   Target,
   Waves,
   Zap,
-  AudioLines,
   CircleHelp,
 } from "lucide-react";
 import {
@@ -28,6 +27,7 @@ import type { Metrics } from "../core/scoring";
 import { ROUND_LENGTH } from "../core/rounds";
 import type { Attempt } from "../core/storage";
 import { usePractice } from "../hooks/usePractice";
+import { PitchLane } from "./PitchLane";
 import { PitchChart } from "./PitchChart";
 import { fmt } from "./History";
 function ScoringInfo({ exercise }: { exercise: Exercise }) {
@@ -79,6 +79,10 @@ export function Lesson({
 }) {
   const practice = usePractice(exercise, targets, onSaved);
   const {
+    recording,
+    replaying,
+    replayTime,
+    replay,
     phase,
     time,
     frames,
@@ -106,7 +110,7 @@ export function Lesson({
     window.scrollTo(0, 0);
     heading.current?.focus({ preventScroll: true });
   }, [screen]);
-  const current = targetAt(targets, time),
+  const current = targetAt(targets, frames.at(-1)?.time ?? time),
     last = frames.at(-1),
     cents = last?.hz && current ? centsBetween(last.hz, current.midi) : null;
   const improvement =
@@ -140,7 +144,7 @@ export function Lesson({
     reset();
   }
   return (
-    <div className={`lesson lesson-${screen}`}>
+    <div className={`lesson practice-lesson lesson-${screen}`}>
       <header className="lesson-header">
         <button
           className="icon-button"
@@ -190,7 +194,7 @@ export function Lesson({
         </div>
       </header>
       <main className="lesson-main">
-        <div className="lesson-screen page-enter" key={screen}>
+        <div className="lesson-screen">
           <div className="lesson-heading">
             <span className="eyebrow">
               {step === 1
@@ -203,160 +207,83 @@ export function Lesson({
               {title}
             </h1>
             <p>
-              {screen === "listen"
+              {screen !== "result"
                 ? exercise.instruction
-                : screen === "ready"
-                  ? "Gengiv det, du lige har hørt. Vi tæller ned fra tre."
-                  : screen === "countdown"
-                    ? "Træk vejret roligt. Syng, når markøren starter."
-                    : screen === "singing"
-                      ? "Syng en behagelig “ah”, og følg måltonerne."
-                      : result!.coverage < 0.3
-                        ? "Vi hørte kun lidt af din stemme. Prøv en tydelig “ah” tættere på mikrofonen."
-                        : "Lidt øvelse ad gangen gør en forskel."}
+                : result!.coverage < 0.3
+                  ? "Vi hørte kun lidt af din stemme. Prøv en tydelig “ah” tættere på mikrofonen."
+                  : "Lidt øvelse ad gangen gør en forskel."}
             </p>
           </div>
-          {screen === "listen" && (
+          {screen !== "result" && (
             <>
               <div
-                className={`listen-stage ${phase === "reference" ? "playing" : ""}`}
+                className={`training-stage ${screen === "singing" ? "singing-stage" : ""}`}
               >
-                <div className="listening-orb">
-                  <Headphones size={42} strokeWidth={1.6} />
-                  <span className="orb-ring" />
-                </div>
-                <div className="note-chips" aria-label="Måltoner">
-                  {targets.map((t, i) => (
-                    <span
-                      className={
-                        phase === "reference" && current === t ? "sounding" : ""
-                      }
-                      key={i}
-                    >
-                      {noteName(t.midi)}
-                    </span>
-                  ))}
-                </div>
-                <div className="reference-chart">
-                  <PitchChart
-                    targets={targets}
-                    frames={[]}
-                    time={time}
-                    active={phase === "reference"}
-                  />
-                </div>
-                <p className="listen-status" role="status">
-                  {phase === "reference" ? (
+                <div className="training-status" role="status">
+                  {screen === "countdown" ? (
                     <>
-                      <AudioLines size={17} /> Lyt … så er det din tur
+                      <span className="countdown">{count}</span>
+                      <span>Tonerne nærmer sig. Gør stemmen klar.</span>
+                    </>
+                  ) : screen === "singing" ? (
+                    <>
+                      <Mic size={20} />
+                      <strong>
+                        {last?.hz ? noteName(hzToMidi(last.hz)) : "—"}
+                      </strong>
+                      <span>
+                        {cents === null
+                          ? "Syng en tydelig “ah”"
+                          : Math.abs(cents) < 20
+                            ? "Lige på tonen"
+                            : cents > 0
+                              ? "Lidt lavere"
+                              : "Lidt højere"}
+                      </span>
+                    </>
+                  ) : phase === "reference" ? (
+                    <>
+                      <Headphones size={20} />
+                      <span>Lyt, mens tonerne passerer linjen.</span>
+                    </>
+                  ) : screen === "ready" ? (
+                    <>
+                      <Mic size={20} />
+                      <span>Din tur. Samme bane, din stemme.</span>
                     </>
                   ) : (
                     <>
-                      <Headphones size={17} />{" "}
-                      {durationOf(targets).toLocaleString("da-DK")} sekunders
-                      reference
+                      <Headphones size={20} />
+                      <span>Lyt først. Syng derefter.</span>
                     </>
                   )}
-                </p>
-              </div>
-              <ScoringInfo exercise={exercise} />
-            </>
-          )}
-          {screen === "ready" && (
-            <div className="ready-stage">
-              <div className="mic-orb">
-                <Mic size={58} strokeWidth={1.6} />
-                <span className="ready-check">
-                  <Check size={18} />
-                </span>
-              </div>
-              <div className="note-chips">
-                {targets.map((t, i) => (
-                  <span key={i}>{noteName(t.midi)}</span>
-                ))}
-              </div>
-              <div className="ready-tip">
-                <span className="count-icon">3</span>
-                <div>
-                  <strong>En rolig start</strong>
-                  <p>
-                    Tre sekunders nedtælling.
-                    <br />
-                    Derefter er det kun din stemme.
-                  </p>
                 </div>
-              </div>
-            </div>
-          )}
-          {screen === "countdown" && (
-            <div className="countdown-stage">
-              <div className="countdown" role="status" aria-live="assertive">
-                <strong key={count}>{count}</strong>
-              </div>
-              <span className="pill">
-                <Mic size={15} /> Mikrofonen er klar
-              </span>
-            </div>
-          )}
-          {screen === "singing" && (
-            <div className="singing-stage">
-              <div
-                className={`live-pitch ${cents !== null && Math.abs(cents) < 15 ? "on-pitch" : ""}`}
-              >
-                <span>DIN STEMME</span>
-                <strong>{last?.hz ? noteName(hzToMidi(last.hz)) : "—"}</strong>
-                <p>
-                  {cents === null
-                    ? "Vi lytter …"
-                    : `${Math.round(cents) > 0 ? "+" : ""}${Math.round(cents)} cents`}
-                </p>
-              </div>
-              <div className="live-chart">
-                <div className="chart-legend">
-                  <span>
-                    <i />
-                    Måltone
-                  </span>
-                  <span>
-                    <i />
-                    Din stemme
-                  </span>
-                </div>
-                <PitchChart
+                <PitchLane
                   targets={targets}
-                  frames={frames}
-                  time={time}
-                  active
+                  frames={screen === "singing" ? frames : []}
+                  time={
+                    screen === "listen"
+                      ? phase === "reference"
+                        ? time
+                        : -1.6
+                      : screen === "ready"
+                        ? -3
+                        : time
+                  }
+                  listening={screen === "listen"}
                 />
+                <div className="note-chips" aria-label="Måltoner">
+                  {targets.map((t, i) => (
+                    <span key={i}>{noteName(t.midi)}</span>
+                  ))}
+                </div>
+                <div className="training-duration">
+                  {durationOf(targets).toLocaleString("da-DK")} sekunder · Følg
+                  tonerne fra højre mod venstre
+                </div>
               </div>
-              <div className="pitch-direction">
-                {cents === null ? (
-                  <>
-                    <Mic size={18} /> Syng en tydelig “ah”
-                  </>
-                ) : Math.abs(cents) < 15 ? (
-                  <>
-                    <Check size={18} /> Lige på tonen
-                  </>
-                ) : cents > 0 ? (
-                  "Prøv lidt lavere"
-                ) : (
-                  "Prøv lidt højere"
-                )}
-              </div>
-              <div
-                className="time-progress"
-                role="progressbar"
-                aria-label="Forsøgets tid"
-                aria-valuemin={0}
-                aria-valuemax={durationOf(targets)}
-                aria-valuenow={Math.min(time, durationOf(targets))}
-              >
-                <span
-                  style={{ width: `${(time / durationOf(targets)) * 100}%` }}
-                />
-              </div>
-            </div>
+              {screen === "listen" && <ScoringInfo exercise={exercise} />}
+            </>
           )}
           {screen === "result" && result && (
             <div className="result">
@@ -366,7 +293,7 @@ export function Lesson({
                 <div
                   className="score-ring"
                   style={{
-                    background: `conic-gradient(#84b54a ${result.score * 3.6}deg, #e6eddc 0deg)`,
+                    background: `conic-gradient(#57a6ff ${result.score * 3.6}deg, #23334d 0deg)`,
                   }}
                 >
                   <div>
@@ -426,6 +353,31 @@ export function Lesson({
               <p className="metrics-caption">
                 Lavere cents er bedre · Højere dækning er bedre
               </p>
+              {recording && (
+                <div className="recording-player">
+                  <button className="secondary full" onClick={replay}>
+                    {replaying ? <Square size={18} /> : <Play size={18} />}
+                    {replaying ? "Stop din sang" : "Hør din sang"}
+                  </button>
+                  <div
+                    className="time-progress"
+                    role="progressbar"
+                    aria-label="Afspilning af din sang"
+                    aria-valuemin={0}
+                    aria-valuemax={durationOf(targets)}
+                    aria-valuenow={replayTime}
+                  >
+                    <span
+                      style={{
+                        width: `${(replayTime / durationOf(targets)) * 100}%`,
+                      }}
+                    />
+                  </div>
+                  <p>
+                    Kun på denne enhed. Optagelsen slettes, når du går videre.
+                  </p>
+                </div>
+              )}
               <details className="attempt-detail">
                 <summary>
                   Se dit toneforløb <ChevronDown size={17} />

@@ -1,5 +1,6 @@
 import samples from "./piano-samples.json" with { type: "json" };
 import type { Target } from "./exercises";
+import { loadVolume, peakGain } from "./audioSettings";
 export type PianoVoice = { stop: () => void };
 /** Use a nearby recorded piano key, at most one semitone away.
  * Small measured tuning corrections keep the reference near equal temperament.
@@ -58,9 +59,10 @@ export class Piano {
         until = from + target.duration;
       source.buffer = buffers[i];
       source.playbackRate.value = pianoSample(target.midi).playbackRate;
+      const level = peakGain(buffers[i], loadVolume());
       gain.gain.setValueAtTime(0, from);
-      gain.gain.linearRampToValueAtTime(0.8, from + 0.003);
-      gain.gain.setValueAtTime(0.8, until - 0.12);
+      gain.gain.linearRampToValueAtTime(level, from + 0.003);
+      gain.gain.setValueAtTime(level, until - 0.12);
       gain.gain.linearRampToValueAtTime(0, until);
       source.connect(gain);
       gain.connect(context.destination);

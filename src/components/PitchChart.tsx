@@ -45,7 +45,7 @@ export function PitchChart({
       <svg
         viewBox={`0 0 ${width} 240`}
         role="img"
-        aria-label="Pitchgraf: de grønne felter er måltoner, den mørke linje er din stemme"
+        aria-label="Pitchgraf: de blå felter er måltoner, den lyse linje er din stemme"
       >
         {lines.map((n) => (
           <g key={n}>
@@ -71,14 +71,14 @@ export function PitchChart({
               width={(t.duration / duration) * plotWidth - 5}
               height="20"
               rx="6"
-              fill="#d5ee9e"
+              fill="#264f80"
             />
             <line
               x1={x(t.start) + 8}
               x2={x(t.start + t.duration) - 13}
               y1={y(t.midi)}
               y2={y(t.midi)}
-              stroke="#779449"
+              stroke="#6098ce"
               strokeWidth="1"
               strokeDasharray="4 4"
             />
@@ -87,7 +87,7 @@ export function PitchChart({
         <path
           d={path}
           fill="none"
-          stroke="#344e3e"
+          stroke="#a4f0e0"
           strokeWidth="2.5"
           strokeLinejoin="round"
           strokeLinecap="round"
@@ -99,10 +99,10 @@ export function PitchChart({
               x2={x(time)}
               y1="24"
               y2="201"
-              stroke="#344e3e"
+              stroke="#a4f0e0"
               strokeWidth="1.5"
             />
-            <circle cx={x(time)} cy="24" r="4" fill="#344e3e" />
+            <circle cx={x(time)} cy="24" r="4" fill="#a4f0e0" />
           </g>
         )}
         {Array.from({ length: Math.floor(duration) + 1 }, (_, i) => (

@@ -1,6 +1,6 @@
 import { centsBetween, durationOf } from "./exercises";
 import type { Exercise, Target } from "./exercises";
-export const SCORING_VERSION = 1;
+export const SCORING_VERSION = 2;
 export const FRAME_SECONDS = 0.05;
 export type PitchFrame = { time: number; hz: number | null };
 export type Metrics = {
