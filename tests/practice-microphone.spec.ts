@@ -109,11 +109,13 @@ test("microphone check shows actual input and stops automatically, on exit and w
   await expect(
     page.getByText("Testen er afsluttet. Mikrofonen er slukket."),
   ).toBeVisible({ timeout: 15000 });
-  expect(
-    await page.evaluate(
-      () => (window as unknown as { stoppedTracks: number }).stoppedTracks,
-    ),
-  ).toBe(1);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => (window as unknown as { stoppedTracks: number }).stoppedTracks,
+      ),
+    )
+    .toBe(1);
   await expect(page.locator(".microphone-status")).toHaveCount(0);
   await page
     .getByRole("button", { name: "Test mikrofon", exact: true })
@@ -122,11 +124,16 @@ test("microphone check shows actual input and stops automatically, on exit and w
     page.getByRole("button", { name: "Stop mikrofontest", exact: true }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Øvelser", exact: true }).click();
-  expect(
-    await page.evaluate(
-      () => (window as unknown as { stoppedTracks: number }).stoppedTracks,
-    ),
-  ).toBe(2);
+  await expect(
+    page.getByRole("heading", { name: "Find tonen.", exact: true }),
+  ).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => (window as unknown as { stoppedTracks: number }).stoppedTracks,
+      ),
+    )
+    .toBe(2);
   await page.getByRole("link", { name: "Indstillinger", exact: true }).click();
   await page
     .getByRole("button", { name: "Test mikrofon", exact: true })
@@ -144,11 +151,13 @@ test("microphone check shows actual input and stops automatically, on exit and w
   await expect(
     page.getByRole("button", { name: "Test mikrofon", exact: true }),
   ).toBeVisible();
-  expect(
-    await page.evaluate(
-      () => (window as unknown as { stoppedTracks: number }).stoppedTracks,
-    ),
-  ).toBe(3);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => (window as unknown as { stoppedTracks: number }).stoppedTracks,
+      ),
+    )
+    .toBe(3);
   expect(
     await page.evaluate(() => localStorage.getItem("klang.history.v1")),
   ).toBeNull();
