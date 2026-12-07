@@ -16,6 +16,12 @@ npm run test:e2e
 
 Udviklingsserver: port 3000. Mikrofonen kræver HTTPS eller localhost. På iPhone: åbn den publicerede HTTPS-adresse i Safari → Del → Føj til hjemmeskærm. Giv mikrofonadgang, første gang du synger. Første besøg kræver netværk; efter caching fungerer selve appen offline. Historik er browser-/origin-specifik, og hjemmeskærmsappen kan have separat lager fra Safari. Eksportér historik som JSON før browsersletning eller skift af enhed. V1 har ikke import eller synkronisering.
 
+## Opdatering af hjemmeskærmsappen
+
+`AppUpdate` registrerer service workeren uden browserens scriptcache og tjekker igen ved genåbning, når forbindelsen vender tilbage, og hvert femte minut (højst én kontrol i minuttet). En ny version downloades i baggrunden og viser **Opdater appen** på I dag, Sti, Øvelser og Udvikling. Opdateringen aktiveres først ved tryk; der genindlæses ikke automatisk under sang, registertest, lydkalibrering eller mikrofontest. Andre åbne vinduer bliver heller ikke genindlæst midt i et pas. Historikken i localStorage ændres ikke.
+
+Versioner fra før denne rettelse havde ingen opdateringsknap. Ved første opgradering skal brugeren lukke hjemmeskærmsappen helt og eventuelle Klang-faner, og derefter genåbne online. Appen og browserdata skal ikke slettes. `tests/update.spec.ts` afprøver to rigtige Workbox-versioner, en ventende opdatering under et mikrofonpas, flere vinduer, bevaret historik og offline-genåbning efter opdatering.
+
 ## Visuel retning
 
 Se [DESIGN.md](DESIGN.md). Mørk indigo, lavendel til handlinger og en fast farve/ikonfamilie pr. færdighed. Fire navigationer: I dag, Sti, Øvelser og Udvikling. Indstillinger åbnes via registerknappen på telefonen. Spillet bruger hele skærmen og samme tonebane under reference og sang. Demoen og det synlige valg mellem faste/nye forløb er fjernet. Den aktuelle palette og de nye skærme ligger i `src/journey.css`.

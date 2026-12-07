@@ -356,6 +356,7 @@ export function Settings({
         <p>
           Åbn Klang i Safari på din iPhone. Tryk på Del, og vælg “Føj til
           hjemmeskærm”. Efter første indlæsning kan du også træne uden internet.
+          Nye versioner vises som “Opdater appen”, når du er tilbage i menuen.
         </p>
       </section>
       <section className="settings-card">
