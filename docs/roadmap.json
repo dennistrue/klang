@@ -26,7 +26,7 @@
       "id": "R04",
       "status": "done",
       "title": "Foreslå medaljer, kapitler og automatisk træning",
-      "evidence": "learning-redesign.md: proposed thresholds, chapter gates and 40/40/20 selection; implementation pending"
+      "evidence": "learning-redesign.md: thresholds, chapter gates and 40/40/20 selection; implemented in I02–I03"
     },
     {
       "id": "I01",

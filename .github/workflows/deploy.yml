@@ -32,7 +32,10 @@ jobs:
           fi
           echo "TEST_BASE_PATH=$BASE_PATH" >> "$GITHUB_ENV"
           npm run build
-      - run: npx playwright install --with-deps chromium
+      # Hosted Ubuntu already includes Chromium's system libraries. Install the
+      # pinned browser without upgrading unrelated packages from apt mirrors.
+      - run: npx playwright install chromium
+        timeout-minutes: 5
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()
