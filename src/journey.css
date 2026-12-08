@@ -48,20 +48,11 @@ h3 {
 .brand {
   gap: 10px;
 }
-.brand > .sonra-mark {
-  color: var(--accent);
-  flex-shrink: 0;
-}
-.brand > .sonra-wordmark {
-  color: var(--text-primary);
-  width: 113px;
-  height: 32px;
-}
 .skill-glyph {
   display: block;
   flex-shrink: 0;
 }
-.app-nav [data-sonra-icon] {
+.app-nav [data-pitch-story-icon] {
   width: 25px;
   height: 25px;
 }

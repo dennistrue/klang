@@ -30,7 +30,7 @@ export function sessionTimeline(cues: SessionCue[]): SessionWindow[] {
   return cues.map((cue, index) => {
     const duration = durationOf(cue.targets);
     if (!Number.isFinite(duration) || duration <= 0)
-      throw new Error("Ugyldig øvelse.");
+      throw new Error("Invalid exercise.");
     const reference = time,
       sing = reference + duration + PREPARE_SECONDS;
     const end = sing + duration;

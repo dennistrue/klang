@@ -38,12 +38,12 @@ test("sample-clock capture survives a late UI stall and replays the actual voice
   await context.setOffline(true);
   await page.reload();
   await page
-    .getByRole("button", { name: "Afspil reference", exact: true })
+    .getByRole("button", { name: "Play reference", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Syng nu", exact: true }),
+    page.getByRole("button", { name: "Sing now", exact: true }),
   ).toBeVisible({ timeout: 8000 });
-  await page.getByRole("button", { name: "Syng nu", exact: true }).click();
+  await page.getByRole("button", { name: "Sing now", exact: true }).click();
   await expect(page.locator(".singing-stage")).toBeVisible({ timeout: 6000 });
   await page.evaluate(
     () =>
@@ -66,9 +66,11 @@ test("sample-clock capture survives a late UI stall and replays the actual voice
   const playerBox = await page.locator(".recording-player").boundingBox();
   const footerBox = await page.locator(".lesson-footer").boundingBox();
   expect(playerBox!.y + playerBox!.height).toBeLessThanOrEqual(footerBox!.y);
-  await page.getByRole("button", { name: "Hør din sang", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Hear your singing", exact: true })
+    .click();
   await expect(
-    page.getByRole("button", { name: "Stop din sang", exact: true }),
+    page.getByRole("button", { name: "Stop your recording", exact: true }),
   ).toBeVisible();
   await expect
     .poll(() =>
@@ -109,19 +111,19 @@ test("sample-clock capture survives a late UI stall and replays the actual voice
   expect(clarity).toBeGreaterThan(0.99);
   expect(Math.abs(1200 * Math.log2(hz / 277.18263))).toBeLessThan(3);
   await page
-    .getByRole("button", { name: "Stop din sang", exact: true })
+    .getByRole("button", { name: "Stop your recording", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Hør din sang", exact: true }),
+    page.getByRole("button", { name: "Hear your singing", exact: true }),
   ).toBeVisible();
   expect(
     await page.evaluate(
       () => JSON.parse(localStorage.getItem("klang.history.v1")!).length,
     ),
   ).toBe(1);
-  await page.getByRole("button", { name: "Prøv igen", exact: true }).click();
+  await page.getByRole("button", { name: "Try again", exact: true }).click();
   await expect(
-    page.getByRole("button", { name: "Hør din sang", exact: true }),
+    page.getByRole("button", { name: "Hear your singing", exact: true }),
   ).toHaveCount(0);
   const keys = await page.evaluate(() => Object.keys(localStorage));
   expect(keys.sort()).toEqual(["klang.history.v1", "klang.practice-mode.v1"]);
@@ -147,12 +149,12 @@ test("the same lane carries reference, lead-in and singing toward a fixed hit li
     animations: "disabled",
   });
   await page
-    .getByRole("button", { name: "Afspil reference", exact: true })
+    .getByRole("button", { name: "Play reference", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Syng nu", exact: true }),
+    page.getByRole("button", { name: "Sing now", exact: true }),
   ).toBeVisible({ timeout: 7000 });
-  await page.getByRole("button", { name: "Syng nu", exact: true }).click();
+  await page.getByRole("button", { name: "Sing now", exact: true }).click();
   await expect(page.locator(".countdown")).toBeVisible();
   const startX = Number(
     await page.locator(".lane-note rect").first().getAttribute("x"),
@@ -182,7 +184,7 @@ test("the same lane carries reference, lead-in and singing toward a fixed hit li
     initialTop,
     0,
   );
-  await page.getByRole("button", { name: "Stop forsøget" }).click();
+  await page.getByRole("button", { name: "Stop attempt" }).click();
   expect(
     await page.evaluate(() => localStorage.getItem("klang.history.v1")),
   ).toBeNull();
@@ -192,17 +194,17 @@ test("playback volume is adjustable and persists, with an audible sample test", 
   page,
 }) => {
   await page.goto("./#indstillinger");
-  await page.getByRole("slider", { name: "Afspilningsstyrke" }).fill("60");
+  await page.getByRole("slider", { name: "Playback volume" }).fill("60");
   await page.reload();
   await expect(
-    page.getByRole("slider", { name: "Afspilningsstyrke" }),
+    page.getByRole("slider", { name: "Playback volume" }),
   ).toHaveValue("60");
-  await page.getByRole("button", { name: "Test klaverlyd" }).click();
+  await page.getByRole("button", { name: "Test piano sound" }).click();
   await expect(
-    page.getByRole("button", { name: "Stop lydtest" }),
+    page.getByRole("button", { name: "Stop audio test" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Test klaverlyd" }),
+    page.getByRole("button", { name: "Test piano sound" }),
   ).toBeVisible({ timeout: 6000 });
   await page.setViewportSize({ width: 320, height: 740 });
   expect(

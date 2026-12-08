@@ -110,40 +110,38 @@ export function Settings({
   }
   function update(low: number, high: number) {
     if (high - low < 7) {
-      setError(
-        "Vælg mindst 7 halvtoner, så alle øvelser kan være i dit register.",
-      );
+      setError("Choose at least 7 semitones so all exercises fit your range.");
       return;
     }
     setError("");
     onRange({ low, high });
     try {
       saveRange({ low, high });
-      setNotice("Dit register er gemt.");
+      setNotice("Your range is saved.");
     } catch {
-      setError("Registeret bruges nu, men kunne ikke gemmes på enheden.");
+      setError("Your range is in use but could not be saved on this device.");
     }
   }
   return (
     <section className="settings-page page-enter">
       <div className="page-heading">
         <div>
-          <h1>Indstillinger</h1>
+          <h1>Settings</h1>
         </div>
       </div>
-      <div className="settings-section-label">Din stemme</div>
+      <div className="settings-section-label">Your voice</div>
       <a className="range-test-entry" href="#registertest">
         <span>
-          <strong>Find dit stemmeregister</strong>
-          <span>To korte stemmeprøver. Et register, der passer til dig.</span>
+          <strong>Find your vocal range</strong>
+          <span>Two short voice checks. A range that fits you.</span>
         </span>
         <span className="range-test-entry-action">Start test</span>
       </a>
       <section className="settings-card">
-        <h2>Dit stemmeregister</h2>
+        <h2>Your vocal range</h2>
         <p>
-          Vælg toner, du kan synge behageligt. Vi tilpasser alle øvelser til
-          dig.
+          Choose notes you can sing comfortably. We’ll fit every exercise to
+          you.
         </p>
         <div className="presets">
           {RANGE_PRESETS.map((r) => (
@@ -166,7 +164,7 @@ export function Settings({
         </div>
         <div className="range-inputs">
           <label>
-            Laveste tone
+            Lowest note
             <select
               value={range.low}
               onChange={(e) => update(Number(e.target.value), range.high)}
@@ -180,7 +178,7 @@ export function Settings({
           </label>
           <span>–</span>
           <label>
-            Højeste tone
+            Highest note
             <select
               value={range.high}
               onChange={(e) => update(range.low, Number(e.target.value))}
@@ -202,15 +200,14 @@ export function Settings({
           {notice}
         </p>
         <p className="small muted">
-          Nye toner får deres egen udviklingskurve. Dine tidligere resultater
-          bevares.
+          New notes get their own progress chart. Your earlier results are kept.
         </p>
       </section>
-      <div className="settings-section-label">Lyd & hovedtelefoner</div>
+      <div className="settings-section-label">Audio & headphones</div>
       <section className="settings-card audio-settings">
-        <h2>Lyd og hovedtelefoner</h2>
+        <h2>Audio and headphones</h2>
         <label htmlFor="reference-volume">
-          Afspilningsstyrke <strong>{Math.round(volume * 100)} %</strong>
+          Playback volume <strong>{Math.round(volume * 100)} %</strong>
         </label>
         <input
           id="reference-volume"
@@ -224,50 +221,48 @@ export function Settings({
             try {
               saveVolume(value);
             } catch {
-              setError("Lydstyrken kunne ikke gemmes på enheden.");
+              setError("The volume could not be saved on this device.");
             }
           }}
         />
         <button className="secondary" onClick={preview}>
-          {previewing ? "Stop lydtest" : "Test klaverlyd"}
+          {previewing ? "Stop audio test" : "Test piano sound"}
         </button>
         <details className="help-details">
-          <summary>Hjælp til lydudgangen</summary>
+          <summary>Audio output help</summary>
           <div>
             <p>
-              Brug også telefonens lydknapper. På iPhone vælger du højttaler
-              eller hovedtelefoner i Kontrolcentrets lydudgang. Bluetooth kan
-              give forsinkelse; kabel giver ofte mere præcis timing. Kalibrér
-              lydsynk med netop de hovedtelefoner, du bruger.
+              Use your phone’s volume buttons too. On iPhone, choose speakers or
+              headphones in Control Centre’s audio output menu. Bluetooth may
+              add delay; wired headphones often give more precise timing.
+              Calibrate audio sync with the headphones you use.
             </p>
           </div>
         </details>
       </section>
       <section className="settings-card microphone-card">
-        <h2>Din mikrofon</h2>
+        <h2>Your microphone</h2>
         <p>
-          Stil telefonen ca. 20–30 cm fra munden, lidt til siden. Hold bunden
-          fri, og syng i et roligt rum med normal styrke.
+          Place your phone about 20–30 cm from your mouth, slightly to one side.
+          Keep the bottom clear and sing at a normal volume in a quiet room.
         </p>
         <div className="microphone-check">
           <button className="secondary" onClick={checkMicrophone}>
             {checking === "loading"
-              ? "Annullér mikrofontest"
+              ? "Cancel microphone test"
               : checking === "running"
-                ? "Stop mikrofontest"
-                : "Test mikrofon"}
+                ? "Stop microphone test"
+                : "Test microphone"}
           </button>
-          <span className="small muted">
-            10 sekunder · ingen optagelse gemmes
-          </span>
+          <span className="small muted">10 seconds · no recording saved</span>
           <MicrophoneStatus name={microphone} />
           {checking === "loading" && (
-            <p role="status">Venter på mikrofonadgang…</p>
+            <p role="status">Waiting for microphone permission…</p>
           )}
           {checking === "running" && (
             <div className="microphone-reading">
               <meter
-                aria-label="Mikrofonens lydniveau"
+                aria-label="Microphone sound level"
                 min={0}
                 max={1}
                 value={
@@ -285,15 +280,15 @@ export function Settings({
               />
               <p role="status">
                 {input && input.peak >= 0.98
-                  ? "Lyden overstyrer. Syng lidt svagere, eller flyt mikrofonen længere væk."
+                  ? "The sound is clipping. Sing a little softer or move the microphone further away."
                   : input && input.rms >= 0.008
-                    ? "Der kommer lyd ind. Syng en behagelig tone, og se måleren reagere."
-                    : "Syng en behagelig tone. Der kommer meget lidt lyd ind lige nu."}
+                    ? "Sound is coming through. Sing a comfortable note and watch the meter respond."
+                    : "Sing a comfortable note. Very little sound is coming through right now."}
               </p>
             </div>
           )}
           {checkFinished && (
-            <p role="status">Testen er afsluttet. Mikrofonen er slukket.</p>
+            <p role="status">Test complete. The microphone is off.</p>
           )}
           {microphoneError && (
             <p className="notice" role="alert">
@@ -307,20 +302,21 @@ export function Settings({
         <MonitoringControls />
       </section>
       <section className="settings-card">
-        <h2>Synk lyd og pitch</h2>
+        <h2>Sync audio and pitch</h2>
         <p>
-          Justér klaveret og skærmen, og mål mikrofonforsinkelsen. Lytning og
-          sang kalibreres hver for sig.
+          Align the piano and screen, then measure microphone delay. Listening
+          and singing are calibrated separately.
         </p>
         {sync.id && (
           <p className="sync-summary">
-            {sync.enabled ? "Kalibrering aktiv" : "Kalibrering slået fra"} ·
-            Lytning {sync.playbackMs} ms · Sang {sync.captureOutputMs} ms ·
-            Mikrofon {sync.inputMeasured ? `${sync.inputMs} ms` : "ikke målt"}
+            {sync.enabled ? "Calibration active" : "Calibration off"} ·
+            Listening {sync.playbackMs} ms · Singing {sync.captureOutputMs} ms ·
+            Microphone{" "}
+            {sync.inputMeasured ? `${sync.inputMs} ms` : "not measured"}
           </p>
         )}
         <a className="secondary" href="#synk">
-          {sync.id ? "Kalibrér igen" : "Kalibrér hovedtelefoner"}
+          {sync.id ? "Recalibrate" : "Calibrate headphones"}
         </a>
         {sync.id && (
           <button
@@ -329,20 +325,20 @@ export function Settings({
               try {
                 saveSync({ ...sync, enabled: !sync.enabled });
               } catch {
-                setError("Lydsynk kunne ikke gemmes.");
+                setError("Audio sync could not be saved.");
               }
             }}
           >
-            {sync.enabled ? "Slå kalibrering fra" : "Brug gemt kalibrering"}
+            {sync.enabled ? "Turn calibration off" : "Use saved calibration"}
           </button>
         )}
         <details className="help-details">
-          <summary>Hvornår skal jeg kalibrere igen?</summary>
+          <summary>When should I recalibrate?</summary>
           <div>
             <p>
-              Brug kun en gemt kalibrering med samme lydudstyr. Ved registreret
-              skift af lydudstyr slås den fra. Justeringen kan ikke fjerne
-              forsinket medhør.
+              Use a saved calibration only with the same audio equipment. It
+              turns off when an equipment change is detected. The adjustment
+              cannot remove monitoring delay.
             </p>
           </div>
         </details>
@@ -351,25 +347,25 @@ export function Settings({
       <section className="settings-card">
         <div className="settings-title">
           <Smartphone size={22} />
-          <h2>Sonra på din hjemmeskærm</h2>
+          <h2>Pitch Story on your home screen</h2>
         </div>
         <p>
-          Åbn Sonra i Safari på din iPhone. Tryk på Del, og vælg “Føj til
-          hjemmeskærm”. Efter første indlæsning kan du også træne uden internet.
-          Nye versioner vises som “Opdater appen”, når du er tilbage i menuen.
+          Open Pitch Story in Safari on your iPhone. Tap Share, then choose “Add
+          to Home Screen”. After the first load, you can practise offline. New
+          versions appear as “Update app” when you return to the menu.
         </p>
       </section>
       <section className="settings-card">
         <div className="settings-title">
           <ShieldCheck size={22} />
-          <h2>Din historik bliver hos dig</h2>
+          <h2>Your history stays with you</h2>
         </div>
         <p>
-          Resultater og niveauernes fremdrift gemmes kun i denne browser. Din
-          sang optages midlertidigt, så du kan høre forsøget igen. Lyden sendes
-          ikke nogen steder og slettes, når du går videre eller lukker øvelsen.
-          Eksportér dine resultater, før du rydder browserdata eller skifter
-          enhed.
+          Results and level progress are saved only in this browser. Your
+          singing is recorded temporarily so you can replay each attempt. Audio
+          is never sent anywhere and is discarded when you move on or close the
+          exercise. Export your results before clearing browser data or
+          switching devices.
         </p>
         <button
           className="secondary"
@@ -377,21 +373,21 @@ export function Settings({
             try {
               exportHistory();
             } catch {
-              setError("Kunne ikke eksportere data.");
+              setError("Could not export data.");
             }
           }}
         >
-          <Download size={18} /> Eksportér historik
+          <Download size={18} /> Export history
         </button>
         {confirm ? (
           <div
             className="clear-confirm"
             role="group"
-            aria-label="Bekræft sletning"
+            aria-label="Confirm deletion"
           >
             <p>
-              Slet alle gemte forsøg og niveauernes fremdrift? Det kan ikke
-              fortrydes.
+              Delete all saved attempts and level progress? This cannot be
+              undone.
             </p>
             <div>
               <button
@@ -401,16 +397,16 @@ export function Settings({
                     clearHistory();
                     onClear();
                     setConfirm(false);
-                    setNotice("Historikken er slettet.");
+                    setNotice("History deleted.");
                   } catch {
-                    setError("Historikken kunne ikke slettes.");
+                    setError("History could not be deleted.");
                   }
                 }}
               >
-                Ja, slet historik
+                Yes, delete history
               </button>
               <button className="secondary" onClick={() => setConfirm(false)}>
-                Behold historik
+                Keep history
               </button>
             </div>
           </div>
@@ -419,12 +415,12 @@ export function Settings({
             className="text-button delete"
             onClick={() => setConfirm(true)}
           >
-            <Trash2 size={16} /> Slet historik
+            <Trash2 size={16} /> Delete history
           </button>
         )}
       </section>
       <p className="audio-credit">
-        Klavertoner:{" "}
+        Piano sounds:{" "}
         <a
           href="https://github.com/Tonejs/audio/tree/master/salamander"
           target="_blank"
@@ -432,7 +428,7 @@ export function Settings({
         >
           Salamander Grand Piano
         </a>{" "}
-        af Alexander Holm ·{" "}
+        by Alexander Holm ·{" "}
         <a
           href="https://creativecommons.org/licenses/by/3.0/"
           target="_blank"
@@ -440,7 +436,7 @@ export function Settings({
         >
           CC BY 3.0
         </a>
-        . Tilpasset stemning, lydstyrke og udklingning.
+        . Tuning, volume and release adapted.
       </p>
     </section>
   );

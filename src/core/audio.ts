@@ -111,7 +111,7 @@ export class AudioEngine {
     this.timer = setInterval(() => {
       if (ctx.state !== "running") {
         this.stop();
-        fail("Lyden blev afbrudt. Prøv igen, mens appen er åben.");
+        fail("Audio was interrupted. Try again with the app open.");
         return;
       }
       const time = ctx.currentTime - start - outputDelay;
@@ -157,7 +157,7 @@ export class AudioEngine {
   private async openInput(generation: number, fail: (message: string) => void) {
     if (!navigator.mediaDevices?.getUserMedia)
       throw new Error(
-        "Mikrofonen kræver HTTPS og en browser med mikrofonadgang. Åbn appen i Safari eller Chrome.",
+        "The microphone requires HTTPS and a browser with microphone access. Open the app in Safari or Chrome.",
       );
     void this.context?.close().catch(() => {});
     this.context = undefined;
@@ -166,7 +166,7 @@ export class AudioEngine {
     const ctx = await this.unlock();
     if (!ctx.audioWorklet)
       throw new Error(
-        "Din browser understøtter ikke stabil lydmåling. Opdatér Safari eller Chrome, og prøv igen.",
+        "Your browser does not support stable audio measurement. Update Safari or Chrome and try again.",
       );
     if (this.loadedContext !== ctx) {
       await ctx.audioWorklet.addModule(captureUrl);
@@ -187,7 +187,7 @@ export class AudioEngine {
     }
     this.stream = stream;
     this.onMicrophoneChange?.(
-      stream.getAudioTracks()[0]?.label || "Systemets standardmikrofon",
+      stream.getAudioTracks()[0]?.label || "System default microphone",
     );
     if (ctx.state !== "running") await ctx.resume();
     if (generation !== this.generation) return null;
@@ -200,7 +200,7 @@ export class AudioEngine {
     this.deviceChanged = () => {
       if (generation !== this.generation) return;
       this.stop();
-      fail("Lydudstyret blev ændret. Tjek hovedtelefonerne, og start igen.");
+      fail("Audio equipment changed. Check your headphones and start again.");
     };
     navigator.mediaDevices?.addEventListener(
       "devicechange",
@@ -229,7 +229,7 @@ export class AudioEngine {
     capture.onprocessorerror = () => {
       if (generation === this.generation) {
         this.stop();
-        fail("Lydmålingen blev afbrudt. Prøv igen.");
+        fail("Audio measurement was interrupted. Try again.");
       }
     };
     capture.port.onmessage = ({ data }: MessageEvent<CapturePacket>) => {
@@ -305,7 +305,7 @@ export class AudioEngine {
             .some((t) => t.readyState === "ended" || t.muted)
         ) {
           this.stop();
-          fail("Lydtesten blev afbrudt. Start den igen.");
+          fail("The audio test was interrupted. Start it again.");
           return;
         }
         const time = ctx.currentTime - start - delay() / 1000;
@@ -317,7 +317,7 @@ export class AudioEngine {
         if (time > 84) {
           this.stop();
           fail(
-            "Lydtesten er afsluttet. Start den igen, hvis du vil justere mere.",
+            "The audio test has ended. Start it again to make more adjustments.",
           );
         }
       }, 20);
@@ -378,7 +378,7 @@ export class AudioEngine {
             .some((t) => t.readyState === "ended" || t.muted)
         ) {
           this.stop();
-          fail("Målingen blev afbrudt. Prøv igen, mens appen er åben.");
+          fail("Measurement was interrupted. Try again with the app open.");
         }
       }, 25);
     } catch (e) {
@@ -427,7 +427,7 @@ export class AudioEngine {
             .some((t) => t.readyState === "ended" || t.muted)
         ) {
           this.stop();
-          fail("Mikrofonen blev afbrudt. Start testen igen.");
+          fail("The microphone was disconnected. Restart the test.");
         }
       }, 50);
       ready();
@@ -473,7 +473,9 @@ export class AudioEngine {
             .some((t) => t.readyState === "ended" || t.muted)
         ) {
           this.stop();
-          fail("Mikrofonen blev afbrudt. Start igen, mens appen er åben.");
+          fail(
+            "The microphone was disconnected. Start again with the app open.",
+          );
         }
       }, 25);
       ready();
@@ -572,7 +574,9 @@ export class AudioEngine {
             .some((t) => t.readyState === "ended" || t.muted)
         ) {
           this.stop();
-          fail("Mikrofonen blev afbrudt. Forsøget blev ikke gemt. Prøv igen.");
+          fail(
+            "The microphone was disconnected. This attempt was not saved. Try again.",
+          );
           return;
         }
         position?.(Math.min(duration, ctx.currentTime - start));
@@ -608,7 +612,7 @@ export class AudioEngine {
     const fail = callbacks.fail;
     try {
       if (!cues.length)
-        throw new Error("Der er ingen øvelser tilbage i passet.");
+        throw new Error("There are no exercises left in this session.");
       const ctx = await this.openInput(generation, fail);
       if (!ctx) return;
       const allTargets = cues.flatMap((c) => c.targets);
@@ -695,7 +699,7 @@ export class AudioEngine {
         ) {
           this.stop();
           fail(
-            "Lyden blev afbrudt. Færdige forsøg er gemt; fortsæt passet for at prøve det aktuelle forløb igen.",
+            "Audio was interrupted. Completed attempts are saved; resume the session to retry the current sequence.",
           );
           return;
         }
@@ -749,7 +753,7 @@ export class AudioEngine {
     this.timer = setInterval(() => {
       if (ctx.state !== "running") {
         this.stop();
-        fail("Afspilningen blev afbrudt. Prøv igen.");
+        fail("Playback was interrupted. Try again.");
         return;
       }
       const heard = ctx.currentTime - start - outputDelay;
@@ -764,13 +768,13 @@ export class AudioEngine {
 export function audioError(error: unknown) {
   if (error instanceof DOMException) {
     if (error.name === "NotAllowedError")
-      return "Mikrofonadgang er blokeret. Tillad mikrofonen i browserens webstedsindstillinger, og prøv igen.";
+      return "Microphone access is blocked. Allow the microphone in your browser’s site settings and try again.";
     if (error.name === "NotFoundError")
-      return "Ingen mikrofon fundet. Tilslut en mikrofon, og prøv igen.";
+      return "No microphone found. Connect a microphone and try again.";
     if (error.name === "NotReadableError")
-      return "Mikrofonen er optaget af en anden app. Luk den, og prøv igen.";
+      return "Another app is using the microphone. Close it and try again.";
   }
   return error instanceof Error
     ? error.message
-    : "Lyden kunne ikke startes. Prøv igen.";
+    : "Audio could not start. Try again.";
 }

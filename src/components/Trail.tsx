@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, LockKeyhole, ArrowRight, X, Flag } from "./Icons";
+import { Check, LockKeyhole, ArrowRight, X } from "./Icons";
 import {
   SKILL_STEPS,
   currentStep,
@@ -11,10 +11,25 @@ import type { SkillStep } from "../core/curriculum";
 import type { Attempt } from "../core/storage";
 import type { VoiceRange } from "../core/exercises";
 import { SkillIcon, skillColors } from "./SkillIcon";
+import { brandAsset } from "./Brand";
 import { LEVELS, levelProgress } from "../core/levels";
 const xs = [
-  50, 73, 64, 33, 26, 48, 74, 63, 29, 25, 54, 76, 66, 34, 25, 46, 74, 55,
+  46, 78, 64, 33, 20, 50, 66, 62, 18, 19, 63, 59, 71, 34, 22, 38, 78, 49,
 ];
+const chapters = [
+  { start: 0, title: "First notes", subtitle: "Get to know your voice." },
+  {
+    start: 6,
+    title: "Notes in motion",
+    subtitle: "Find your way from note to note.",
+  },
+  {
+    start: 12,
+    title: "Your own melody",
+    subtitle: "More confidence. Bigger leaps.",
+  },
+];
+const stopY = (i: number) => 120 + i * 180 + Math.floor(i / 6) * 125;
 export function Trail({
   history,
   range,
@@ -64,21 +79,14 @@ export function Trail({
   const progress = selected ? skillProgress(selected, history, range) : null;
   const unlocked = selected && stepUnlocked(selected, history, range);
   const legacy = history.some((a) => a.practice?.level);
-  const height = SKILL_STEPS.length * 150;
-  let path = `M ${xs[0] * 3.6} 60`;
-  for (let i = 1; i < xs.length; i++)
-    path += ` C ${xs[i - 1] * 3.6} ${60 + (i - 1) * 150 + 80},${xs[i] * 3.6} ${60 + i * 150 - 80},${xs[i] * 3.6} ${60 + i * 150}`;
+  const height = stopY(SKILL_STEPS.length - 1) + 175;
   return (
     <section className="trail-page page-enter">
       <div className="trail-heading">
-        <span className="eyebrow">DIN LÆRINGSSTI</span>
-        <h1>
-          Små skridt.
-          <br />
-          Større sikkerhed.
-        </h1>
+        <span className="eyebrow">YOUR LEARNING PATH</span>
+        <h1>Your pitch story.</h1>
         <p>
-          {passed} af {SKILL_STEPS.length} trin mestret
+          {passed} of {SKILL_STEPS.length} steps mastered
         </p>
       </div>
       <a
@@ -94,24 +102,36 @@ export function Trail({
           });
         }}
       >
-        Til dit næste skridt <ArrowRight size={16} />
+        Go to your next step <ArrowRight size={16} />
       </a>
       <div className="trail-map" style={{ height }}>
-        <svg
-          className="trail-ribbon"
-          viewBox={`0 0 360 ${height}`}
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <path d={path} />
-          <path d={path} className="trail-center" />
-        </svg>
-        <span className="trail-landmark landmark-one" aria-hidden="true">
-          ♪
-        </span>
-        <span className="trail-landmark landmark-two" aria-hidden="true">
-          ♫
-        </span>
+        {chapters.map((chapter, i) => (
+          <div
+            key={chapter.start}
+            className="story-world"
+            aria-hidden="true"
+            data-art-source="imagegen"
+            style={{
+              top: stopY(chapter.start) - 5,
+              height: 1080,
+              backgroundImage: `url("${brandAsset("art/pitch-story-worlds.webp")}")`,
+              backgroundPosition: `${i * 50}% center`,
+            }}
+          />
+        ))}
+        {chapters.map((chapter, i) => (
+          <div
+            key={chapter.start}
+            className="story-chapter"
+            style={{ top: stopY(chapter.start) - 120 }}
+          >
+            <div>
+              <span className="eyebrow">CHAPTER {i + 1}</span>
+              <h2>{chapter.title}</h2>
+              <p>{chapter.subtitle}</p>
+            </div>
+          </div>
+        ))}
         {SKILL_STEPS.map((s, i) => {
           const p = skillProgress(s, history, range),
             open = stepUnlocked(s, history, range),
@@ -124,15 +144,15 @@ export function Trail({
               style={
                 {
                   left: `${xs[i]}%`,
-                  top: 150 * i,
+                  top: stopY(i),
                   "--skill-color": skillColors[s.family],
                 } as React.CSSProperties
               }
             >
-              {isCurrent && <span className="trail-you">DU ER HER</span>}
+              {isCurrent && <span className="trail-you">YOU ARE HERE</span>}
               <button
                 className="trail-node"
-                aria-label={`${s.title}, niveau ${s.tier}, ${p.completed} af 3 godkendt${open ? "" : ", låst"}`}
+                aria-label={`${s.title}, level ${s.tier}, ${p.completed} of 3 passed${open ? "" : ", locked"}`}
                 onClick={() => setSelected(s)}
               >
                 <svg
@@ -160,7 +180,7 @@ export function Trail({
                   <SkillIcon
                     family={s.family}
                     exerciseId={s.exerciseId}
-                    size={54}
+                    size={64}
                   />
                 </span>
                 <span className="node-badge">
@@ -176,47 +196,45 @@ export function Trail({
               <strong>
                 {s.title} {s.tier}
               </strong>
-              {s.optional && <small>Med hovedtelefoner</small>}
+              {s.optional && <small>With headphones</small>}
             </div>
           );
         })}
       </div>
       <div className="trail-end">
-        <Flag size={24} />
         <p>
-          Færdigheden vokser med dig.
+          Your skills grow with you.
           <br />
-          Træn alle trin igen, når du vil.
+          Revisit any step whenever you like.
         </p>
       </div>
       <details className="help-details">
-        <summary>Sådan kommer du videre</summary>
+        <summary>How to move forward</summary>
         <p>
-          Få tre godkendte, forskellige forløb blandt dine seneste fem på et
-          trin. Beståede trin forbliver beståede. Dagens træning og fri træning
-          tæller også, når niveau og register er det samme. Klavertrinene kræver
-          hovedtelefoner og låses op via de foregående klaverniveauer. Du kan
-          begynde både med og uden klaver.
+          Pass three different sequences among your latest five attempts at a
+          step. Completed steps stay complete. Daily and free practice count too
+          when the level and range match. Piano steps require headphones and
+          unlock through earlier piano levels. You can start with or without
+          piano.
         </p>
         <p>
-          På højere niveauer udvides registeret, tonerne bliver længere,
-          springene større eller melodierne hurtigere. Kravene til præcision
-          stiger også.
+          Higher levels expand the range, lengthen notes, increase leaps or
+          speed up melodies. Accuracy requirements rise too.
         </p>
       </details>
       {legacy && (
         <details className="help-details">
-          <summary>Dine tidligere niveauer</summary>
+          <summary>Your earlier levels</summary>
           <p>
-            Din tidligere historik er bevaret. Den nye sti har andre opgaver og
-            krav og begynder derfor med nye målinger.
+            Your previous history is kept. The new path has different tasks and
+            requirements, so it starts with new measurements.
           </p>
           {LEVELS.map((l) => (
             <p key={l.id}>
               {l.title}:{" "}
               {levelProgress(l, history, range).passed
-                ? "bestået"
-                : "ikke bestået"}
+                ? "passed"
+                : "not passed"}
             </p>
           ))}
         </details>
@@ -239,7 +257,7 @@ export function Trail({
             <button
               className="icon-button sheet-close"
               autoFocus
-              aria-label="Luk trin"
+              aria-label="Close step"
               onClick={() => setSelected(null)}
             >
               <X size={21} />
@@ -251,29 +269,29 @@ export function Trail({
                 size={34}
               />
             </span>
-            <span className="eyebrow">NIVEAU {selected.tier}</span>
+            <span className="eyebrow">LEVEL {selected.tier}</span>
             <h2>{selected.title}</h2>
             <p>{selected.description}</p>
             <div className="step-stats">
-              <strong>{progress!.completed}/3 godkendte</strong>
-              <span>Bedste af de seneste fem: {progress!.best ?? "—"}</span>
+              <strong>{progress!.completed}/3 passed</strong>
+              <span>Best of your latest five: {progress!.best ?? "—"}</span>
             </div>
             <p className="small">
-              {stepRequirement(selected)} Tre forskellige forløb blandt de
-              seneste fem.
+              {stepRequirement(selected)} Three different sequences among the
+              latest five.
             </p>
             {unlocked ? (
               <button className="primary" onClick={() => onStart(selected)}>
-                {progress!.passed ? "Træn igen" : "Start fem forløb"}
+                {progress!.passed ? "Practise again" : "Start five sequences"}
                 <ArrowRight size={18} />
               </button>
             ) : (
               <p className="locked-explanation">
                 <LockKeyhole size={16} />
                 {selected.family === "support"
-                  ? "Bestå de tidligere klaverniveauer for at åbne dette trin."
-                  : "Gennemfør de tidligere trin uden klaver for at åbne dette trin."}{" "}
-                Alle øvelsestyper er tilgængelige i fri træning.
+                  ? "Pass the earlier piano levels to unlock this step."
+                  : "Complete the earlier steps without piano to unlock this step."}{" "}
+                Every exercise type is available in free practice.
               </p>
             )}
           </section>

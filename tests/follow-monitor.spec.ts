@@ -66,7 +66,7 @@ test("step zero sustains piano offline, detects voice independently, changes ton
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./#oevelser");
   await page
-    .getByRole("button", { name: "Vælg Syng med tonen", exact: true })
+    .getByRole("button", { name: "Choose Sing along", exact: true })
     .click();
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
@@ -75,24 +75,22 @@ test("step zero sustains piano offline, detects voice independently, changes ton
   await context.setOffline(true);
   await page.reload();
   await expect(
-    page.getByRole("button", { name: "Start og syng med" }),
+    page.getByRole("button", { name: "Start singing along" }),
   ).toBeDisabled();
-  await page
-    .getByRole("checkbox", { name: "Jeg bruger hovedtelefoner" })
-    .check();
-  await page.getByRole("button", { name: "Start og syng med" }).click();
+  await page.getByRole("checkbox", { name: "I’m wearing headphones" }).check();
+  await page.getByRole("button", { name: "Start singing along" }).click();
   await expect(
     page.locator(".follow-notes > div").last().locator("strong"),
   ).toHaveText("D4", { timeout: 8000 });
   await expect(
     page.locator(".follow-notes > div").first().locator("strong"),
   ).toHaveText("C♯4");
-  await expect(page.locator(".follow-direction")).toContainText("dybere");
+  await expect(page.locator(".follow-direction")).toContainText("lower");
   await expect(page.locator(".microphone-status")).toHaveText(
-    "Mikrofon: Testmikrofon",
+    "Microphone: Testmikrofon",
   );
   const stopBox = await page
-    .getByRole("button", { name: "Stop tonen" })
+    .getByRole("button", { name: "Stop the note" })
     .boundingBox();
   const tunerBox = await page.locator(".follow-notes").boundingBox();
   expect(stopBox!.y + stopBox!.height).toBeLessThanOrEqual(844);
@@ -135,7 +133,9 @@ test("step zero sustains piano offline, detects voice independently, changes ton
     expect(clarity).toBeGreaterThan(0.9);
     expect(Math.abs(1200 * Math.log2(hz / 277.18263))).toBeLessThan(15);
   }
-  await page.getByRole("button", { name: "Medhør", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Voice monitoring", exact: true })
+    .click();
   await expect
     .poll(() =>
       page.evaluate(
@@ -145,7 +145,7 @@ test("step zero sustains piano offline, detects voice independently, changes ton
       ),
     )
     .toBe(1);
-  await page.getByRole("slider", { name: "Medhørsstyrke" }).fill("30");
+  await page.getByRole("slider", { name: "Monitoring volume" }).fill("30");
   await expect
     .poll(() =>
       page.evaluate(() => {
@@ -176,7 +176,9 @@ test("step zero sustains piano offline, detects voice independently, changes ton
     monitorAudio.rate,
   );
   expect(Math.abs(1200 * Math.log2(monitorHz / 293.66477))).toBeLessThan(3);
-  await page.getByRole("button", { name: "Medhør", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Voice monitoring", exact: true })
+    .click();
   expect(
     await page.evaluate(
       () =>
@@ -185,7 +187,7 @@ test("step zero sustains piano offline, detects voice independently, changes ton
     ),
   ).toBeGreaterThan(0);
   await page
-    .getByRole("button", { name: "Vælg tonen G♯3", exact: true })
+    .getByRole("button", { name: "Choose the note G♯3", exact: true })
     .click();
   await expect(
     page.locator(".follow-notes > div").first().locator("strong"),
@@ -200,7 +202,7 @@ test("step zero sustains piano offline, detects voice independently, changes ton
       () => (window as unknown as { stoppedTracks: number }).stoppedTracks,
     ),
   ).toBe(0);
-  await page.getByRole("button", { name: "Stop tonen" }).click();
+  await page.getByRole("button", { name: "Stop the note" }).click();
   await expect(page.locator(".microphone-status")).toHaveCount(0);
   // Closing an AudioContext can suppress pending `ended` events. Check both
   // explicit source cancellation and the closed audio graph instead.
@@ -235,9 +237,9 @@ test("step zero sustains piano offline, detects voice independently, changes ton
     ).toBe(true);
   }
   await page
-    .getByRole("button", { name: "Klar til at finde tonen selv" })
+    .getByRole("button", { name: "Ready to find the note yourself" })
     .click();
-  await expect(page.locator(".lesson-meta")).toContainText("Find en tone");
+  await expect(page.locator(".lesson-meta")).toContainText("Find a note");
 });
 
 test("continuous piano loops stay in tune through seams across the supported register", async ({
@@ -341,12 +343,10 @@ test("leaving while a continuous tone loads releases the mic and never starts la
     await route.continue();
   });
   await page.goto(test.info().project.use.baseURL + "#oevelse/follow");
-  await page
-    .getByRole("checkbox", { name: "Jeg bruger hovedtelefoner" })
-    .check();
-  await page.getByRole("button", { name: "Start og syng med" }).click();
+  await page.getByRole("checkbox", { name: "I’m wearing headphones" }).check();
+  await page.getByRole("button", { name: "Start singing along" }).click();
   await requestSeen;
-  await page.getByRole("button", { name: "Afslut introøvelse" }).click();
+  await page.getByRole("button", { name: "Exit warm-up" }).click();
   const response = page.waitForResponse((r) => r.url().endsWith(".mp3"));
   release();
   await response;
@@ -377,35 +377,35 @@ test("medhør requires headphones, resets on reload, and route changes stop a ru
   await observeAudio(page);
   await page.goto("./#oevelse/follow");
   await expect(
-    page.getByRole("button", { name: "Medhør", exact: true }),
+    page.getByRole("button", { name: "Voice monitoring", exact: true }),
   ).toBeDisabled();
+  await page.getByRole("checkbox", { name: "I’m wearing headphones" }).check();
   await page
-    .getByRole("checkbox", { name: "Jeg bruger hovedtelefoner" })
-    .check();
-  await page.getByRole("button", { name: "Medhør", exact: true }).click();
+    .getByRole("button", { name: "Voice monitoring", exact: true })
+    .click();
   await page.reload();
   await expect(
-    page.getByRole("checkbox", { name: "Jeg bruger hovedtelefoner" }),
+    page.getByRole("checkbox", { name: "I’m wearing headphones" }),
   ).not.toBeChecked();
   await expect(
-    page.getByRole("button", { name: "Medhør", exact: true }),
+    page.getByRole("button", { name: "Voice monitoring", exact: true }),
   ).toHaveAttribute("aria-pressed", "false");
+  await page.getByRole("checkbox", { name: "I’m wearing headphones" }).check();
   await page
-    .getByRole("checkbox", { name: "Jeg bruger hovedtelefoner" })
-    .check();
-  await page.getByRole("button", { name: "Medhør", exact: true }).click();
-  await page.getByRole("button", { name: "Start og syng med" }).click();
-  await expect(page.locator(".follow-direction")).toContainText("Der er den", {
+    .getByRole("button", { name: "Voice monitoring", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Start singing along" }).click();
+  await expect(page.locator(".follow-direction")).toContainText("There it is", {
     timeout: 8000,
   });
   await page.evaluate(() =>
     navigator.mediaDevices.dispatchEvent(new Event("devicechange")),
   );
   await expect(page.getByRole("alert")).toContainText(
-    "Lydudstyret blev ændret",
+    "Audio equipment changed",
   );
   await expect(
-    page.getByRole("button", { name: "Medhør", exact: true }),
+    page.getByRole("button", { name: "Voice monitoring", exact: true }),
   ).toHaveAttribute("aria-pressed", "false");
   await expect
     .poll(() =>
@@ -436,30 +436,30 @@ test("graded attempts with and without medhør keep the same accuracy and separa
   await synthesizeMic(page);
   await observeAudio(page);
   await page.goto("./#indstillinger");
+  await page.getByRole("checkbox", { name: "I’m wearing headphones" }).check();
   await page
-    .getByRole("checkbox", { name: "Jeg bruger hovedtelefoner" })
-    .check();
-  await page.getByRole("button", { name: "Medhør", exact: true }).click();
+    .getByRole("button", { name: "Voice monitoring", exact: true })
+    .click();
   for (const enabled of [true, false]) {
-    await page.getByRole("link", { name: "Øvelser", exact: true }).click();
+    await page.getByRole("link", { name: "Exercises", exact: true }).click();
     await page.goto("./#oevelse/match");
     if (enabled)
-      await expect(page.locator(".monitor-status")).toContainText("Til");
+      await expect(page.locator(".monitor-status")).toContainText("On");
     else await expect(page.locator(".monitor-status")).toHaveCount(0);
     await page
-      .getByRole("button", { name: "Afspil reference", exact: true })
+      .getByRole("button", { name: "Play reference", exact: true })
       .click();
-    await page.getByRole("button", { name: "Syng nu", exact: true }).click();
+    await page.getByRole("button", { name: "Sing now", exact: true }).click();
     await expect(page.locator(".result")).toBeVisible({ timeout: 10000 });
     expect(
       Number(await page.locator(".score-value strong").textContent()),
     ).toBeGreaterThanOrEqual(98);
-    await page.getByRole("button", { name: "Afslut øvelse" }).click();
-    await page
-      .getByRole("link", { name: "Indstillinger", exact: true })
-      .click();
+    await page.getByRole("button", { name: "Exit exercise" }).click();
+    await page.getByRole("link", { name: "Settings", exact: true }).click();
     if (enabled)
-      await page.getByRole("button", { name: "Medhør", exact: true }).click();
+      await page
+        .getByRole("button", { name: "Voice monitoring", exact: true })
+        .click();
   }
   const attempts = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("klang.history.v1")!),
@@ -472,9 +472,9 @@ test("graded attempts with and without medhør keep the same accuracy and separa
     true,
     false,
   ]);
-  await page.getByRole("link", { name: "Udvikling", exact: true }).click();
+  await page.getByRole("link", { name: "Progress", exact: true }).click();
   await expect(
-    page.getByRole("combobox", { name: "Toneforløb" }).locator("option"),
+    page.getByRole("combobox", { name: "Sequence" }).locator("option"),
   ).toHaveCount(2);
   await expect(page.locator("tbody tr")).toHaveCount(1);
 });

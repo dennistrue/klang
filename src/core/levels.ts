@@ -19,38 +19,38 @@ export type Level = {
 export const LEVELS: Level[] = [
   {
     id: "find",
-    title: "Find dit leje",
-    description: "Find tonen med støtte, og hold den selv.",
+    title: "Find your range",
+    description: "Find the pitch with support, then hold it on your own.",
     exercises: ["guided-hold", "match", "hold"],
   },
   {
     id: "onset",
-    title: "En sikker begyndelse",
-    description: "Find, hold og ram tonen fra første lyd.",
+    title: "A confident beginning",
+    description: "Find, hold and hit the pitch from your first sound.",
     exercises: ["match", "hold", "attack"],
   },
   {
     id: "steps",
-    title: "Små bevægelser",
-    description: "Skift mellem toner, med og uden klaver.",
+    title: "Small movements",
+    description: "Move between notes, with and without piano.",
     exercises: ["guided-small", "small", "attack"],
   },
   {
     id: "jumps",
-    title: "Større spring",
-    description: "Bevar sikkerheden, når afstanden vokser.",
+    title: "Bigger leaps",
+    description: "Stay confident as the distance grows.",
     exercises: ["small", "large", "hold"],
   },
   {
     id: "phrases",
-    title: "Bind tonerne sammen",
-    description: "Gå fra intervaller til små toneforløb.",
+    title: "Join the notes together",
+    description: "Move from intervals to short sequences.",
     exercises: ["guided-three", "three", "small"],
   },
   {
     id: "melodies",
-    title: "Syng melodien",
-    description: "Gengiv hele melodier med din stemme.",
+    title: "Sing the melody",
+    description: "Repeat whole melodies with your voice.",
     exercises: ["guided-melody", "melody", "three"],
   },
 ];
@@ -152,13 +152,14 @@ export function nextLevelTask(
 }
 export function levelFeedback(metrics: Metrics, firstAttempt: boolean) {
   if (!firstAttempt)
-    return "Gentagelsen er fri øvelse. Vælg Næste øvelse for et nyt forløb, der kan tælle med.";
-  if (qualifiesForLevel(metrics)) return "Forløbet er godkendt til niveauet.";
+    return "Repeating is free practice. Choose Next exercise for a new sequence that can count towards progress.";
+  if (qualifiesForLevel(metrics))
+    return "This sequence counts towards the level.";
   const missing = [];
   if (metrics.score < LEVEL_SCORE) missing.push(`mindst ${LEVEL_SCORE} point`);
   if (metrics.coverage < LEVEL_COVERAGE)
-    missing.push("mindst 90 % tonedækning");
+    missing.push("at least 90% pitch coverage");
   if (metrics.accuracyCents === null || metrics.accuracyCents > LEVEL_ACCURACY)
-    missing.push("højst 25 cents afvigelse");
-  return `Ikke godkendt endnu. Målet er ${missing.join(" og ")}.`;
+    missing.push("at most 25 cents of deviation");
+  return `Not passed yet. The goal is ${missing.join(" og ")}.`;
 }

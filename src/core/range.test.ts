@@ -29,11 +29,11 @@ describe("comfortable range measurement", () => {
     expect(result.cents).toBeCloseTo(20);
   });
   it("requires a second of distinct detected voice, not repeated frames", () => {
-    expect(() => measureRangeTone(frames(() => null))).toThrow(/for lidt/);
+    expect(() => measureRangeTone(frames(() => null))).toThrow(/too little/);
     const short = frames((i) => (i >= 10 && i < 29 ? 60 : null));
-    expect(() => measureRangeTone(short)).toThrow(/for lidt/);
+    expect(() => measureRangeTone(short)).toThrow(/too little/);
     expect(() => measureRangeTone([...short, ...short, ...short])).toThrow(
-      /for lidt/,
+      /too little/,
     );
     expect(
       measureRangeTone(frames((i) => (i >= 10 && i < 30 ? 60 : null))).midi,
@@ -41,10 +41,10 @@ describe("comfortable range measurement", () => {
   });
   it("rejects glides and competing pitches instead of inventing an endpoint", () => {
     expect(() => measureRangeTone(frames((i) => 55 + i / 20))).toThrow(
-      /skiftede/,
+      /changed/,
     );
     expect(() => measureRangeTone(frames((i) => (i % 2 ? 55 : 67)))).toThrow(
-      /skiftede/,
+      /changed/,
     );
   });
   it("rejects out-of-range and nonfinite input", () => {
@@ -53,19 +53,19 @@ describe("comfortable range measurement", () => {
     const invalid = [NaN, Infinity, -1, 0].flatMap((hz) =>
       frames(() => 60).map((f) => ({ ...f, hz })),
     );
-    expect(() => measureRangeTone(invalid)).toThrow(/for lidt/);
+    expect(() => measureRangeTone(invalid)).toThrow(/too little/);
     expect(() =>
       measureRangeTone(
         [NaN, -1, 4, Infinity].flatMap((time) =>
           frames(() => 60).map((f) => ({ ...f, time })),
         ),
       ),
-    ).toThrow(/for lidt/);
+    ).toThrow(/too little/);
   });
   it("does not widen a narrow or reversed measured register", () => {
     expect(rangeProblem(55, 62)).toBe("");
-    expect(rangeProblem(55, 61)).toContain("for smalt");
-    expect(rangeProblem(55, 55)).toContain("over den dybe");
-    expect(rangeProblem(60, 55)).toContain("over den dybe");
+    expect(rangeProblem(55, 61)).toContain("too narrow");
+    expect(rangeProblem(55, 55)).toContain("above your low");
+    expect(rangeProblem(60, 55)).toContain("above your low");
   });
 });

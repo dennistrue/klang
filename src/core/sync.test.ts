@@ -73,13 +73,13 @@ it("accepts one missed pulse but rejects silence, insufficient and inconsistent 
   expect(
     measureDelay(recording(48000, [200, 200, 200, 200]), 48000).pulses,
   ).toBe(4);
-  expect(() => measureDelay(recording(48000, []), 48000)).toThrow("tydeligt");
+  expect(() => measureDelay(recording(48000, []), 48000)).toThrow("clearly");
   expect(() => measureDelay(recording(48000, [200, 200, 200]), 48000)).toThrow(
-    "tydeligt",
+    "clearly",
   );
   expect(() =>
     measureDelay(recording(48000, [0, 100, 200, 300, 400]), 48000),
-  ).toThrow("varierede");
+  ).toThrow("varied");
 });
 it("derives input latency only from a physically consistent round trip", () => {
   expect(inputDelay({ roundTripMs: 390, spreadMs: 2, pulses: 5 }, 160)).toBe(
@@ -87,7 +87,7 @@ it("derives input latency only from a physically consistent round trip", () => {
   );
   expect(() =>
     inputDelay({ roundTripMs: 100, spreadMs: 2, pulses: 5 }, 250),
-  ).toThrow("passer ikke");
+  ).toThrow("does not match");
 });
 it("places capture after the heard accompaniment plus input delay without trimming the last note", () => {
   const guided = singingTiming(10, 48000, profile, true),

@@ -101,37 +101,37 @@ export function FollowTone({
         <button
           className="icon-button"
           onClick={onExit}
-          aria-label="Afslut introøvelse"
+          aria-label="Exit warm-up"
         >
           <X size={25} />
         </button>
         <div className="lesson-progress">
           <div className="lesson-meta">
-            <span>Syng med tonen</span>
-            <span>Dit eget tempo</span>
+            <span>Sing along</span>
+            <span>At your own pace</span>
           </div>
         </div>
       </header>
       <main className="lesson-main">
         <div className="lesson-heading">
           <h1 ref={heading} tabIndex={-1}>
-            Syng med tonen
+            Sing along
           </h1>
-          <p>Lyt til klaveret, og find tonen med en rolig “ah”.</p>
+          <p>Listen to the piano and find the note with a relaxed “ah”.</p>
         </div>
         <section
           className={`follow-tuner ${onPitch ? "on-pitch" : ""}`}
-          aria-label="Din pitch i forhold til klavertonen"
+          aria-label="Your pitch compared with the piano note"
         >
           <div className="follow-notes">
             <div>
               <Headphones size={20} />
-              <span>KLAVERET</span>
+              <span>PIANO</span>
               <strong>{noteName(midi)}</strong>
             </div>
             <div>
               <Mic size={20} />
-              <span>DIN STEMME</span>
+              <span>YOUR VOICE</span>
               <strong>{frame?.hz ? noteName(hzToMidi(frame.hz)) : "—"}</strong>
             </div>
           </div>
@@ -140,8 +140,8 @@ export function FollowTone({
             role="img"
             aria-label={
               cents === null
-                ? "Ingen stemme registreret"
-                : `${Math.round(cents)} cents fra måltonen`
+                ? "No voice detected"
+                : `${Math.round(cents)} cents from the target`
             }
           >
             <div className="tuning-zone" />
@@ -156,28 +156,28 @@ export function FollowTone({
             )}
           </div>
           <div className="tuning-labels">
-            <span>For lavt</span>
-            <span>På tonen</span>
-            <span>For højt</span>
+            <span>Too low</span>
+            <span>In tune</span>
+            <span>Too high</span>
           </div>
           <p className="follow-direction">
             {phase === "ready"
-              ? "Lyt, syng og justér i ro og mag"
+              ? "Listen, sing and adjust at your own pace"
               : phase === "loading"
-                ? "Gør mikrofonen og klaveret klar …"
+                ? "Getting the microphone and piano ready …"
                 : cents === null
-                  ? "Syng en tydelig “ah”"
+                  ? "Sing a clear “ah”"
                   : onPitch
-                    ? "Der er den. Bliv her lidt."
+                    ? "There it is. Stay here a little."
                     : cents > 0
-                      ? "Prøv at synge lidt dybere"
-                      : "Prøv at synge lidt lysere"}
+                      ? "Try singing a little lower"
+                      : "Try singing a little higher"}
           </p>
-          <div className="follow-tone-picker" aria-label="Vælg klavertone">
+          <div className="follow-tone-picker" aria-label="Choose a piano note">
             {tones.map((tone, i) => (
               <button
                 key={tone}
-                aria-label={`Vælg tonen ${noteName(tone)}`}
+                aria-label={`Choose the note ${noteName(tone)}`}
                 aria-pressed={i === index}
                 disabled={changing || phase === "loading"}
                 onClick={() => choose(i)}
@@ -193,11 +193,11 @@ export function FollowTone({
                 disabled={!monitoring.headphones}
                 onClick={start}
               >
-                <Play size={18} /> Start og syng med
+                <Play size={18} /> Start singing along
               </button>
             ) : (
               <button className="secondary full" onClick={stop}>
-                <Square size={18} /> Stop tonen
+                <Square size={18} /> Stop the note
               </button>
             )}
           </div>
@@ -205,7 +205,7 @@ export function FollowTone({
         <MicrophoneStatus name={microphone} />
         <div className="follow-info">
           <Headphones size={20} />
-          <p>Brug hovedtelefoner, så klaveret ikke måles som din stemme.</p>
+          <p>Use headphones so the piano is not measured as your voice.</p>
         </div>
         <MonitoringControls compact />
         <MicrophoneGuide />
@@ -217,7 +217,7 @@ export function FollowTone({
       </main>
       <footer className="lesson-footer">
         <button className="text-button" onClick={onNext}>
-          Klar til at finde tonen selv <ArrowRight size={17} />
+          Ready to find the note yourself <ArrowRight size={17} />
         </button>
       </footer>
     </div>

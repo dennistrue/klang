@@ -1,7 +1,7 @@
 import type { ReactNode, SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement> & { size?: number };
-/** Original Sonra control symbols, drawn on a 28-unit grid. */
+/** Original Pitch Story control symbols, drawn on a 28-unit grid. */
 function symbol(name: string, drawing: ReactNode) {
   function Icon({
     size = 24,
@@ -23,14 +23,14 @@ function symbol(name: string, drawing: ReactNode) {
         aria-hidden={label ? undefined : true}
         role={label ? "img" : undefined}
         aria-label={label}
-        data-sonra-icon={name}
+        data-pitch-story-icon={name}
         {...props}
       >
         {drawing}
       </svg>
     );
   }
-  Icon.displayName = `Sonra${name}`;
+  Icon.displayName = `PitchStory${name}`;
   return Icon;
 }
 export const ArrowRight = symbol("forward", <path d="M5 14h17m-6-6 6 6-6 6" />);

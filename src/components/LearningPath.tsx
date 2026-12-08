@@ -36,17 +36,17 @@ export function LearningPath({
     <section className="path-page page-enter">
       <div className="page-heading">
         <div>
-          <h1>Din vej til tonen.</h1>
+          <h1>Your path to pitch.</h1>
           <p>
-            {finished} af {LEVELS.length} niveauer bestået ·{" "}
-            {noteName(range.low)}–{noteName(range.high)}
+            {finished} of {LEVELS.length} levels passed · {noteName(range.low)}–
+            {noteName(range.high)}
           </p>
         </div>
       </div>
       <div
         className="path-overview"
         role="progressbar"
-        aria-label="Beståede niveauer"
+        aria-label="Completed levels"
         aria-valuemin={0}
         aria-valuemax={LEVELS.length}
         aria-valuenow={finished}
@@ -57,13 +57,12 @@ export function LearningPath({
       </div>
       {requestedLevel && (
         <p className="notice" role="status">
-          Gennemfør de tidligere niveauer for at åbne dette.
+          Complete the earlier levels to unlock this one.
         </p>
       )}
       {current < 0 && (
         <p className="path-complete">
-          Alle niveauer er bestået. Træn dem igen, eller vælg frit blandt
-          øvelserne.
+          All levels are complete. Revisit them or choose any exercise.
         </p>
       )}
       <ol className="learning-path">
@@ -90,8 +89,8 @@ export function LearningPath({
               <div className="path-content">
                 <div className="path-title">
                   <span>
-                    Niveau {index + 1}
-                    {p.passed ? " · Bestået" : active ? " · Du er her" : ""}
+                    Level {index + 1}
+                    {p.passed ? " · Complete" : active ? " · You are here" : ""}
                   </span>
                   <h2>{level.title}</h2>
                 </div>
@@ -104,7 +103,7 @@ export function LearningPath({
                           <span>{exerciseById(id).title}</span>
                           <span
                             role="img"
-                            aria-label={`${Math.min(REQUIRED_PASSES, p.passes[id].size)} af ${REQUIRED_PASSES} godkendt`}
+                            aria-label={`${Math.min(REQUIRED_PASSES, p.passes[id].size)} of ${REQUIRED_PASSES} godkendt`}
                           >
                             {Array.from({ length: REQUIRED_PASSES }, (_, i) => (
                               <i
@@ -117,16 +116,16 @@ export function LearningPath({
                       ))}
                     </ul>
                     <p className="level-target">
-                      80 point · 90 % dækning · højst 25 cents
+                      80 points · 90% coverage · at most 25 cents
                     </p>
                     <a className="primary full" href={`#niveau/${level.id}`}>
                       {p.completed
-                        ? `Fortsæt niveau ${index + 1}`
-                        : `Start niveau ${index + 1}`}{" "}
+                        ? `Continue level ${index + 1}`
+                        : `Start level ${index + 1}`}{" "}
                       <ArrowRight size={17} />
                     </a>
                     <span className="level-progress-caption">
-                      {p.completed} af {p.total} forløb godkendt
+                      {p.completed} of {p.total} sequences passed
                     </span>
                   </>
                 )}
@@ -135,7 +134,7 @@ export function LearningPath({
                     className="text-button path-revisit"
                     href={`#niveau/${level.id}`}
                   >
-                    Træn niveauet igen <ArrowRight size={14} />
+                    Practise this level again <ArrowRight size={14} />
                   </a>
                 )}
               </div>
@@ -144,27 +143,26 @@ export function LearningPath({
         })}
       </ol>
       <details className="help-details level-rules">
-        <summary>Sådan består du et niveau</summary>
+        <summary>How to complete a level</summary>
         <div>
           <p>
-            To forskellige, nye forløb i hver af niveauets tre øvelsestyper.
-            Hvert forløb kræver mindst 80 point, mindst 90 % tonedækning og
-            højst 25 cents gennemsnitlig afvigelse.
+            Two different new sequences in each of the level’s three exercise
+            types. Each sequence requires at least 80 points, 90% pitch coverage
+            and at most 25 cents of average deviation.
           </p>
           <p>
-            Kun dit første gennemførte forsøg på de nye toner kan tælle. Prøv
-            igen er fri øvelse; Næste øvelse giver nye toner. Dine godkendte
-            forløb gemmes undervejs.
+            Only your first completed attempt at new notes can count. Try again
+            is free practice; Next exercise gives you new notes. Passed
+            sequences are saved as you go.
           </p>
           <p>
-            Fremdriften hører til dit valgte register. Skifter du register,
-            vises fremdriften for det register. Klaverstøtte kræver
-            hovedtelefoner.
+            Progress belongs to your selected vocal range. Changing your range
+            shows progress for that range. Piano support requires headphones.
           </p>
         </div>
       </details>
       <a className="path-free-link" href="#oevelser">
-        Vælg frit blandt alle øvelser <ArrowRight size={16} />
+        Choose any exercise <ArrowRight size={16} />
       </a>
     </section>
   );

@@ -1,43 +1,46 @@
-# Sonra: visuel retning
+# Pitch Story
 
-Sonra skal gøre det let at begynde, bevare fokus på stemmen under træning og vise fremskridt uden belønningsstøj. Retningen er inspireret af Duolingos tydelige næste skridt, genkendelige øvelsesikoner og synlige mestring. Ingen maskot, liv, valuta eller sociale ranglister.
+A playful, quietly crafted singing journey. Practice is a story you build one note at a time: an inviting illustrated world for exploration, a clear next step, and an uncluttered stage for listening and singing. The interface is English throughout, including help, microphone guidance, calibration, accessibility labels and results.
 
-## Identitet og original grafik
+## Identity
 
-Sonra er et kort navn med association til sonoritet og stemmen. Logoets to bånd danner et S: reference og stemme mødes. Både symbolet og det geometriske ordmærke er egne SVG-kurver, ikke en font eller et biblioteksikon. Et S i lavendel og varmt papir på indigo bruges som appikon.
+The apricot note explorer is the brand character. Its curved flag suggests motion and its simple face stays readable as a home-screen icon. `public/pitch-story-mark.svg` is the canonical vector adaptation of the Imagegen concept. `Brand.tsx` pairs it with an italic Fraunces wordmark and a hand-drawn underline. The character is welcoming rather than a reward mechanic; it does not interrupt singing.
 
-Alle ikoner er specialtegnede. `src/components/SkillIcon.tsx` indeholder 12 øvelsessymboler på et 64-enheders lærred: overlappende toner, en udstrakt tone, en direkte ansats, små/store spring, tre/fem toner, fire klavervarianter og fri opvarmning. Ovale nodehoveder, brede tonebånd og lyse detaljer er fælles. Klavervarianterne viser antal toner. Små kontroller og de fire navigationsikoner tegnes separat på et 28-enheders lærred i `Icons.tsx`, så detaljer ikke blot nedskaleres til utydelighed. Ingen ekstern ikonpakke anvendes.
+Imagegen developed three directions: an illustrated singing journey, a tactile music studio, and small musical worlds. The singing journey was selected and developed into the actual home illustration, exercise illustrations and path landscapes. These are production assets, not screenshots pretending to be implemented UI.
 
-Det samme øvelsessymbol følger brugeren fra bibliotek til sti, introduktion og resultater. Haloen og det særskilte flueben viser mestring; selve øvelsesikonet indeholder ingen bestået-markør. Låste trin dæmpes, men beholder deres silhuet. Pynt i dagens træning viser reference og stemme, der nærmer sig samme tone.
+All illustrated path artwork comes from Imagegen:
 
-`Brand.tsx` er kilde til logoet. `node scripts/build-brand.mjs` regenererer SVG og præcise PNG-størrelser på 180, 192 og 512 px via Chromium. Appikonets grafik holdes inden for den maskérbare sikre cirkel. Gamle ikon-URL'er leverer også det nye mærke. Eksisterende repository-adresse, manifest-startadresse og `klang.*`-lagringsnøgler bevares, så navneskiftet ikke opdeler træningshistorikken. iOS kan beholde navn/ikon på en allerede tilføjet genvej; man skal ikke slette webstedsdata for at opdatere designet.
+- `public/art/pitch-story-journey.webp`: the home-screen landscape and note explorer.
+- `public/art/pitch-story-skills.webp`: six transparent illustrations in a 3 × 2 atlas: pitch matching, steady notes, clean onsets, intervals, melodies and piano support.
+- `public/art/pitch-story-worlds.webp`: three vertical landscapes in a 3 × 1 atlas, with winding paths, meadow arches, a bridge and a small hill village.
 
-## Hierarki
+`SkillIcon.tsx` displays the generated atlas in CSS, consistently across the path, library, session introduction and results. The same skill illustration returns at higher levels. `Trail.tsx` overlays the real exercise buttons on the generated path landscapes. Halos, level numbers, locks, completion checks and focus states remain live, accessible UI driven by actual progress; they are not baked into an illustration. See [artwork provenance](docs/pitch-story-artwork.md).
 
-- **I dag:** én tydelig startknap til cirka ti minutters træning. Dagens miks og forklaringen på valget ligger nedenunder; støtteøvelser kan vælges med hovedtelefoner.
-- **Sti:** en snoet rute med tilbagevendende færdigheder på stigende niveauer. Hver node har et fast ikon, niveau og en halo med tre godkendelser. Det aktuelle trin markeres med “Du er her”. Detaljer åbnes i et panel, så selve stien er enkel.
-- **Øvelser:** alle øvelsestyper er frit tilgængelige. Randomisering er standard og kræver ikke et valg mellem træningsformer.
-- **Spil:** ét samlet pas og én stor tonebane. Reference, forberedelse og sang foregår automatisk; kun pause og afslut er synlige handlinger. Banens position er stabil gennem faserne.
-- **Resultat:** gennemsnit og de enkelte præstationer, med lokal genafspilning. Underliggende målinger og længere udvikling findes i historikken.
+`node scripts/build-brand.mjs` regenerates the app-icon SVG and PNGs at 180, 192 and 512 px. Earlier icon URLs also serve the new character. The repository URL, manifest scope/start URL, exercise identifiers and `klang.*` storage keys stay stable. Existing history is preserved. Cached daily-plan explanations are translated without changing task IDs, notes or completion credit.
 
-## Farve og form
+## Visual system
 
-Baggrunden er mørk indigo `#181c2a`; indholdsflader `#23293b`. Lys tekst `#f1f2fa` og sekundær tekst `#b6bfd5`. Primære knapper er lavendel `#b5a2f1` med mørk tekst. Farvefamilier genbruges på sti, øvelsesliste og tonebane: lilla præcision, blå stabilitet, koral ansats, grønne intervaller, rosa melodier og gylden klaverstøtte. Stemmen tegnes mintgrøn, og etiketter/former supplerer farven.
+- **Paper world:** warm ivory `#fff8ee`, plum text `#4a293b`, apricot actions `#f0a27e`, sage progress, buttery paths and soft skill colours.
+- **Singing stage:** warm dark plum `#211c2b`, cream text and apricot actions. Coloured target notes stay distinct from the mint live-voice trace. Decorative landscapes do not appear in the pitch lane.
+- **Typography:** Fraunces for the wordmark and expressive headings; DM Sans and Manrope for controls, guidance and measurements. Fonts are local, licensed through their Fontsource packages and cached offline.
+- **Shape:** soft asymmetry, rounded controls, subtle solid bottom edges and plenty of space. No ornamental dashboard panels around the singing lane.
 
-Manrope og DM Sans er lokale skrifttyper. Store afrundede primærknapper og diskrete bundkanter giver taktilitet. På stien må øvelsesknapperne være mere legende; selve spillet er åbent uden ydre kort. Farvede elementer har hver en konkret rolle, og hjælp ligger i fold-ud-sektioner.
+`src/story.css` holds the identity layer; `journey.css` provides path/session layout and `styles.css` provides base and older lesson styles. The browser theme colour follows the paper or stage route. Reduced-motion preferences are respected. Audio timing and scoring never depend on CSS animation.
 
-Aktuelle designregler findes i `src/journey.css`; ældre komponenters basisregler findes i `src/styles.css`. PWA-temafarven følger baggrunden. Systemets mikrofontilladelse og eventuel Bluetooth-rute styres fortsat af browser/iOS.
+## Screens
 
-## Kontrolpunkter
+**Today:** one clear action for approximately ten minutes of adaptive practice. The illustration introduces the world, then makes room for today's focus and the next step. Piano support is optional and requires headphones.
 
-Kontrollér 320, 390 og 1440 px, tekstkontrast, synligt tastaturfokus og dialognavigation. Dekorativ animation skal respektere reduceret bevægelse. Spillets tidslinje følger lydkonteksten; CSS-animation må aldrig bestemme, hvornår en tone scores.
+**Path:** eighteen existing skill steps grouped into three visual chapters: First notes, Notes in motion, Your own melody. The chapters add structure without resetting the curriculum or changing unlock requirements. A skill returns at increasing difficulty, with three halo segments recording completed sequences. Details open in an accessible panel.
 
-Screenshots af sang og resultater i designgalleriet bruger syntetisk mikrofoninput. De viser den implementerede grænseflade og er ikke brugerens træningsdata. Fysisk iPhone-/Bluetooth-afprøvning er separat fra browserkontrollen.
+**Exercises:** every exercise remains freely available. The generated skill illustrations match the path; level labels explain differences within a family. Each practice session contains five varied sequences.
 
-## Referencer
+**Practice:** one continuous listen → prepare → sing sequence. The large lane is the main focus. Monitoring, Bluetooth sync and no-visual practice remain available.
 
-- [Duolingo: Introducing the new learning path](https://blog.duolingo.com/new-duolingo-home-screen-design/): synligt næste skridt og færdigheder, der vender tilbage.
-- Duolingos officielle App Store-skærme: øvelsesidentitet, mestring omkring hvert trin og prioritering på mobilen.
-- [Apple Fitness+](https://www.apple.com/apple-fitness-plus/): fokuseret træning og opsamling efter et pas.
+**Results:** scores, relevant measurements and temporary local playback. Self-assessment can precede objective results. Progress is kept separate when the measurement context differs.
 
-Se også [det samlede produktbrief](docs/next-direction.md).
+## Verification
+
+Check 320, 390, 768 and 1440 px, keyboard focus, dialog navigation, paper/stage theme switching and offline artwork/font decoding. Existing audio, scoring, progress and safe PWA-update tests continue to apply. Browser audio tests use synthetic microphone input; physical iPhone and Bluetooth testing is separate.
+
+The generated images are optimised to WebP without changing their artwork. Original PNGs are kept in the development workspace. The service worker precaches all artwork, fonts and piano samples.

@@ -14,6 +14,22 @@ import { sequenceName } from "./practice";
 import { SCORING_VERSION } from "./scoring";
 import { sessionTimeline } from "./session";
 
+// Translate cached explanations without regenerating notes or changing progress IDs.
+const legacyReasons: Record<string, string> = {
+  "Find ind i stemmen med klaveret. Resultaterne tæller på stien.":
+    "Warm up your voice with the piano. Results count on the path.",
+  "Byg videre på dit klaverniveau med nye toner.":
+    "Build on your piano level with new notes.",
+  "Find ind i stemmen.": "Ease into your voice.",
+  "Giv tonen ro.": "Give the note some calm.",
+  "Øv en sikker start.": "Practise a confident start.",
+  "Ekstra plads til det, der er sværest lige nu.":
+    "Extra room for what feels hardest right now.",
+  "Lær dine styrker at kende.": "Discover your strengths.",
+  "Dit næste skridt på stien.": "Your next step along the path.",
+  "Variation holder færdigheden frisk.": "Variety keeps the skill fresh.",
+  "Variation mellem færdighederne.": "Variety across your skills.",
+};
 export const PLAN_VERSION = 2;
 export type SessionTask = {
   id: string;
@@ -175,30 +191,30 @@ export function makeDailyPlan(
       chosen = nextSupported!;
       reason =
         block === 0
-          ? "Find ind i stemmen med klaveret. Resultaterne tæller på stien."
-          : "Byg videre på dit klaverniveau med nye toner.";
+          ? "Warm up your voice with the piano. Results count on the path."
+          : "Build on your piano level with new notes.";
     } else if (block < introduction) {
       const family = ["match", "hold", "attack"][block - (headphones ? 1 : 0)];
       chosen = eligible.filter((s) => s.family === family).at(-1)!;
       reason =
         family === "match"
-          ? "Find ind i stemmen."
+          ? "Ease into your voice."
           : family === "hold"
-            ? "Giv tonen ro."
-            : "Øv en sikker start.";
+            ? "Give the note some calm."
+            : "Practise a confident start.";
     } else if (block % 4 === 3 || block % 4 === 1) {
       chosen = weakest;
       reason =
         recentFor(chosen).length >= 3
-          ? "Ekstra plads til det, der er sværest lige nu."
-          : "Lær dine styrker at kende.";
+          ? "Extra room for what feels hardest right now."
+          : "Discover your strengths.";
     } else if (block % 4 === 2) {
       chosen = current;
-      reason = "Dit næste skridt på stien.";
+      reason = "Your next step along the path.";
     } else {
       const pool = eligible.filter((s) => s.id !== plan.tasks.at(-1)?.step);
       chosen = pool[Math.floor(random() * pool.length)] || current;
-      reason = "Variation holder færdigheden frisk.";
+      reason = "Variety keeps the skill fresh.";
     }
     // Break up repeated blocks while keeping the selected focus in the mix.
     if (
@@ -207,7 +223,7 @@ export function makeDailyPlan(
       !(block >= introduction && (block % 4 === 3 || block % 4 === 1))
     ) {
       chosen = eligible.find((s) => s.family !== chosen.family) || chosen;
-      reason = "Variation mellem færdighederne.";
+      reason = "Variety across your skills.";
     }
     const before = plan.tasks.length;
     addBlock(plan, chosen, history, reason, random);
@@ -281,7 +297,13 @@ export function dailyPlan(
       (saved.version === PLAN_VERSION ||
         completedTasks(saved, history).size > 0)
     )
-      return saved;
+      return {
+        ...saved,
+        tasks: saved.tasks.map((task) => ({
+          ...task,
+          reason: legacyReasons[task.reason] || task.reason,
+        })),
+      };
   } catch {
     /* Invalid cache may be regenerated; history is separate. */
   }

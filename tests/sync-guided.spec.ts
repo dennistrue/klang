@@ -62,10 +62,8 @@ test("calibration previews both audio modes, measures real loopback, persists an
   await acousticLoopback(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./#indstillinger");
-  await page.getByRole("link", { name: "Kalibrér hovedtelefoner" }).click();
-  await page
-    .getByRole("slider", { name: "Forsinkelse ved lytning" })
-    .fill("280");
+  await page.getByRole("link", { name: "Calibrate headphones" }).click();
+  await page.getByRole("slider", { name: "Listening delay" }).fill("280");
   // Observe the brief flash directly: polling can skip a whole 112 ms pulse.
   await page.locator(".sync-pulse").evaluate((el) => {
     new MutationObserver(() => {
@@ -73,7 +71,7 @@ test("calibration previews both audio modes, measures real loopback, persists an
         (el as HTMLElement).dataset.flashSeen = "yes";
     }).observe(el, { attributes: true, attributeFilter: ["class"] });
   });
-  await page.getByRole("button", { name: "Start lydtest" }).click();
+  await page.getByRole("button", { name: "Start audio test" }).click();
   await expect(page.locator(".sync-pulse")).toHaveAttribute(
     "data-flash-seen",
     "yes",
@@ -84,18 +82,18 @@ test("calibration previews both audio modes, measures real loopback, persists an
       () => (window as unknown as { requests: number }).requests,
     ),
   ).toBe(0);
-  await page.getByRole("button", { name: "Næste trin" }).click();
-  await page
-    .getByRole("slider", { name: "Forsinkelse under sang" })
-    .fill("160");
-  await page.getByRole("button", { name: "Start lydtest" }).click();
+  await page.getByRole("button", { name: "Next step" }).click();
+  await page.getByRole("slider", { name: "Singing delay" }).fill("160");
+  await page.getByRole("button", { name: "Start audio test" }).click();
   await expect
     .poll(() =>
       page.evaluate(() => (window as unknown as { requests: number }).requests),
     )
     .toBe(1);
-  await page.getByRole("button", { name: "Næste trin" }).click();
-  await page.getByRole("button", { name: "Mål med fem testlyde" }).click();
+  await page.getByRole("button", { name: "Next step" }).click();
+  await page
+    .getByRole("button", { name: "Measure with five test sounds" })
+    .click();
   await expect(page.locator(".sync-result")).toBeVisible({ timeout: 11000 });
   await page.screenshot({
     path: "test-results/sync-mobile.png",
@@ -103,10 +101,10 @@ test("calibration previews both audio modes, measures real loopback, persists an
     animations: "disabled",
   });
   await page
-    .getByRole("button", { name: "Gem kalibrering", exact: true })
+    .getByRole("button", { name: "Save calibration", exact: true })
     .click();
   await expect(page.locator(".sync-summary")).toContainText(
-    "Kalibrering aktiv",
+    "Calibration active",
   );
   const saved = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("klang.sync.v1")!),
@@ -121,17 +119,15 @@ test("calibration previews both audio modes, measures real loopback, persists an
   ).toBeNull();
   await page.reload();
   await expect(page.locator(".sync-summary")).toContainText(
-    "Kalibrering aktiv",
+    "Calibration active",
   );
   await page.evaluate(() =>
     navigator.mediaDevices.dispatchEvent(new Event("devicechange")),
   );
+  await expect(page.locator(".sync-summary")).toContainText("Calibration off");
+  await page.getByRole("button", { name: "Use saved calibration" }).click();
   await expect(page.locator(".sync-summary")).toContainText(
-    "Kalibrering slået fra",
-  );
-  await page.getByRole("button", { name: "Brug gemt kalibrering" }).click();
-  await expect(page.locator(".sync-summary")).toContainText(
-    "Kalibrering aktiv",
+    "Calibration active",
   );
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 844 });
@@ -149,20 +145,27 @@ test("a failed or cancelled microphone calibration cannot invent or save an inpu
   test.setTimeout(25000);
   await synthesizeMic(page, 277.18);
   await page.goto("./#synk");
-  await page.getByRole("button", { name: "Næste trin" }).click();
-  await page.getByRole("button", { name: "Næste trin" }).click();
-  await page.getByRole("button", { name: "Mål med fem testlyde" }).click();
-  await expect(page.getByRole("alert")).toContainText("ikke høre testlydene", {
-    timeout: 11000,
-  });
+  await page.getByRole("button", { name: "Next step" }).click();
+  await page.getByRole("button", { name: "Next step" }).click();
+  await page
+    .getByRole("button", { name: "Measure with five test sounds" })
+    .click();
+  await expect(page.getByRole("alert")).toContainText(
+    "not hear the test sounds",
+    {
+      timeout: 11000,
+    },
+  );
   expect(
     await page.evaluate(() => localStorage.getItem("klang.sync.v1")),
   ).toBeNull();
   await expect(
-    page.getByRole("button", { name: "Gem kun lydsynk" }),
+    page.getByRole("button", { name: "Save audio sync only" }),
   ).toBeEnabled();
-  await page.getByRole("button", { name: "Mål med fem testlyde" }).click();
-  await page.getByRole("button", { name: "Afslut kalibrering" }).click();
+  await page
+    .getByRole("button", { name: "Measure with five test sounds" })
+    .click();
+  await page.getByRole("button", { name: "Exit calibration" }).click();
   await expect
     .poll(() =>
       page.evaluate(
@@ -290,19 +293,19 @@ test("guided singing uses simultaneous piano and compensation recovers a delayed
     await delayedSinger(page, enabled);
     await page.goto(test.info().project.use.baseURL + "#oevelse/guided-small");
     await page
-      .getByRole("button", { name: "Afspil reference", exact: true })
+      .getByRole("button", { name: "Play reference", exact: true })
       .click();
     await expect(
-      page.getByRole("button", { name: "Syng med klaveret", exact: true }),
+      page.getByRole("button", { name: "Sing with the piano", exact: true }),
     ).toBeVisible({ timeout: 8000 });
     await expect(
-      page.getByRole("button", { name: "Syng med klaveret", exact: true }),
+      page.getByRole("button", { name: "Sing with the piano", exact: true }),
     ).toBeDisabled();
     await page
-      .getByRole("checkbox", { name: "Jeg bruger hovedtelefoner" })
+      .getByRole("checkbox", { name: "I’m wearing headphones" })
       .check();
     await page
-      .getByRole("button", { name: "Syng med klaveret", exact: true })
+      .getByRole("button", { name: "Sing with the piano", exact: true })
       .click();
     await expect(page.locator(".result")).toBeVisible({ timeout: 12000 });
     const attempt = await page.evaluate(
@@ -383,7 +386,7 @@ test("reference visual arrival uses the playback calibration instead of the sche
     }).observe(el, { attributes: true, subtree: true });
   });
   await page
-    .getByRole("button", { name: "Afspil reference", exact: true })
+    .getByRole("button", { name: "Play reference", exact: true })
     .click();
   await expect
     .poll(() =>
@@ -398,7 +401,7 @@ test("reference visual arrival uses the playback calibration instead of the sche
   await page.evaluate(() =>
     navigator.mediaDevices.dispatchEvent(new Event("devicechange")),
   );
-  await expect(page.getByRole("alert")).toContainText("ændret");
+  await expect(page.getByRole("alert")).toContainText("changed");
   expect(
     await page.evaluate(
       () => JSON.parse(localStorage.getItem("klang.sync.v1")!).enabled,

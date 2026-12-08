@@ -2,23 +2,23 @@ import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { synthesizeMic, fixedRoundOrder } from "./helpers";
 test.beforeEach(async ({ page }) => fixedRoundOrder(page));
-async function choose(page: Page, title = "Find en tone") {
+async function choose(page: Page, title = "Find a note") {
   await page.goto("./#oevelser");
   // Existing lesson URLs retain compatibility for saved bookmarks and audio regressions.
   const ids: Record<string, string> = {
-    "Find en tone": "match",
-    "Hold tonen": "hold",
-    "Ram tonen direkte": "attack",
-    "En lille melodi": "melody",
+    "Find a note": "match",
+    "Hold steady": "hold",
+    "Hit the note directly": "attack",
+    "A little melody": "melody",
   };
   await page.goto(`./#oevelse/${ids[title]}`);
 }
 async function listen(page: Page) {
   await page
-    .getByRole("button", { name: "Afspil reference", exact: true })
+    .getByRole("button", { name: "Play reference", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Nu er det din tur" }),
+    page.getByRole("heading", { name: "Now it’s your turn" }),
   ).toBeVisible({ timeout: 8000 });
 }
 async function assertFits(page: Page) {
@@ -33,14 +33,16 @@ test("exercise menu, dedicated lesson and persistent register at mobile sizes", 
   page,
 }) => {
   await page.goto("./#oevelser");
-  await expect(page.getByRole("heading", { name: "Træn frit." })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Make it your own." }),
+  ).toBeVisible();
   await expect(page.locator(".exercise-option")).toHaveCount(12);
   await expect(
     page.getByRole("link", { name: /Se Klang i aktion/ }),
   ).toHaveCount(0);
   await page.goto("./#demo");
   await expect(
-    page.getByRole("heading", { name: "Træn frit.", exact: true }),
+    page.getByRole("heading", { name: "Make it your own.", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Start demo", exact: true }),
@@ -56,23 +58,23 @@ test("exercise menu, dedicated lesson and persistent register at mobile sizes", 
     animations: "disabled",
   });
   await page
-    .getByRole("button", { name: "Vælg En lille melodi", exact: true })
+    .getByRole("button", { name: "Choose A little melody", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Melodier · niveau 2" }),
+    page.getByRole("heading", { name: "Melodies · level 2" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Start passet", exact: true }),
+    page.getByRole("button", { name: "Start session", exact: true }),
   ).toBeVisible();
   await expect(page.getByRole("navigation")).toHaveCount(0);
-  await page.getByRole("button", { name: "Afslut passet" }).click();
+  await page.getByRole("button", { name: "Exit session" }).click();
   await page.locator(".mobile-header .range-chip").click();
-  await page.getByRole("button", { name: /Lyst C4–C5/ }).click();
+  await page.getByRole("button", { name: /High C4–C5/ }).click();
   await page.reload();
   await expect(
-    page.getByRole("button", { name: /Lyst C4–C5/ }),
+    page.getByRole("button", { name: /High C4–C5/ }),
   ).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("link", { name: "Øvelser", exact: true }).click();
+  await page.getByRole("link", { name: "Exercises", exact: true }).click();
   await expect(page.locator(".mobile-header .range-chip")).toContainText(
     "C4–C5",
   );
@@ -89,7 +91,7 @@ test("legacy lesson URLs retain real audio scoring and replay", async ({
     fullPage: true,
     animations: "disabled",
   });
-  await expect(page.getByRole("button", { name: "Syng nu" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Sing now" })).toHaveCount(0);
   await listen(page);
   await page.screenshot({
     path: "test-results/ready-mobile.png",
@@ -97,12 +99,12 @@ test("legacy lesson URLs retain real audio scoring and replay", async ({
     animations: "disabled",
   });
   await expect(
-    page.getByRole("button", { name: "Afspil reference" }),
+    page.getByRole("button", { name: "Play reference" }),
   ).toHaveCount(0);
-  await page.getByRole("button", { name: "Syng nu", exact: true }).click();
+  await page.getByRole("button", { name: "Sing now", exact: true }).click();
   await expect(page.locator(".countdown")).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Lad stemmen finde tonen" }),
+    page.getByRole("heading", { name: "Let your voice find the note" }),
   ).toBeVisible({ timeout: 6000 });
   // Capturing the live screen can stall the renderer and create missing audio bins.
   // Capture the result after timing-sensitive pitch collection has finished instead.
@@ -118,28 +120,28 @@ test("legacy lesson URLs retain real audio scoring and replay", async ({
   await expect(page.locator(".result-metrics")).not.toBeVisible();
   await page.locator(".attempt-detail > summary").click();
   await expect(page.locator(".result-metrics")).toBeVisible();
-  await expect(page.locator(".result-metrics")).toContainText("Tonedækning");
+  await expect(page.locator(".result-metrics")).toContainText("Coverage");
   await page.locator(".attempt-detail > summary").click();
-  await page.getByRole("button", { name: "Prøv igen" }).click();
+  await page.getByRole("button", { name: "Try again" }).click();
   await expect(
-    page.getByRole("heading", { name: "Lyt til tonen" }),
+    page.getByRole("heading", { name: "Listen to the note" }),
   ).toBeVisible();
   await expect(page.locator(".result")).toHaveCount(0);
   await listen(page);
-  await page.getByRole("button", { name: "Syng nu", exact: true }).click();
+  await page.getByRole("button", { name: "Sing now", exact: true }).click();
   await expect(page.locator(".result")).toBeVisible({ timeout: 10000 });
   await expect(page.locator(".result-badge")).toContainText(
-    /siden sidst|bedste score/,
+    /since last time|best score/,
   );
-  await page.getByRole("button", { name: "Næste forløb" }).click();
-  await expect(page.locator(".lesson-meta")).toContainText("Forløb 2 af 5");
+  await page.getByRole("button", { name: "Next sequence" }).click();
+  await expect(page.locator(".lesson-meta")).toContainText("Sequence 2 of 5");
   await expect(
-    page.getByRole("heading", { name: "Lyt til tonen" }),
+    page.getByRole("heading", { name: "Listen to the note" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Afslut øvelse" }).click();
-  await page.getByRole("link", { name: "Udvikling", exact: true }).click();
+  await page.getByRole("button", { name: "Exit exercise" }).click();
+  await page.getByRole("link", { name: "Progress", exact: true }).click();
   await page
-    .getByRole("combobox", { name: "Øvelse", exact: true })
+    .getByRole("combobox", { name: "Exercise", exact: true })
     .selectOption("match");
   await expect(page.locator("tbody tr")).toHaveCount(2);
 });
@@ -153,12 +155,12 @@ test("microphone rejection stays recoverable", async ({ page }) => {
   );
   await choose(page);
   await listen(page);
-  await page.getByRole("button", { name: "Syng nu", exact: true }).click();
+  await page.getByRole("button", { name: "Sing now", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText(
-    "Mikrofonadgang er blokeret",
+    "Microphone access is blocked",
   );
   await expect(
-    page.getByRole("button", { name: "Afspil reference" }),
+    page.getByRole("button", { name: "Play reference" }),
   ).toBeEnabled();
   expect(
     await page.evaluate(() => localStorage.getItem("klang.history.v1")),
@@ -170,11 +172,11 @@ test("stop and browser back release the microphone without saving incomplete att
   await synthesizeMic(page);
   await choose(page);
   await listen(page);
-  await page.getByRole("button", { name: "Syng nu", exact: true }).click();
+  await page.getByRole("button", { name: "Sing now", exact: true }).click();
   await expect(page.locator(".countdown")).toBeVisible();
-  await page.getByRole("button", { name: "Stop forsøget" }).click();
+  await page.getByRole("button", { name: "Stop attempt" }).click();
   await expect(
-    page.getByRole("heading", { name: "Lyt til tonen" }),
+    page.getByRole("heading", { name: "Listen to the note" }),
   ).toBeVisible();
   expect(
     await page.evaluate(
@@ -182,7 +184,7 @@ test("stop and browser back release the microphone without saving incomplete att
     ),
   ).toBe(1);
   await listen(page);
-  await page.getByRole("button", { name: "Syng nu", exact: true }).click();
+  await page.getByRole("button", { name: "Sing now", exact: true }).click();
   await expect(page.locator(".countdown")).toBeVisible();
   await page.goBack();
   await expect(page.locator(".exercise-option")).toHaveCount(12);
@@ -198,7 +200,7 @@ test("stop and browser back release the microphone without saving incomplete att
   ).toBeNull();
   await page.goForward();
   await expect(
-    page.getByRole("heading", { name: "Lyt til tonen" }),
+    page.getByRole("heading", { name: "Listen to the note" }),
   ).toBeVisible();
 });
 test("reference replay returns through the listening screen before singing", async ({
@@ -206,15 +208,15 @@ test("reference replay returns through the listening screen before singing", asy
 }) => {
   await choose(page);
   await listen(page);
-  await page.getByRole("button", { name: "Lyt igen" }).click();
+  await page.getByRole("button", { name: "Listen again" }).click();
   await expect(
-    page.getByRole("heading", { name: "Lyt til tonen" }),
+    page.getByRole("heading", { name: "Listen to the note" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Stop afspilning" }),
+    page.getByRole("button", { name: "Stop playback" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Nu er det din tur" }),
+    page.getByRole("heading", { name: "Now it’s your turn" }),
   ).toBeVisible({ timeout: 6000 });
   expect(
     await page.evaluate(() => localStorage.getItem("klang.history.v1")),
@@ -247,29 +249,29 @@ test("previous V1 history remains visible and changing register does not overwri
     attempt,
   );
   await page.reload();
-  await page.getByRole("link", { name: "Udvikling", exact: true }).click();
+  await page.getByRole("link", { name: "Progress", exact: true }).click();
   await expect(page.locator("tbody tr")).toHaveCount(1);
   await expect(page.locator("tbody")).toContainText("82");
-  await page.getByRole("button", { name: "Præcision", exact: true }).click();
+  await page.getByRole("button", { name: "Accuracy", exact: true }).click();
   await expect(
-    page.getByRole("img", { name: "Præcision over 1 forsøg" }),
+    page.getByRole("img", { name: "Accuracy over 1 attempts" }),
   ).toBeVisible();
   await page.goto("./#indstillinger");
-  await page.getByRole("button", { name: /Lyst C4–C5/ }).click();
+  await page.getByRole("button", { name: /High C4–C5/ }).click();
   expect(
     await page.evaluate(() =>
       JSON.parse(localStorage.getItem("klang.history.v1")!),
     ),
   ).toEqual([attempt]);
   await page.reload();
-  await page.getByRole("link", { name: "Udvikling", exact: true }).click();
+  await page.getByRole("link", { name: "Progress", exact: true }).click();
   await expect(page.locator("tbody tr")).toHaveCount(1);
 });
 test("offline reload works on a lesson route and returns to menu", async ({
   page,
   context,
 }) => {
-  await choose(page, "En lille melodi");
+  await choose(page, "A little melody");
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
@@ -277,17 +279,66 @@ test("offline reload works on a lesson route and returns to menu", async ({
   await context.setOffline(true);
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Lyt til tonerne" }),
+    page.getByRole("heading", { name: "Listen to the notes" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Afslut øvelse" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-surface", "stage");
+  await page.getByRole("button", { name: "Exit exercise" }).click();
   await expect(page.locator(".exercise-option")).toHaveCount(12);
+  await expect(page.locator("html")).toHaveAttribute("data-surface", "paper");
+  await page.getByRole("link", { name: "Today", exact: true }).click();
+  // The new identity must also be available on a cold offline menu visit.
+  const identity = await page.evaluate(async () => {
+    const images = Array.from(
+      document.querySelectorAll<HTMLImageElement>(
+        ".pitch-story-mark, .story-illustration",
+      ),
+    );
+    await Promise.all(images.map((image) => image.decode()));
+    await document.fonts.load('650 32px "Fraunces Story"');
+    await document.fonts.load('italic 750 30px "Fraunces Story"');
+    return {
+      images: images.map((image) => image.naturalWidth),
+      font: document.fonts.check('650 32px "Fraunces Story"'),
+    };
+  });
+  expect(identity.images).toContain(2172);
+  expect(identity.images.every((width) => width > 0)).toBe(true);
+  expect(identity.font).toBe(true);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await page.getByRole("link", { name: "Path", exact: true }).click();
+  await expect(
+    page.locator(".story-world[data-art-source=imagegen]"),
+  ).toHaveCount(3);
+  await expect(
+    page.locator(".trail-node .generated-skill[data-art-source=imagegen]"),
+  ).toHaveCount(18);
+  const trailAssets = await page.evaluate(async () => {
+    const urls = new Set(
+      Array.from(
+        document.querySelectorAll(".story-world, .trail-node .generated-skill"),
+      ).map(
+        (node) =>
+          getComputedStyle(node).backgroundImage.match(/url\("?([^"\)]+)/)?.[1],
+      ),
+    );
+    return Promise.all(
+      [...urls].map(async (url) => {
+        const image = new Image();
+        image.src = url!;
+        await image.decode();
+        return image.naturalWidth;
+      }),
+    );
+  });
+  expect(trailAssets).toHaveLength(2);
+  expect(trailAssets.every((width) => width > 1000)).toBe(true);
   const manifest = await page.evaluate(async () => {
     const link = document.querySelector<HTMLLinkElement>("link[rel=manifest]")!;
     return fetch(link.href).then((r) => r.json());
   });
   expect(manifest.display).toBe("standalone");
-  expect(manifest.short_name).toBe("Sonra");
-  await expect(page).toHaveTitle("Sonra · Find tonen");
+  expect(manifest.short_name).toBe("Pitch Story");
+  await expect(page).toHaveTitle("Pitch Story · Find your voice");
   const iconSizes = await page.evaluate(async () => {
     const manifestLink =
       document.querySelector<HTMLLinkElement>("link[rel=manifest]")!;
@@ -333,7 +384,7 @@ test("desktop layout and narrow lesson screens have no overflow or runtime error
     await page.setViewportSize({ width, height: 740 });
     await assertFits(page);
   }
-  await page.getByRole("button", { name: "Afslut øvelse" }).click();
+  await page.getByRole("button", { name: "Exit exercise" }).click();
   await page.goto("./#indstillinger");
   await assertFits(page);
   expect(errors).toEqual([]);

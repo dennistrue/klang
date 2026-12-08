@@ -8,7 +8,7 @@ export function MonitoringControls({ compact = false }: { compact?: boolean }) {
     <div className={`monitor-controls ${compact ? "compact" : ""}`}>
       {!compact && (
         <h2>
-          <Headphones size={22} /> Hør din egen stemme
+          <Headphones size={22} /> Hear your own voice
         </h2>
       )}
       <label className="headphones-check">
@@ -17,27 +17,28 @@ export function MonitoringControls({ compact = false }: { compact?: boolean }) {
           checked={monitoring.headphones}
           onChange={(event) => monitoring.setHeadphones(event.target.checked)}
         />
-        Jeg bruger hovedtelefoner
+        I’m wearing headphones
       </label>
       <div className="monitor-toggle-row">
         <div>
-          <strong>Medhør</strong>
-          <span>Din stemme live gennem appen</span>
+          <strong>Voice monitoring</strong>
+          <span>Your voice live through the app</span>
         </div>
         <button
           className="secondary"
-          aria-label="Medhør"
+          aria-label="Voice monitoring"
           aria-pressed={monitoring.enabled}
           disabled={!monitoring.headphones}
           onClick={() => monitoring.setEnabled(!monitoring.enabled)}
         >
           <Volume2 size={17} />
-          {monitoring.enabled ? "Til" : "Fra"}
+          {monitoring.enabled ? "On" : "Off"}
         </button>
       </div>
       {monitoring.enabled && (
         <label className="monitor-level" htmlFor={id}>
-          Medhørsstyrke <strong>{Math.round(monitoring.level * 100)} %</strong>
+          Monitoring volume{" "}
+          <strong>{Math.round(monitoring.level * 100)} %</strong>
           <input
             id={id}
             type="range"
@@ -53,13 +54,13 @@ export function MonitoringControls({ compact = false }: { compact?: boolean }) {
       )}
       <details className="help-details">
         <summary>
-          Om medhør <ChevronDown size={16} />
+          About voice monitoring <ChevronDown size={16} />
         </summary>
         <div>
           <p>
-            Kun med hovedtelefoner, så lyden ikke går i ring. Medhør starter
-            slukket, når du genåbner appen. Bluetooth kan give et forsinket
-            ekko; kabel er bedre til medhør.
+            Use headphones to prevent feedback. Monitoring starts off when you
+            reopen the app. Bluetooth can create a delayed echo; wired
+            headphones work better for monitoring.
           </p>
         </div>
       </details>

@@ -31,26 +31,26 @@ function ScoringInfo({ exercise }: { exercise: Exercise }) {
   return (
     <details className="scoring-info">
       <summary>
-        <CircleHelp size={16} /> Sådan bedømmes øvelsen{" "}
+        <CircleHelp size={16} /> How this exercise is scored{" "}
         <ChevronDown size={16} />
       </summary>
       <p>
-        Præcision {Math.round(exercise.weights[0] * 100)} % · Stabilitet{" "}
-        {Math.round(exercise.weights[1] * 100)} % · Ansats{" "}
+        Accuracy {Math.round(exercise.weights[0] * 100)} % · Stability{" "}
+        {Math.round(exercise.weights[1] * 100)} % · Onset{" "}
         {Math.round(exercise.weights[2] * 100)} %.
       </p>
       <p>
-        Præcision er den gennemsnitlige absolutte afvigelse fra måltonen.
-        Stabilitet måler udsving omkring din egen gennemsnitstone. Ansats måler
-        de første 250 ms med stemme på hver tone. Lavere er bedre. 100 cents
-        svarer til én halvtone.
+        Accuracy is the average absolute distance from the target pitch.
+        Stability measures variation around your own average pitch. Onset
+        measures the first 250 ms of voiced sound on each note. Lower is better.
+        100 cents equals one semitone.
       </p>
       <p>
-        Præcision og ansats giver 100 − 1,25 × cents; stabilitet giver 100 − 2 ×
-        cents, alle begrænset til 0–100. Den vægtede score ganges med
-        tonedækningen. Tavshed og utydelig lyd sænker dækningen. De første{" "}
-        {exercise.settle.toLocaleString("da-DK")} sekunder af hver tone er
-        indsvingsrum for præcision og stabilitet.
+        Accuracy and onset score 100 − 1.25 × cents; stability scores 100 − 2 ×
+        cents, each capped at 0–100. The weighted score is multiplied by pitch
+        coverage. Silence and unclear sound reduce coverage. The first{" "}
+        {exercise.settle.toLocaleString("en-GB")} seconds of each note are
+        settling time for accuracy and stability.
       </p>
     </details>
   );
@@ -133,17 +133,17 @@ export function Lesson({
   const title =
     screen === "listen"
       ? targets.length === 1
-        ? "Lyt til tonen"
-        : "Lyt til tonerne"
+        ? "Listen to the note"
+        : "Listen to the notes"
       : screen === "ready"
         ? exercise.accompanied
-          ? "Syng sammen med klaveret"
-          : "Nu er det din tur"
+          ? "Sing with the piano"
+          : "Now it’s your turn"
         : screen === "countdown"
-          ? "Klar, parat …"
+          ? "Ready, set …"
           : screen === "singing"
-            ? "Lad stemmen finde tonen"
-            : "Dit resultat";
+            ? "Let your voice find the note"
+            : "Your result";
   function retry() {
     setPrevious(matching());
     reset();
@@ -154,7 +154,7 @@ export function Lesson({
         <button
           className="icon-button"
           onClick={onExit}
-          aria-label="Afslut øvelse"
+          aria-label="Exit exercise"
         >
           <X size={25} />
         </button>
@@ -166,14 +166,14 @@ export function Lesson({
             </span>
             <span>
               {session
-                ? `${session.completed} af ${total} godkendt`
-                : `Forløb ${roundIndex + 1} af ${total}`}
+                ? `${session.completed} of ${total} godkendt`
+                : `Sequence ${roundIndex + 1} of ${total}`}
             </span>
           </div>
           <div
             className="step-track"
             role="progressbar"
-            aria-label={session ? "Niveauets fremdrift" : "Rundens forløb"}
+            aria-label={session ? "Level progress" : "Round sequences"}
             aria-valuemin={0}
             aria-valuemax={total}
             aria-valuenow={
@@ -218,8 +218,8 @@ export function Lesson({
               {screen !== "result"
                 ? exercise.instruction
                 : result!.coverage < 0.3
-                  ? "Vi hørte kun lidt af din stemme. Prøv en tydelig “ah” tættere på mikrofonen."
-                  : "Lyt til din sang, eller fortsæt til næste forløb."}
+                  ? "We heard only a little of your voice. Try a clear “ah” closer to the microphone."
+                  : "Listen to your singing or move to the next sequence."}
             </p>
           </div>
           {screen !== "result" && (
@@ -231,7 +231,9 @@ export function Lesson({
                   {screen === "countdown" ? (
                     <>
                       <span className="countdown">{count}</span>
-                      <span>Tonerne nærmer sig. Gør stemmen klar.</span>
+                      <span>
+                        The notes are approaching. Get your voice ready.
+                      </span>
                     </>
                   ) : screen === "singing" ? (
                     <>
@@ -241,18 +243,18 @@ export function Lesson({
                       </strong>
                       <span>
                         {cents === null
-                          ? "Syng en tydelig “ah”"
+                          ? "Sing a clear “ah”"
                           : Math.abs(cents) < 20
-                            ? "Lige på tonen"
+                            ? "Right on pitch"
                             : cents > 0
-                              ? "Lidt lavere"
-                              : "Lidt højere"}
+                              ? "A little lower"
+                              : "A little higher"}
                       </span>
                     </>
                   ) : phase === "reference" ? (
                     <>
                       <Headphones size={20} />
-                      <span>Lyt, mens tonerne passerer linjen.</span>
+                      <span>Listen as the notes pass the line.</span>
                     </>
                   ) : null}
                 </div>
@@ -279,21 +281,21 @@ export function Lesson({
               <div className="score-area">
                 <div className="score-value">
                   <strong>{result.score}</strong>
-                  <span>af 100 point</span>
+                  <span>out of 100 points</span>
                 </div>
                 {record ? (
-                  <span className="result-badge">Din bedste score</span>
+                  <span className="result-badge">Your best score</span>
                 ) : improvement !== null ? (
                   <span className="result-badge">
                     {improvement > 0 ? "+" : ""}
-                    {improvement} point siden sidst
+                    {improvement} points since last time
                   </span>
                 ) : null}
               </div>
               {session && (
                 <p className="level-result-note" role="status">
                   {saveWarning
-                    ? "Forsøget kunne ikke gemmes og tæller derfor ikke med."
+                    ? "This attempt could not be saved and will not count."
                     : levelFeedback(result, practice.firstAttempt)}
                 </p>
               )}
@@ -301,13 +303,13 @@ export function Lesson({
                 <div className="recording-player">
                   <button className="secondary full" onClick={replay}>
                     {replaying ? <Square size={18} /> : <Play size={18} />}
-                    {replaying ? "Stop din sang" : "Hør din sang"}
+                    {replaying ? "Stop your recording" : "Hear your singing"}
                   </button>
                   {(replaying || replayTime > 0) && (
                     <div
                       className="time-progress"
                       role="progressbar"
-                      aria-label="Afspilning af din sang"
+                      aria-label="Your singing playback"
                       aria-valuemin={0}
                       aria-valuemax={durationOf(targets)}
                       aria-valuenow={replayTime}
@@ -323,32 +325,32 @@ export function Lesson({
               )}
               <details className="attempt-detail">
                 <summary>
-                  Målinger og toneforløb <ChevronDown size={17} />
+                  Measurements and sequence <ChevronDown size={17} />
                 </summary>
                 <div className="result-metrics">
                   <div>
-                    <span>Præcision</span>
+                    <span>Accuracy</span>
                     <strong>
                       {fmt(result.accuracyCents)}
                       <small> cents</small>
                     </strong>
                   </div>
                   <div>
-                    <span>Stabilitet</span>
+                    <span>Stability</span>
                     <strong>
                       {fmt(result.stabilityCents)}
                       <small> cents</small>
                     </strong>
                   </div>
                   <div>
-                    <span>Toneansats</span>
+                    <span>Onset</span>
                     <strong>
                       {fmt(result.onsetCents)}
                       <small> cents</small>
                     </strong>
                   </div>
                   <div>
-                    <span>Tonedækning</span>
+                    <span>Coverage</span>
                     <strong>
                       {fmt(result.coverage * 100)}
                       <small> %</small>
@@ -356,7 +358,7 @@ export function Lesson({
                   </div>
                 </div>
                 <p className="metrics-caption">
-                  Lavere cents er bedre · Højere dækning er bedre
+                  Lower cents is better · Higher coverage is better
                 </p>
 
                 <PitchChart
@@ -368,7 +370,7 @@ export function Lesson({
                 <ScoringInfo exercise={exercise} />
               </details>
               <p className="saved-status" role="status">
-                {saveWarning ? "Resultatet er ikke gemt." : "Gemt på din enhed"}
+                {saveWarning ? "Result not saved." : "Saved on your device"}
               </p>
             </div>
           )}
@@ -389,19 +391,18 @@ export function Lesson({
         {screen !== "result" &&
           (practice.monitoring || practice.sync.enabled) && (
             <p className="monitor-status">
-              Medhør:{" "}
-              {practice.monitoring ? "Til · brug hovedtelefoner" : "Fra"}
-              {practice.sync.enabled && " · Lydsynk aktiv"}
+              Monitoring: {practice.monitoring ? "On · use headphones" : "Off"}
+              {practice.sync.enabled && " · Audio sync active"}
             </p>
           )}
         {screen === "listen" &&
           (phase === "reference" ? (
             <button className="secondary full" onClick={reset}>
-              <Square size={17} /> Stop afspilning
+              <Square size={17} /> Stop playback
             </button>
           ) : (
             <button className="primary full" onClick={listen}>
-              <Play size={18} fill="currentColor" /> Afspil reference
+              <Play size={18} fill="currentColor" /> Play reference
             </button>
           ))}
         {screen === "ready" && (
@@ -415,7 +416,7 @@ export function Lesson({
                     practice.setHeadphones(event.target.checked)
                   }
                 />
-                Jeg bruger hovedtelefoner
+                I’m wearing headphones
               </label>
             )}
             <button
@@ -428,19 +429,19 @@ export function Lesson({
             >
               <Mic size={19} />
               {phase === "permission"
-                ? "Venter på mikrofon …"
+                ? "Waiting for the microphone …"
                 : exercise.accompanied
-                  ? "Syng med klaveret"
-                  : "Syng nu"}
+                  ? "Sing with the piano"
+                  : "Sing now"}
             </button>
             <button className="text-button" disabled={busy} onClick={listen}>
-              <RotateCcw size={16} /> Lyt igen
+              <RotateCcw size={16} /> Listen again
             </button>
           </>
         )}
         {(screen === "countdown" || screen === "singing") && (
           <button className="secondary full" onClick={reset}>
-            <Square size={16} /> Stop forsøget
+            <Square size={16} /> Stop attempt
           </button>
         )}
         {screen === "result" && (
@@ -453,22 +454,22 @@ export function Lesson({
                 {session?.continueLabel ||
                   (session
                     ? session.completed === session.total
-                      ? "Se niveauets resultat"
-                      : "Næste øvelse"
+                      ? "See level result"
+                      : "Next exercise"
                     : roundIndex + 1 === ROUND_LENGTH
-                      ? "Se rundens resultat"
-                      : "Næste forløb")}
+                      ? "See round result"
+                      : "Next sequence")}
               </button>
               <button className="secondary full" onClick={retry}>
-                <RotateCcw size={18} /> Prøv igen
+                <RotateCcw size={18} /> Try again
               </button>
             </div>
             <div className="result-links">
               <button className="text-button" onClick={onHistory}>
-                Se din udvikling
+                See your progress
               </button>
               <button className="text-button" onClick={onExit}>
-                Til øvelser
+                Back to exercises
               </button>
             </div>
           </>

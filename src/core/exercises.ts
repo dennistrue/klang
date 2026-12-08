@@ -16,11 +16,11 @@ export type Target = { midi: number; start: number; duration: number };
 export const EXERCISES: Exercise[] = [
   {
     id: "match",
-    title: "Find en tone",
-    description: "Lyt. Syng. Find dit match.",
+    title: "Find a note",
+    description: "Listen. Sing. Find your match.",
     instruction:
-      "Lyt til tonen, og gengiv den på en behagelig “ah”. Du har lidt tid til at finde ind på tonen.",
-    level: "Grundlæggende",
+      "Listen to the note and repeat it on a comfortable “ah”. You have a little time to settle into the pitch.",
+    level: "Foundation",
     offsets: [0],
     seconds: 3,
     settle: 0.6,
@@ -28,11 +28,11 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: "hold",
-    title: "Hold tonen",
-    description: "Giv tonen ro og stabilitet.",
+    title: "Hold steady",
+    description: "Give the note calm and stability.",
     instruction:
-      "Hold en jævn “ah” gennem hele øvelsen. Lad tonehøjden være så stabil som muligt.",
-    level: "Grundlæggende",
+      "Hold an even “ah” throughout the exercise. Keep the pitch as steady as possible.",
+    level: "Foundation",
     offsets: [0],
     seconds: 5,
     settle: 0.4,
@@ -40,11 +40,11 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: "attack",
-    title: "Ram tonen direkte",
-    description: "En sikker start. Hver gang.",
+    title: "Hit the note directly",
+    description: "A confident start. Every time.",
     instruction:
-      "Hør tonen for dig, og ram den fra første lyd. De første 250 ms af din tone vægter særligt højt.",
-    level: "Grundlæggende",
+      "Hear the note in your mind and hit it from your first sound. The first 250 ms of your note carry extra weight.",
+    level: "Foundation",
     offsets: [0],
     seconds: 2,
     settle: 0,
@@ -52,11 +52,11 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: "small",
-    title: "Det lille interval",
-    description: "To toner. Et lille skridt.",
+    title: "Small intervals",
+    description: "Two notes. One small step.",
     instruction:
-      "Gengiv de to toner i samme tempo. Følg markøren, når du skifter til næste tone.",
-    level: "Let øvet",
+      "Repeat both notes at the same tempo. Follow the marker as you move to the next note.",
+    level: "Developing",
     offsets: [0, 2],
     seconds: 1.5,
     settle: 0.15,
@@ -64,11 +64,11 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: "large",
-    title: "Det store interval",
-    description: "Find sikkerhed i springet.",
+    title: "Large intervals",
+    description: "Find confidence in the leap.",
     instruction:
-      "Gengiv springet. Forbered næste tone, og ram den uden at glide op til den.",
-    level: "Let øvet",
+      "Repeat the leap. Prepare the next note and land on it without sliding up to it.",
+    level: "Developing",
     offsets: [0, 7],
     seconds: 1.5,
     settle: 0.15,
@@ -76,11 +76,11 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: "three",
-    title: "Tre toner",
-    description: "Bind tonerne sammen.",
+    title: "Three notes",
+    description: "Join the notes together.",
     instruction:
-      "Gengiv de tre toner i rækkefølge. Syng en ny “ah” på hver tone.",
-    level: "Øvet",
+      "Repeat the three notes in order. Sing a new “ah” on each note.",
+    level: "Intermediate",
     offsets: [0, 4, 7],
     seconds: 1.2,
     settle: 0.12,
@@ -88,11 +88,11 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: "melody",
-    title: "En lille melodi",
-    description: "Fra enkelte toner til musik.",
+    title: "A little melody",
+    description: "From individual notes to music.",
     instruction:
-      "Lyt til hele melodien. Gengiv derefter de fem toner i samme tempo, mens markøren viser vejen.",
-    level: "Øvet",
+      "Listen to the whole melody. Then repeat the five notes at the same tempo, following the marker.",
+    level: "Intermediate",
     offsets: [0, 2, 4, 7, 4],
     seconds: 1,
     settle: 0.1,
@@ -104,25 +104,25 @@ EXERCISES.push(
     {
       source: "hold",
       id: "guided-hold",
-      title: "Hold tonen med klaveret",
+      title: "Hold a note with piano",
       seconds: 5,
     },
     {
       source: "small",
       id: "guided-small",
-      title: "To toner med klaveret",
+      title: "Two notes with piano",
       seconds: 2.5,
     },
     {
       source: "three",
       id: "guided-three",
-      title: "Tre toner med klaveret",
+      title: "Three notes with piano",
       seconds: 2,
     },
     {
       source: "melody",
       id: "guided-melody",
-      title: "Melodi med klaveret",
+      title: "Melody with piano",
       seconds: 1.5,
     },
   ].map(({ source, id, title, seconds }) => ({
@@ -132,23 +132,23 @@ EXERCISES.push(
     seconds,
     accompanied: true,
     pattern: source,
-    level: "Med klaverstøtte",
+    level: "With piano support",
     description:
       source === "hold"
-        ? "Find ro på én tone med støtte."
+        ? "Settle into one note with support."
         : source === "small"
-          ? "Følg klaveret fra tone til tone."
+          ? "Follow the piano from note to note."
           : source === "three"
-            ? "Syng tre toner i et roligt tempo."
-            : "Følg en hel melodi med stemmen.",
+            ? "Sing three notes at a relaxed pace."
+            : "Follow a whole melody with your voice.",
     instruction:
-      "Følg klaveret med stemmen, når tonerne når linjen. Brug hovedtelefoner; klaveret spiller med hele vejen.",
+      "Follow the piano with your voice when the notes reach the line. Use headphones; the piano plays along throughout.",
   })),
 );
 export const RANGE_PRESETS = [
-  { name: "Dybt", low: 48, high: 60 },
-  { name: "Mellem", low: 55, high: 67 },
-  { name: "Lyst", low: 60, high: 72 },
+  { name: "Low", low: 48, high: 60 },
+  { name: "Middle", low: 55, high: 67 },
+  { name: "High", low: 60, high: 72 },
 ];
 export const DEFAULT_RANGE = { low: 55, high: 67 };
 export const midiToHz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
@@ -173,7 +173,7 @@ export function makeTargets(exercise: Exercise, range: VoiceRange): Target[] {
     range.high > 84 ||
     range.high - range.low < span
   )
-    throw new Error("Registeret skal kunne rumme øvelsens interval.");
+    throw new Error("Your range must cover the exercise’s interval.");
   const root =
     Math.floor((range.low + range.high - span) / 2) -
     Math.min(...exercise.offsets);

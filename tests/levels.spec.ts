@@ -37,12 +37,12 @@ function pass(exerciseId: string, notes: string): Attempt {
 }
 async function sing(page: Page) {
   await page
-    .getByRole("button", { name: "Afspil reference", exact: true })
+    .getByRole("button", { name: "Play reference", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Syng nu", exact: true }),
+    page.getByRole("button", { name: "Sing now", exact: true }),
   ).toBeVisible({ timeout: 8000 });
-  await page.getByRole("button", { name: "Syng nu", exact: true }).click();
+  await page.getByRole("button", { name: "Sing now", exact: true }).click();
   await expect(page.locator(".result")).toBeVisible({ timeout: 12000 });
 }
 
@@ -53,23 +53,23 @@ test("new trail gates steps while free practice stays open", async ({
   await expect(page.locator(".trail-node")).toHaveCount(18);
   await page
     .getByRole("button", {
-      name: "Hold tonen, niveau 1, 0 af 3 godkendt, låst",
+      name: "Hold steady, level 1, 0 of 3 passed, locked",
       exact: true,
     })
     .click();
   await expect(page.getByRole("dialog")).toContainText(
-    "Gennemfør de tidligere trin",
+    "Complete the earlier steps",
   );
   await expect(
-    page.getByRole("button", { name: "Start fem forløb" }),
+    page.getByRole("button", { name: "Start five sequences" }),
   ).toHaveCount(0);
-  await page.getByRole("button", { name: "Luk trin" }).click();
-  await page.getByRole("link", { name: "Øvelser", exact: true }).click();
+  await page.getByRole("button", { name: "Close step" }).click();
+  await page.getByRole("link", { name: "Exercises", exact: true }).click();
   await page
-    .getByRole("button", { name: "Vælg En lille melodi", exact: true })
+    .getByRole("button", { name: "Choose A little melody", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Start passet", exact: true }),
+    page.getByRole("button", { name: "Start session", exact: true }),
   ).toBeVisible();
 });
 
@@ -120,14 +120,14 @@ test("only a fresh passing performance unlocks the next level; retries, reload a
   await context.setOffline(true);
   await page.goto(`./#niveau/${LEVELS[0].id}`);
   await expect(
-    page.getByRole("progressbar", { name: "Niveauets fremdrift" }),
+    page.getByRole("progressbar", { name: "Level progress" }),
   ).toHaveAttribute("aria-valuenow", "5");
   const original = await page.locator(".lane-note text").allTextContents();
   await sing(page);
   await expect(page.locator(".level-result-note")).toContainText(
-    "Ikke godkendt endnu",
+    "Not passed yet",
   );
-  await page.getByRole("button", { name: "Prøv igen", exact: true }).click();
+  await page.getByRole("button", { name: "Try again", exact: true }).click();
   expect(await page.locator(".lane-note text").allTextContents()).toEqual(
     original,
   );
@@ -136,12 +136,14 @@ test("only a fresh passing performance unlocks the next level; retries, reload a
     Number(await page.locator(".score-value strong").textContent()),
   ).toBeGreaterThanOrEqual(95);
   await expect(page.locator(".level-result-note")).toContainText(
-    "Gentagelsen er fri øvelse",
+    "Repeating is free practice",
   );
   await expect(
-    page.getByRole("progressbar", { name: "Niveauets fremdrift" }),
+    page.getByRole("progressbar", { name: "Level progress" }),
   ).toHaveAttribute("aria-valuenow", "5");
-  await page.getByRole("button", { name: "Næste øvelse", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Next exercise", exact: true })
+    .click();
   expect(await page.locator(".lane-note text").allTextContents()).not.toEqual(
     original,
   );
@@ -150,10 +152,10 @@ test("only a fresh passing performance unlocks the next level; retries, reload a
   ).toBe(sequenceName(second.targets));
   await sing(page);
   await expect(page.locator(".level-result-note")).toHaveText(
-    "Forløbet er godkendt til niveauet.",
+    "This sequence counts towards the level.",
   );
   await expect(
-    page.getByRole("progressbar", { name: "Niveauets fremdrift" }),
+    page.getByRole("progressbar", { name: "Level progress" }),
   ).toHaveAttribute("aria-valuenow", "6");
   const saved: Attempt[] = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("klang.history.v1")!),
@@ -163,25 +165,25 @@ test("only a fresh passing performance unlocks the next level; retries, reload a
     false,
     true,
   ]);
-  await page.getByRole("button", { name: "Se niveauets resultat" }).click();
+  await page.getByRole("button", { name: "See level result" }).click();
   await expect(
-    page.getByRole("heading", { name: "Niveauet er bestået" }),
+    page.getByRole("heading", { name: "Level complete" }),
   ).toBeVisible();
   await page.screenshot({
     path: "test-results/level-completed.png",
     fullPage: true,
   });
-  await page.getByRole("button", { name: "Fortsæt til niveau 2" }).click();
-  await expect(page.locator(".lesson-meta")).toContainText("Niveau 2");
+  await page.getByRole("button", { name: "Continue to level 2" }).click();
+  await expect(page.locator(".lesson-meta")).toContainText("Level 2");
   await page.goto("./#sti");
   await page.reload();
-  await page.getByText("Dine tidligere niveauer", { exact: true }).click();
+  await page.getByText("Your earlier levels", { exact: true }).click();
   await expect(
-    page.getByText("Find dit leje: bestået", { exact: true }),
+    page.getByText("Find your range: passed", { exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", {
-      name: "Find tonen, niveau 1, 0 af 3 godkendt",
+      name: "Match pitch, level 1, 0 of 3 passed",
       exact: true,
     }),
   ).toBeVisible();

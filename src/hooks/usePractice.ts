@@ -71,9 +71,7 @@ export function usePractice(
       setPhase("intro");
       setFrames([]);
       setTime(0);
-      setError(
-        "Lydopsætningen blev ændret. Kontrollér kalibreringen, og prøv igen.",
-      );
+      setError("The audio setup changed. Check calibration and try again.");
     }
   }, [busy, attemptSync.enabled, savedSync.enabled, engine]);
   useEffect(() => () => engine.close(), [engine]);
@@ -87,7 +85,7 @@ export function usePractice(
         setFrames([]);
         setTime(0);
         setError(
-          "Forsøget blev afbrudt, fordi appen kom i baggrunden. Det blev ikke gemt.",
+          "This attempt was interrupted because the app went into the background. It was not saved.",
         );
       }
     };
@@ -134,7 +132,7 @@ export function usePractice(
   async function sing() {
     if (exercise.accompanied && !monitoring.headphones) {
       setError(
-        "Brug hovedtelefoner og markér det, før du synger med klaveret.",
+        "Use headphones and confirm this before singing with the piano.",
       );
       return;
     }

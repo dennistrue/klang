@@ -76,15 +76,13 @@ test("today, trail and exercise details fit iPhone screens", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./");
-  await expect(
-    page.getByRole("heading", { name: "Find din tone." }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Your voice/ })).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({
     path: `${screens}/01-i-dag.png`,
     animations: "disabled",
   });
-  await page.getByRole("link", { name: "Sti", exact: true }).click();
+  await page.getByRole("link", { name: "Path", exact: true }).click();
   await expect(page.locator(".trail-node")).toHaveCount(18);
   await page.screenshot({
     path: `${screens}/02-sti.png`,
@@ -92,7 +90,7 @@ test("today, trail and exercise details fit iPhone screens", async ({
   });
   await page
     .getByRole("button", {
-      name: "Find tonen, niveau 1, 0 af 3 godkendt",
+      name: "Match pitch, level 1, 0 of 3 passed",
       exact: true,
     })
     .click();
@@ -101,11 +99,11 @@ test("today, trail and exercise details fit iPhone screens", async ({
     path: `${screens}/03-trin.png`,
     animations: "disabled",
   });
-  await page.getByRole("button", { name: "Luk trin" }).click();
-  await page.getByRole("link", { name: "Øvelser", exact: true }).click();
+  await page.getByRole("button", { name: "Close step" }).click();
+  await page.getByRole("link", { name: "Exercises", exact: true }).click();
   await expect(page.locator(".exercise-option")).toHaveCount(12);
   await expect(
-    page.getByRole("combobox", { name: "Træningsform" }),
+    page.getByRole("combobox", { name: "Practice mode" }),
   ).toHaveCount(0);
   await page.screenshot({
     path: `${screens}/04-oevelser.png`,
@@ -126,10 +124,10 @@ test("headphone daily plans include scored piano rounds and piano tiers have the
 }) => {
   await page.goto("./");
   await page
-    .getByRole("checkbox", { name: "Med klaverstøtte i hovedtelefoner" })
+    .getByRole("checkbox", { name: "Include piano support with headphones" })
     .check();
   await expect(page.locator(".daily-skills")).toContainText(
-    "Syng med klaver 1",
+    "Sing with piano 1",
   );
   const plan = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("klang.daily.v1.55-67.true")!),
@@ -137,28 +135,28 @@ test("headphone daily plans include scored piano rounds and piano tiers have the
   expect(
     plan.tasks.filter((t: any) => t.step === "support-1").length,
   ).toBeGreaterThanOrEqual(10);
-  await page.getByRole("link", { name: "Sti", exact: true }).click();
+  await page.getByRole("link", { name: "Path", exact: true }).click();
   await expect(page.locator(".trail-node").first()).toHaveAccessibleName(
-    "Syng med klaver, niveau 1, 0 af 3 godkendt",
+    "Sing with piano, level 1, 0 of 3 passed",
   );
   await page
     .getByRole("button", {
-      name: "Syng med klaver, niveau 2, 0 af 3 godkendt, låst",
+      name: "Sing with piano, level 2, 0 of 3 passed, locked",
       exact: true,
     })
     .click();
   await expect(page.getByRole("dialog")).toContainText(
-    "Bestå de tidligere klaverniveauer",
+    "Pass the earlier piano levels",
   );
-  await page.getByRole("button", { name: "Luk trin" }).click();
-  await page.getByRole("link", { name: "Øvelser", exact: true }).click();
+  await page.getByRole("button", { name: "Close step" }).click();
+  await page.getByRole("link", { name: "Exercises", exact: true }).click();
   const piano = page.locator(".exercise-group").filter({
-    has: page.getByRole("heading", { name: "Med klaver", exact: true }),
+    has: page.getByRole("heading", { name: "With piano", exact: true }),
   });
   await expect(piano.locator(".exercise-option")).toHaveCount(4);
-  await expect(piano).toContainText("Niveau 4 · fem forløb med score");
+  await expect(piano).toContainText("Level 4 · five scored sequences");
   await expect(
-    page.getByRole("heading", { name: "Fri opvarmning" }),
+    page.getByRole("heading", { name: "Free warm-up" }),
   ).toBeVisible();
 });
 
@@ -171,29 +169,32 @@ test("piano training without visual cues keeps real scoring, asks for reflection
   await page.goto("./#sti");
   await page
     .getByRole("button", {
-      name: "Syng med klaver, niveau 1, 0 af 3 godkendt",
+      name: "Sing with piano, level 1, 0 of 3 passed",
       exact: true,
     })
     .click();
-  await page.getByRole("button", { name: "Start fem forløb" }).click();
-  const start = page.getByRole("button", { name: "Start passet", exact: true });
+  await page.getByRole("button", { name: "Start five sequences" }).click();
+  const start = page.getByRole("button", {
+    name: "Start session",
+    exact: true,
+  });
   await expect(start).toBeDisabled();
   await page
     .getByRole("checkbox", {
-      name: "Jeg bruger hovedtelefoner til klaverstøtten",
+      name: "I’m wearing headphones for piano support",
     })
     .check();
-  await page.getByText("Træn dit eget øre", { exact: true }).click();
-  await page.getByRole("checkbox", { name: /^Uden pitchvisning/ }).check();
+  await page.getByText("Train your own ear", { exact: true }).click();
+  await page.getByRole("checkbox", { name: /^Hide pitch display/ }).check();
   await expect(
-    page.getByRole("checkbox", { name: /^Vurdér før resultat/ }),
+    page.getByRole("checkbox", { name: /^Reflect before results/ }),
   ).toBeChecked();
   await start.click();
   await expect(page.locator("[data-phase=singing]")).toBeVisible({
     timeout: 15000,
   });
   await page.waitForTimeout(800);
-  await expect(page.getByRole("img", { name: /^Rytmebane/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /^Rhythm lane/ })).toBeVisible();
   await expect(page.locator(".voice-trail")).toHaveAttribute("d", "");
   await expect(
     page.locator(".voice-dot, .lane-note text, .pitch-lane .axis-label"),
@@ -201,22 +202,22 @@ test("piano training without visual cues keeps real scoring, asks for reflection
   await expect(page.locator(".pitch-lane.on-pitch")).toHaveCount(0);
   await page.screenshot({ path: `${screens}/12-uden-pitchvisning.png` });
   await expect(
-    page.getByRole("heading", { name: "Hvor tæt var du på tonerne?" }),
+    page.getByRole("heading", { name: "How close were you to the notes?" }),
   ).toBeVisible({ timeout: 75000 });
   await expect(page.locator(".session-score, .session-results")).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "Se mit resultat", exact: true }),
+    page.getByRole("button", { name: "See my result", exact: true }),
   ).toBeDisabled();
-  await page.getByRole("button", { name: "Meget tæt", exact: true }).click();
+  await page.getByRole("button", { name: "Very close", exact: true }).click();
   await page.screenshot({ path: `${screens}/13-egen-vurdering.png` });
   await page
-    .getByRole("button", { name: "Se mit resultat", exact: true })
+    .getByRole("button", { name: "See my result", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Godt sunget." }),
+    page.getByRole("heading", { name: "Nicely sung." }),
   ).toBeVisible();
   await expect(page.locator(".reflection-result")).toContainText(
-    "Målt præcision: Meget tæt",
+    "Measured accuracy: Very close",
   );
   const history = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("klang.history.v1")!),
@@ -232,33 +233,33 @@ test("piano training without visual cues keeps real scoring, asks for reflection
   }
   expect(await page.evaluate(() => (window as any).micCalls)).toBe(1);
   await page
-    .getByRole("button", { name: "Tilbage til stien", exact: true })
+    .getByRole("button", { name: "Back to the path", exact: true })
     .click();
   await expect(
     page.getByRole("button", {
-      name: "Syng med klaver, niveau 1, 3 af 3 godkendt",
+      name: "Sing with piano, level 1, 3 of 3 passed",
       exact: true,
     }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", {
-      name: "Syng med klaver, niveau 2, 0 af 3 godkendt",
+      name: "Sing with piano, level 2, 0 of 3 passed",
       exact: true,
     }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", {
-      name: "Hold tonen, niveau 1, 0 af 3 godkendt, låst",
+      name: "Hold steady, level 1, 0 of 3 passed, locked",
       exact: true,
     }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Udvikling", exact: true }).click();
+  await page.getByRole("link", { name: "Progress", exact: true }).click();
   await page
-    .getByRole("combobox", { name: "Øvelse", exact: true })
+    .getByRole("combobox", { name: "Exercise", exact: true })
     .selectOption("guided-hold");
   await expect(
     page.locator("select").filter({
-      has: page.locator("option", { hasText: "uden pitchvisning" }),
+      has: page.locator("option", { hasText: "without pitch display" }),
     }),
   ).toHaveCount(1);
 });
@@ -280,7 +281,9 @@ test("one start runs five real captures, saves each, shares path credit and repl
     path: `${screens}/05-start.png`,
     animations: "disabled",
   });
-  await page.getByRole("button", { name: "Start passet", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Start session", exact: true })
+    .click();
   await expect(page.locator("[data-phase=reference]")).toBeVisible({
     timeout: 10000,
   });
@@ -311,7 +314,7 @@ test("one start runs five real captures, saves each, shares path credit and repl
       { timeout: 8000 },
     )
     .toBe(1);
-  await expect(page.getByRole("heading", { name: "Godt sunget." })).toBeVisible(
+  await expect(page.getByRole("heading", { name: "Nicely sung." })).toBeVisible(
     { timeout: 55000 },
   );
   const history = await page.evaluate(() =>
@@ -338,14 +341,16 @@ test("one start runs five real captures, saves each, shares path credit and repl
       return source;
     };
   });
-  await page.getByRole("button", { name: "Hør forsøg 1", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Hear attempt 1", exact: true })
+    .click();
   await expect
     .poll(() => page.evaluate(() => (window as any).replayed?.buffer?.duration))
     .toBe(3);
   await page.goto("./#sti");
   await expect(
     page.getByRole("button", {
-      name: "Find tonen, niveau 1, 3 af 3 godkendt",
+      name: "Match pitch, level 1, 3 of 3 passed",
       exact: true,
     }),
   ).toBeVisible();
@@ -373,11 +378,11 @@ test("melody, interval and supported screens use the full lane; pause never save
     if (id.startsWith("guided"))
       await page
         .getByRole("checkbox", {
-          name: "Jeg bruger hovedtelefoner til klaverstøtten",
+          name: "I’m wearing headphones for piano support",
         })
         .check();
     await page
-      .getByRole("button", { name: "Start passet", exact: true })
+      .getByRole("button", { name: "Start session", exact: true })
       .click();
     await expect(page.locator("[data-phase=singing]")).toBeVisible({
       timeout: 12000,
@@ -389,7 +394,7 @@ test("melody, interval and supported screens use the full lane; pause never save
     });
     await page.getByRole("button", { name: "Pause", exact: true }).click();
     await expect(
-      page.getByRole("button", { name: "Fortsæt passet", exact: true }),
+      page.getByRole("button", { name: "Resume session", exact: true }),
     ).toBeVisible();
     expect(
       await page.evaluate(
@@ -440,7 +445,9 @@ test("continuous session uses capture-route Bluetooth output delay and separate 
     };
   });
   await page.goto("./#pas/free/match");
-  await page.getByRole("button", { name: "Start passet", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Start session", exact: true })
+    .click();
   await expect(page.locator("[data-phase=reference]")).toBeVisible({
     timeout: 8000,
   });
@@ -466,7 +473,7 @@ test("continuous session uses capture-route Bluetooth output delay and separate 
   expect(first.sync.id).toBe("bluetooth-test");
   await page.getByRole("button", { name: "Pause", exact: true }).click();
   await expect(
-    page.getByRole("button", { name: "Fortsæt passet", exact: true }),
+    page.getByRole("button", { name: "Resume session", exact: true }),
   ).toBeVisible();
   expect(await page.evaluate(() => (window as any).stops)).toBe(1);
 });

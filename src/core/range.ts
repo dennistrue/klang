@@ -27,18 +27,18 @@ export function measureRangeTone(frames: PitchFrame[]): RangeReading {
   const pitches = [...bins.values()].sort((a, b) => a - b);
   if (pitches.length < 20)
     throw new Error(
-      "Vi hørte for lidt af din stemme. Hold en tydelig, behagelig “ah”, og prøv igen.",
+      "We heard too little of your voice. Hold a clear, comfortable “ah” and try again.",
     );
   const quantile = (q: number) => pitches[Math.floor((pitches.length - 1) * q)];
   if (quantile(0.9) - quantile(0.1) > 0.7)
     throw new Error(
-      "Tonen skiftede for meget. Hold én rolig tone i stedet for at glide op eller ned.",
+      "The pitch changed too much. Hold one steady note rather than sliding up or down.",
     );
   const median = quantile(0.5),
     midi = Math.round(median);
   if (midi < 36 || midi > 84)
     throw new Error(
-      "Tonen ligger uden for appens område C2–C6. Prøv en behagelig tone inden for området.",
+      "This note is outside the app’s C2–C6 range. Try a comfortable note within that range.",
     );
   return {
     midi,
@@ -48,8 +48,8 @@ export function measureRangeTone(frames: PitchFrame[]): RangeReading {
 }
 export function rangeProblem(low: number, high: number): string {
   if (high <= low)
-    return "Den lyse tone skal ligge over den dybe. Mål dine toner igen uden at presse stemmen.";
+    return "Your high note must be above your low note. Measure again without straining your voice.";
   if (high - low < 7)
-    return "Det målte register er for smalt til alle øvelser. Appen skal bruge mindst 7 halvtoner. Mål igen, eller vælg et behageligt register manuelt i Indstillinger.";
+    return "The measured range is too narrow for all exercises. The app needs at least 7 semitones. Measure again or choose a comfortable range manually in Settings.";
   return "";
 }

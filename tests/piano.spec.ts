@@ -31,9 +31,9 @@ test("reference plays sampled piano at the correct pitch and releases each note"
     };
   });
   await page.goto("./#oevelse/melody");
-  await page.getByRole("button", { name: "Afspil reference" }).click();
+  await page.getByRole("button", { name: "Play reference" }).click();
   await expect(
-    page.getByRole("heading", { name: "Nu er det din tur" }),
+    page.getByRole("heading", { name: "Now it’s your turn" }),
   ).toBeVisible({ timeout: 10000 });
   await expect
     .poll(() =>
@@ -134,15 +134,15 @@ test("failed piano loading offers retry and never advances to singing", async ({
     route.fulfill({ status: 503, body: "Unavailable" }),
   );
   await page.goto(test.info().project.use.baseURL + "#oevelse/match");
-  await page.getByRole("button", { name: "Afspil reference" }).click();
+  await page.getByRole("button", { name: "Play reference" }).click();
   await expect(page.getByRole("alert")).toContainText(
-    "Klavertonerne kunne ikke indlæses",
+    "Piano sounds could not be loaded",
   );
-  await expect(page.getByRole("button", { name: "Syng nu" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Sing now" })).toHaveCount(0);
   await page.unroute("**/audio/piano/*.mp3");
-  await page.getByRole("button", { name: "Afspil reference" }).click();
+  await page.getByRole("button", { name: "Play reference" }).click();
   await expect(
-    page.getByRole("heading", { name: "Nu er det din tur" }),
+    page.getByRole("heading", { name: "Now it’s your turn" }),
   ).toBeVisible({ timeout: 7000 });
   await context.close();
 });
@@ -166,15 +166,15 @@ test("stopping while piano samples load cancels the reference", async ({
     await route.continue();
   });
   await page.goto(test.info().project.use.baseURL + "#oevelse/match");
-  await page.getByRole("button", { name: "Afspil reference" }).click();
+  await page.getByRole("button", { name: "Play reference" }).click();
   await requestSeen;
-  await page.getByRole("button", { name: "Stop afspilning" }).click();
+  await page.getByRole("button", { name: "Stop playback" }).click();
   release();
   await page.waitForResponse((response) => response.url().endsWith(".mp3"));
   await page.waitForTimeout(3500);
   await expect(
-    page.getByRole("heading", { name: "Lyt til tonen" }),
+    page.getByRole("heading", { name: "Listen to the note" }),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Syng nu" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Sing now" })).toHaveCount(0);
   await context.close();
 });

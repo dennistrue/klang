@@ -10,21 +10,28 @@ export default defineConfig({
     VitePWA({
       registerType: "prompt",
       injectRegister: false,
-      includeAssets: ["sonra-icon.svg", "sonra-apple-touch-icon.png"],
+      includeAssets: [
+        "pitch-story-icon.svg",
+        "pitch-story-apple-touch-icon.png",
+      ],
       manifest: {
-        name: "Sonra · Intonationstræning",
-        short_name: "Sonra",
-        lang: "da",
-        description: "Find tonen. Mærk din udvikling.",
-        theme_color: "#181c2a",
-        background_color: "#181c2a",
+        name: "Pitch Story · Find your voice",
+        short_name: "Pitch Story",
+        lang: "en",
+        description: "Your voice. Your story.",
+        theme_color: "#fff8ee",
+        background_color: "#fff8ee",
         display: "standalone",
         start_url: ".",
         scope: ".",
         icons: [
-          { src: "sonra-icon-192.png", sizes: "192x192", type: "image/png" },
           {
-            src: "sonra-icon-512.png",
+            src: "pitch-story-icon-192.png",
+            sizes: "192x192",
+            type: "image/png",
+          },
+          {
+            src: "pitch-story-icon-512.png",
             sizes: "512x512",
             type: "image/png",
             purpose: "any maskable",
@@ -32,7 +39,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,svg,png,woff2,mp3}"],
+        globPatterns: ["**/*.{js,css,html,svg,png,woff2,mp3,webp}"],
         navigateFallback: "index.html",
       },
     }),

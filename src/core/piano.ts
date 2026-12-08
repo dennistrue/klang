@@ -60,7 +60,7 @@ export class Piano {
             .catch(() => {
               this.buffers.delete(sample.midi);
               throw new Error(
-                "Klavertonerne kunne ikke indlæses. Åbn appen med internet én gang, og prøv igen.",
+                "Piano sounds could not be loaded. Open the app online once and try again.",
               );
             });
           this.buffers.set(sample.midi, pending);

@@ -1,0 +1,357 @@
+/* Pitch Story: a paper world for discovery and a quiet, dark singing stage. */
+@font-face {
+  font-family: "Fraunces Story";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "Fraunces Story";
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/fraunces/files/fraunces-latin-full-italic.woff2")
+    format("woff2");
+}
+:root[data-surface="stage"] {
+  --canvas: #211c2b;
+  --surface-low: #282232;
+  --surface: #302939;
+  --surface-raised: #3d3447;
+  --line: #51445d;
+  --text-primary: #fff7ee;
+  --text-secondary: #ccc0ce;
+  --text-muted: #b4a6b8;
+  --action: #f0a27e;
+  --action-hover: #f6b08c;
+  --on-action: #452332;
+  --accent: #f0ba92;
+}
+:root[data-surface="paper"] {
+  color-scheme: light;
+  --canvas: #fff8ee;
+  --surface-low: #faf0e2;
+  --surface: #fffaf3;
+  --surface-raised: #f0e5d7;
+  --line: #dfcdbc;
+  --text-primary: #4a293b;
+  --text-secondary: #745e62;
+  --text-muted: #806b6a;
+  --action: #f0a27e;
+  --action-hover: #f6b08c;
+  --on-action: #452332;
+  --accent: #914f50;
+  --glyph-paper: #593447;
+  --success-bg: #e0eee4;
+  --success-line: #5b8674;
+  --warning-bg: #f8eaca;
+  --warning-text: #735124;
+  --warning-line: #caa365;
+  --danger-bg: #fae4df;
+  --danger-text: #963d47;
+  --danger-line: #d19591;
+}
+.brand {
+  gap: 5px;
+}
+.pitch-story-mark {
+  flex-shrink: 0;
+  object-fit: contain;
+}
+.generated-skill {
+  display: inline-block;
+  flex-shrink: 0;
+  background-repeat: no-repeat;
+}
+.story-world {
+  position: absolute;
+  left: -12px;
+  width: calc(100% + 24px);
+  background-size: 300% 100%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, #000 4%, #000 96%, transparent);
+}
+.pitch-story-wordmark {
+  font-family: "Fraunces Story", Georgia, serif;
+  font-variation-settings:
+    "SOFT" 70,
+    "WONK" 1,
+    "opsz" 40;
+  font-style: italic;
+  font-weight: 750;
+  font-size: 30px;
+  letter-spacing: -1.45px;
+  line-height: 1.1;
+  white-space: nowrap;
+  position: relative;
+  padding: 3px 0 7px;
+  color: var(--text-primary);
+}
+.pitch-story-wordmark svg {
+  position: absolute;
+  left: 15%;
+  bottom: -1px;
+  width: 85%;
+  height: 9px;
+  color: #df8c6b;
+}
+.app-nav [data-pitch-story-icon] {
+  width: 25px;
+  height: 25px;
+}
+[data-surface="paper"] .app-nav a[aria-current="page"] {
+  background: #f5e1d3;
+  color: #663b4d;
+}
+[data-surface="paper"] .app-nav a[aria-current="page"] svg {
+  color: #914f50;
+}
+.primary {
+  box-shadow: 0 4px 0 #c57859;
+}
+.primary:active {
+  box-shadow: 0 1px 0 #c57859;
+}
+[data-surface="paper"] .today-greeting h1,
+[data-surface="paper"] .trail-heading h1,
+[data-surface="paper"] .library-page h1 {
+  font-family: "Fraunces Story", Georgia, serif;
+  font-variation-settings:
+    "SOFT" 55,
+    "WONK" 1,
+    "opsz" 40;
+  font-weight: 650;
+  letter-spacing: -1.5px;
+}
+.session-intro h1,
+.session-summary h1 {
+  font-family: "Fraunces Story", Georgia, serif;
+  font-weight: 650;
+  letter-spacing: -0.8px;
+}
+[data-surface="stage"] .session-stage .lane-grid {
+  stroke: #463c50;
+}
+[data-surface="stage"] .session-stage .hit-line {
+  stroke: #f2ddc7;
+}
+.today-greeting {
+  padding: 24px 0 27px;
+}
+.today-greeting h1 {
+  font-size: clamp(40px, 5vw, 51px);
+  line-height: 1.08;
+  margin: 14px 0;
+}
+.today-greeting > p {
+  font-size: 14px;
+}
+[data-surface="paper"] .daily-card {
+  background: #fff8ec;
+  border-color: #e6d5bd;
+  box-shadow: 0 5px 0 #eadbca;
+  overflow: hidden;
+}
+.daily-art.story-illustration {
+  display: block;
+  width: calc(100% + 64px);
+  max-width: none;
+  height: auto;
+  aspect-ratio: 3 / 1;
+  margin: -32px -32px 26px;
+  object-fit: cover;
+  background: #fff8ee;
+}
+[data-surface="paper"] .daily-meta {
+  color: #7c5e57;
+}
+[data-surface="paper"] .daily-card h2 {
+  font-family: "Fraunces Story", Georgia, serif;
+  font-weight: 650;
+  letter-spacing: -0.5px;
+}
+[data-surface="paper"] .daily-card p {
+  color: #745e62;
+}
+[data-surface="paper"] .daily-completion progress {
+  accent-color: #659a82;
+}
+[data-surface="paper"] input {
+  accent-color: #995c56;
+}
+[data-surface="paper"] .library-skill {
+  background: color-mix(in srgb, currentColor 14%, #fff8ee);
+  border-radius: 20px 17px 19px 16px;
+  box-shadow: 0 3px 0 #eaddcf;
+}
+[data-surface="paper"] .exercise-option {
+  padding-block: 18px;
+}
+[data-surface="paper"] .trail-heading {
+  padding-top: 20px;
+}
+[data-surface="paper"] .trail-heading h1 {
+  font-size: 36px;
+}
+[data-surface="paper"] .trail-current-link {
+  margin-bottom: 20px;
+}
+[data-surface="paper"] .trail-ribbon path {
+  stroke: #ead9b9;
+  stroke-width: 39;
+}
+[data-surface="paper"] .trail-ribbon path.trail-center {
+  stroke: #fff8ee;
+  stroke-width: 3;
+  stroke-dasharray: 2 11;
+}
+[data-surface="paper"] .node-halo circle {
+  stroke: #e5d9c8;
+}
+[data-surface="paper"] .node-halo circle.filled {
+  stroke: #689780;
+}
+[data-surface="paper"] .node-face {
+  background: color-mix(in srgb, var(--skill-color) 20%, #fff8ee);
+  border-color: color-mix(in srgb, var(--skill-color) 55%, #fff8ee);
+  box-shadow:
+    0 5px 0 color-mix(in srgb, var(--skill-color) 50%, #cbbba8),
+    inset 0 2px 0 #ffffff9e;
+}
+[data-surface="paper"] .trail-stop.current .node-face {
+  background: color-mix(in srgb, var(--skill-color) 38%, #fff8ee);
+  border-color: var(--skill-color);
+}
+[data-surface="paper"] .trail-stop.locked .node-face {
+  background: #f4ebde;
+  border-color: #ddcfc0;
+  box-shadow: 0 4px 0 #e0d1bf;
+}
+[data-surface="paper"] .trail-stop.locked .skill-glyph {
+  opacity: 0.58;
+}
+[data-surface="paper"] .node-badge {
+  border-color: #fff8ee;
+}
+[data-surface="paper"] .trail-you {
+  box-shadow: 0 3px 0 #d9c1b6;
+}
+.story-chapter {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 100px;
+  padding: 0 14px;
+}
+.story-chapter > div {
+  min-width: 0;
+}
+.story-chapter h2 {
+  font-family: "Fraunces Story", Georgia, serif;
+  font-size: 25px;
+  font-weight: 620;
+  margin: 5px 0;
+  letter-spacing: -0.4px;
+}
+.story-chapter p {
+  color: var(--text-secondary);
+  font-size: 11px;
+  margin: 0;
+}
+.chapter-art {
+  width: 100px;
+  height: 75px;
+  flex-shrink: 0;
+  margin-left: 12px;
+}
+.story-chapter .eyebrow {
+  font-size: 9px;
+  letter-spacing: 1.3px;
+  color: #8c6463;
+}
+[data-surface="paper"] .step-sheet-backdrop {
+  background: #3725396b;
+}
+[data-surface="paper"] .skill-emblem {
+  border-radius: 25px 22px 24px 18px;
+}
+[data-surface="paper"] .history-page .chart-grid {
+  stroke: #dfcdbc;
+}
+[data-surface="paper"] .axis-label {
+  fill: #745e62;
+}
+[data-surface="paper"] .app-update {
+  box-shadow: 0 10px 40px #624a3820;
+}
+@media (min-width: 761px) {
+  .app-shell {
+    grid-template-columns: 230px minmax(0, 1fr);
+  }
+  .app-rail .brand {
+    margin: 0 0 48px;
+  }
+  .app-rail .pitch-story-wordmark {
+    font-size: 27px;
+  }
+  .app-rail .pitch-story-mark {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (max-width: 760px) {
+  .mobile-header {
+    min-height: 82px;
+    margin-bottom: 0;
+  }
+  .today-greeting {
+    padding: 20px 0 26px;
+  }
+  .today-greeting h1 {
+    font-size: 43px;
+  }
+  .daily-art.story-illustration {
+    width: calc(100% + 50px);
+    margin: -25px -25px 23px;
+  }
+  .daily-card {
+    border-radius: 26px 26px 26px 10px;
+  }
+  .daily-card h2 {
+    font-size: 26px;
+  }
+  .app-nav a {
+    border-radius: 18px 15px 16px 14px;
+  }
+}
+@media (max-width: 360px) {
+  .pitch-story-wordmark {
+    font-size: 27px;
+  }
+  .brand > .pitch-story-mark {
+    width: 34px;
+    height: 34px;
+  }
+  .today-greeting h1 {
+    font-size: 39px;
+  }
+  .daily-art.story-illustration {
+    width: calc(100% + 44px);
+    margin: -22px -22px 20px;
+  }
+  .story-chapter {
+    padding-inline: 5px;
+  }
+  .story-chapter h2 {
+    font-size: 23px;
+  }
+  .chapter-art {
+    width: 85px;
+  }
+}

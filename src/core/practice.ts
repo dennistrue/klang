@@ -127,7 +127,8 @@ export function makePracticeRound(
   random: () => number = Math.random,
 ): Target[][] {
   makeTargets(exercise, range); // Shared range validation.
-  if (range.high - range.low < 7) throw new Error("Vælg mindst 7 halvtoner.");
+  if (range.high - range.low < 7)
+    throw new Error("Choose at least 7 semitones.");
   const type = exercise.pattern || exercise.id;
   const single = exercise.offsets.length === 1;
   const intervals = type === "small" ? [1, 2, 3] : [4, 5, 6, 7];
@@ -139,7 +140,7 @@ export function makePracticeRound(
           [n, 0],
         ])
       : MELODIC[type as keyof typeof MELODIC];
-  if (!patterns) throw new Error("Øvelsen har ingen toneforløb.");
+  if (!patterns) throw new Error("This exercise has no note sequences.");
   const candidates: Candidate[] = [];
   for (const offsets of patterns) {
     for (

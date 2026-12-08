@@ -80,7 +80,7 @@ export function SessionPlayer({
         document.hidden &&
         (state.current === "running" || state.current === "loading")
       )
-        pause("Passet er sat på pause. Det ufærdige forsøg starter forfra.");
+        pause("Session paused. The unfinished attempt will restart.");
     };
     document.addEventListener("visibilitychange", hidden);
     return () => {
@@ -186,8 +186,8 @@ export function SessionPlayer({
   }
   const title =
     plan.kind === "daily"
-      ? "Dagens træning"
-      : `${stepById(plan.tasks[0].step)!.title} · niveau ${stepById(plan.tasks[0].step)!.tier}`;
+      ? "Today’s practice"
+      : `${stepById(plan.tasks[0].step)!.title} · level ${stepById(plan.tasks[0].step)!.tier}`;
   const results = history.filter(
     (a) => a.practice?.curriculum?.session === plan.id,
   );
@@ -200,18 +200,18 @@ export function SessionPlayer({
   const phase = position?.phase;
   const phaseTitle =
     status === "loading"
-      ? "Gør lyden klar …"
+      ? "Getting the audio ready …"
       : phase === "reference"
-        ? "Lyt til klaveret"
+        ? "Listen to the piano"
         : phase === "prepare"
-          ? "Din tur om lidt"
+          ? "Your turn soon"
           : phase === "singing"
-            ? "Syng tonerne"
+            ? "Sing the notes"
             : phase === "finished"
-              ? "Samler dit resultat"
+              ? "Gathering your results"
               : phase === "rest"
-                ? "Tag en rolig vejrtrækning"
-                : "Gør dig klar";
+                ? "Take a relaxed breath"
+                : "Get ready";
   async function replay(task: string) {
     const blob = recordings.current.get(task);
     if (!blob) return;
@@ -245,7 +245,7 @@ export function SessionPlayer({
       <header className="session-top">
         <button
           className="icon-button"
-          aria-label="Afslut passet"
+          aria-label="Exit session"
           onClick={() => {
             engine.stop();
             onExit();
@@ -261,7 +261,7 @@ export function SessionPlayer({
       <div
         className="session-progress"
         role="progressbar"
-        aria-label="Færdige forsøg"
+        aria-label="Completed attempts"
         aria-valuemin={0}
         aria-valuemax={plan.tasks.length}
         aria-valuenow={done.size}
@@ -277,17 +277,17 @@ export function SessionPlayer({
         <>
           <div className="session-cue">
             <span className="eyebrow">
-              {step.title} · NIVEAU {step.tier}
+              {step.title} · LEVEL {step.tier}
             </span>
             <h1 aria-live="off">{phaseTitle}</h1>
             <p>
               {phase === "singing"
                 ? stepExercise(step).accompanied
-                  ? "Følg klaveret med stemmen"
-                  : "Følg tonerne med stemmen"
+                  ? "Follow the piano with your voice"
+                  : "Follow the notes with your voice"
                 : phase === "rest"
-                  ? "Næste reference kommer automatisk"
-                  : "Tonerne rammer linjen fra højre"}
+                  ? "The next reference starts automatically"
+                  : "Notes reach the line from the right"}
             </p>
           </div>
           <div
@@ -309,8 +309,8 @@ export function SessionPlayer({
           <footer className="session-bottom">
             <span>
               {position
-                ? `${Math.max(0, Math.ceil((position.total - position.elapsed) / 60))} min. tilbage`
-                : "Mikrofon og klaver starter"}{" "}
+                ? `${Math.max(0, Math.ceil((position.total - position.elapsed) / 60))} min left`
+                : "Starting microphone and piano"}{" "}
             </span>
             <button className="secondary" onClick={() => pause()}>
               <Pause size={18} /> Pause
@@ -319,13 +319,16 @@ export function SessionPlayer({
         </>
       ) : status === "done" && reflect && !revealed ? (
         <section className="session-summary page-enter reflection-screen">
-          <span className="eyebrow">LYT TIL DIN EGEN VURDERING</span>
-          <h1>Hvor tæt var du på tonerne?</h1>
-          <p>Tænk på hele passet. Vælg din vurdering, før du ser målingen.</p>
+          <span className="eyebrow">TRUST YOUR OWN EARS</span>
+          <h1>How close were you to the notes?</h1>
+          <p>
+            Think about the whole session. Make your assessment before seeing
+            the measurement.
+          </p>
           <div
             className="reflection-choices"
             role="group"
-            aria-label="Din vurdering af præcision"
+            aria-label="Your assessment of accuracy"
           >
             {PRECISION_BANDS.map((label, i) => (
               <button
@@ -343,7 +346,7 @@ export function SessionPlayer({
             disabled={estimate === null}
             onClick={() => setRevealed(true)}
           >
-            Se mit resultat
+            See my result
           </button>
           <button
             className="text-button"
@@ -352,7 +355,7 @@ export function SessionPlayer({
               setRevealed(true);
             }}
           >
-            Jeg er i tvivl – vis resultatet
+            I’m not sure — show my result
           </button>
         </section>
       ) : status === "done" ? (
@@ -360,37 +363,38 @@ export function SessionPlayer({
           <span className="completion-seal">
             <Check size={34} />
           </span>
-          <h1>Godt sunget.</h1>
+          <h1>Nicely sung.</h1>
           <p>
-            {results.length} forsøg gemt. Dine resultater tæller også på stien.
+            {results.length} attempts saved. Your results also count on the
+            path.
           </p>
           <div className="session-score">
             <strong>{avg}</strong>
-            <span>gennemsnit / 100</span>
+            <span>average / 100</span>
           </div>
           {reflect && revealed && (
             <div className="reflection-result">
               <p>
-                Din vurdering:{" "}
+                Your assessment:{" "}
                 <strong>
-                  {estimate === null ? "I tvivl" : PRECISION_BANDS[estimate]}
+                  {estimate === null ? "Not sure" : PRECISION_BANDS[estimate]}
                 </strong>
               </p>
               <p>
                 {precision ? (
                   <>
-                    Målt præcision:{" "}
+                    Measured accuracy:{" "}
                     <strong>{PRECISION_BANDS[precision.band]}</strong> ·{" "}
-                    {Math.round(precision.cents)} cents i gennemsnit.
+                    {Math.round(precision.cents)} cents on average.
                   </>
                 ) : (
-                  "Der blev målt for lidt stemme til at sammenligne din vurdering med præcisionen."
+                  "Too little voice was measured to compare your assessment with your accuracy."
                 )}
               </p>
               <p className="small muted">
-                Meget tæt: højst 25 cents. Nogenlunde tæt: højst 75 cents. Din
-                vurdering ændrer ikke sangscoren. Lyt gerne til dine optagelser
-                nedenfor.
+                Very close: at most 25 cents. Fairly close: at most 75 cents.
+                Your assessment does not change your singing score. Listen to
+                your recordings below.
               </p>
             </div>
           )}
@@ -413,13 +417,13 @@ export function SessionPlayer({
                   </span>
                   <b>{a.metrics.score}</b>
                   {qualifiesForStep(s, a.metrics) && (
-                    <Check size={16} aria-label="Godkendt" />
+                    <Check size={16} aria-label="Passed" />
                   )}
                   {recordings.current.has(task) && (
                     <button
                       className="icon-button"
                       disabled={!!replaying}
-                      aria-label={`Hør forsøg ${i + 1}`}
+                      aria-label={`Hear attempt ${i + 1}`}
                       onClick={() => void replay(task)}
                     >
                       <Volume2 size={20} />
@@ -430,16 +434,16 @@ export function SessionPlayer({
             })}
           </div>
           <p className="small muted">
-            Optagelser er kun tilgængelige, mens du er på denne side. Score og
-            målinger bliver gemt på din enhed.
+            Recordings are available only while you stay on this page. Scores
+            and measurements are saved on your device.
           </p>
           <button className="primary" onClick={onExit}>
-            Tilbage til{" "}
+            Back to{" "}
             {plan.kind === "daily"
-              ? "i dag"
+              ? "today"
               : plan.kind === "path"
-                ? "stien"
-                : "øvelser"}
+                ? "the path"
+                : "exercises"}
           </button>
         </section>
       ) : (
@@ -452,20 +456,20 @@ export function SessionPlayer({
             />
           </span>
           <span className="eyebrow">
-            {status === "paused" ? "PAUSE" : "ET SAMLET PAS"}
+            {status === "paused" ? "PAUSE" : "ONE FLOWING SESSION"}
           </span>
           <h1>{title}</h1>
           <p>
             {status === "paused"
-              ? "Færdige forsøg er gemt. Det næste forsøg starter med referencen igen."
-              : "Lyt. Syng. Lad den næste tone komme til dig."}
+              ? "Completed attempts are saved. The next attempt starts with the reference again."
+              : "Listen. Sing. Let the next note come to you."}
           </p>
           <div className="session-facts">
-            <span>{remaining.length} forløb</span>
+            <span>{remaining.length} sequences</span>
             <span>
-              Ca. {Math.max(1, Math.round(planSeconds(remaining) / 60))} min.
+              About {Math.max(1, Math.round(planSeconds(remaining) / 60))} min
             </span>
-            <span>Nye toner hver gang</span>
+            <span>New notes every time</span>
           </div>
           {plan.kind !== "daily" && <p>{stepExercise(step).instruction}</p>}
           {supported && (
@@ -475,7 +479,7 @@ export function SessionPlayer({
                 checked={monitor.headphones}
                 onChange={(e) => monitor.setHeadphones(e.target.checked)}
               />{" "}
-              Jeg bruger hovedtelefoner til klaverstøtten
+              I’m wearing headphones for piano support
             </label>
           )}
           <button
@@ -485,11 +489,11 @@ export function SessionPlayer({
           >
             <Play size={19} fill="currentColor" />
             {done.size || status === "paused"
-              ? "Fortsæt passet"
-              : "Start passet"}
+              ? "Resume session"
+              : "Start session"}
           </button>
           <details className="help-details session-options">
-            <summary>Træn dit eget øre</summary>
+            <summary>Train your own ear</summary>
             <label className="practice-choice">
               <input
                 type="checkbox"
@@ -501,8 +505,10 @@ export function SessionPlayer({
                 }}
               />
               <span>
-                Uden pitchvisning
-                <small>Se kun rytmen. Brug øret til at finde tonen.</small>
+                Hide pitch display
+                <small>
+                  See only the rhythm. Use your ears to find the note.
+                </small>
               </span>
             </label>
             <label className="practice-choice">
@@ -512,29 +518,30 @@ export function SessionPlayer({
                 onChange={(e) => setReflect(e.target.checked)}
               />
               <span>
-                Vurdér før resultat
+                Reflect before results
                 <small>
-                  Vurdér din præcision efter passet, før scoren vises.
+                  Assess your accuracy after the session, before seeing your
+                  score.
                 </small>
               </span>
             </label>
             {done.size > 0 && (
               <p className="small muted">
-                Visningen er låst for resten af dette pas, så forsøgene er
-                sammenlignelige.
+                The display mode is locked for the rest of this session to keep
+                attempts comparable.
               </p>
             )}
           </details>
           <details className="help-details session-options">
-            <summary>Lyd og medhør</summary>
+            <summary>Audio and monitoring</summary>
             <MonitoringControls compact />
             <p className="small">
-              Bluetooth? Justér <a href="#synk">lydsynk i Indstillinger</a> før
-              passet. Trådløst medhør kan stadig høres forsinket.
+              Bluetooth? Adjust <a href="#synk">audio sync in Settings</a>{" "}
+              before the session. Wireless monitoring may still sound delayed.
             </p>
           </details>
           <button className="text-button" onClick={onExit}>
-            <ArrowLeft size={16} /> Tilbage
+            <ArrowLeft size={16} /> Back
           </button>
         </section>
       )}

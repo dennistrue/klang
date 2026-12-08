@@ -85,7 +85,7 @@ export function PracticeRound({
         <button
           className="icon-button"
           onClick={onExit}
-          aria-label="Afslut øvelse"
+          aria-label="Exit exercise"
         >
           <X size={25} />
         </button>
@@ -93,7 +93,7 @@ export function PracticeRound({
           <div className="lesson-meta">
             <span>{exercise.title}</span>
             <span>
-              {ROUND_LENGTH} af {ROUND_LENGTH} forløb
+              {ROUND_LENGTH} of {ROUND_LENGTH} sequences
             </span>
           </div>
           <div className="step-track">
@@ -105,24 +105,24 @@ export function PracticeRound({
       </header>
       <main className="lesson-main">
         <div className="lesson-heading">
-          <h1>Runden er gennemført!</h1>
+          <h1>Round complete!</h1>
           <p>
             {mode === "varied"
-              ? "Nye forløb · varieret træning"
-              : "Faste forløb · sammenlignelig træning"}
+              ? "New sequences · varied practice"
+              : "Fixed sequences · comparable practice"}
           </p>
         </div>
         <div className="score-area">
           <div className="score-value">
             <strong>{score}</strong>
-            <span>i gennemsnit / 100</span>
+            <span>average / 100</span>
           </div>
         </div>
         <div className="round-results">
           {completed.map((c, i) => (
             <div key={i}>
               <div>
-                <strong>Forløb {i + 1}</strong>
+                <strong>Sequence {i + 1}</strong>
                 <span>
                   {c.targets.map((t) => noteName(t.midi)).join(" · ")}
                 </span>
@@ -135,24 +135,24 @@ export function PracticeRound({
           ))}
         </div>
         <p className="metrics-caption">
-          Gennemsnittet bruger dit seneste forsøg i hvert forløb.
+          The average uses your latest attempt at each sequence.
         </p>
       </main>
       <footer className="lesson-footer">
         <button className="primary full" onClick={newRound}>
-          <RotateCcw size={18} /> Ny runde
+          <RotateCcw size={18} /> New round
         </button>
         {next && (
           <button className="secondary full" onClick={() => onNext(next.id)}>
-            Næste øvelsestype
+            Next exercise type
           </button>
         )}
         <div className="result-links">
           <button className="text-button" onClick={onHistory}>
-            Se din udvikling
+            See your progress
           </button>
           <button className="text-button" onClick={onExit}>
-            Til øvelser
+            Back to exercises
           </button>
         </div>
       </footer>

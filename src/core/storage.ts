@@ -31,7 +31,7 @@ export function loadHistory(): { attempts: Attempt[]; warning: string } {
     return {
       attempts: [],
       warning:
-        "Historikken kunne ikke læses. Eksisterende data overskrives ikke. Eksportér dine data i Indstillinger, før du nulstiller historikken.",
+        "History could not be read. Existing data will not be overwritten. Export your data in Settings before resetting history.",
     };
   }
 }
@@ -72,7 +72,7 @@ function isAttempt(v: unknown): v is Attempt {
 export function saveAttempt(attempt: Attempt): Attempt[] {
   if (!isAttempt(attempt))
     throw new Error(
-      "Resultatet kunne ikke gemmes, fordi måledata er ugyldige. Din eksisterende historik er bevaret.",
+      "The result could not be saved because its measurements are invalid. Your existing history is kept.",
     );
   const existing = loadHistory();
   if (existing.warning) throw new Error(existing.warning);
@@ -81,7 +81,7 @@ export function saveAttempt(attempt: Attempt): Attempt[] {
     localStorage.setItem(HISTORY_KEY, JSON.stringify(attempts));
   } catch {
     throw new Error(
-      "Resultatet kunne ikke gemmes. Lageret er fuldt eller blokeret. Eksportér historikken i Indstillinger.",
+      "The result could not be saved. Storage is full or blocked. Export your history in Settings.",
     );
   }
   return attempts;
@@ -114,7 +114,7 @@ export function exportHistory() {
   const url = URL.createObjectURL(blob),
     a = document.createElement("a");
   a.href = url;
-  a.download = `sonra-historik-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `pitch-story-history-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

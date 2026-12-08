@@ -90,7 +90,7 @@ export function AppUpdate() {
       requested.current = false;
       setUpdating(false);
       setError(
-        "Opdateringen blev ikke aktiveret. Prøv igen, når du er online.",
+        "The update could not be activated. Try again when you are online.",
       );
     }, 10000);
     return () => window.clearTimeout(timer);
@@ -109,14 +109,14 @@ export function AppUpdate() {
   }
   if (!available || !safe) return null;
   return (
-    <aside className="app-update" aria-label="Appopdatering">
+    <aside className="app-update" aria-label="App update">
       <div role="status">
-        <strong>En ny Sonra er klar</strong>
-        <span>{error || "Din træningshistorik bliver bevaret."}</span>
+        <strong>A new Pitch Story is ready</strong>
+        <span>{error || "Your practice history will be kept."}</span>
       </div>
       <button className="secondary" disabled={updating} onClick={update}>
         <RefreshCw size={17} />
-        {updating ? "Opdaterer …" : "Opdater appen"}
+        {updating ? "Updating …" : "Update app"}
       </button>
     </aside>
   );

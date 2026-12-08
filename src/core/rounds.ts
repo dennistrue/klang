@@ -40,7 +40,7 @@ export function makeVariants(
 ): Target[][] {
   const original = makeTargets(exercise, range);
   if (range.high - range.low < 7)
-    throw new Error("Vælg et register med mindst 7 halvtoner.");
+    throw new Error("Choose a range of at least 7 semitones.");
   if (exercise.offsets.length === 1) {
     return [0.5, 0.15, 0.325, 0.675, 0.85].map((position) => [
       {
@@ -50,7 +50,7 @@ export function makeVariants(
     ]);
   }
   const patterns = PATTERNS[exercise.pattern || exercise.id];
-  if (!patterns) throw new Error("Øvelsen har ingen toneforløb.");
+  if (!patterns) throw new Error("This exercise has no note sequences.");
   return patterns.map((offsets) =>
     makeTargets({ ...exercise, offsets }, range),
   );

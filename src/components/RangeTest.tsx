@@ -60,7 +60,7 @@ export function RangeTest({
         setPlaying(false);
         if (busy) setPhase("ready");
         setError(
-          "Målingen blev afbrudt, fordi appen kom i baggrunden. Prøv igen, mens appen er åben.",
+          "Measurement stopped because the app went into the background. Try again with the app open.",
         );
       }
     };
@@ -150,7 +150,7 @@ export function RangeTest({
       engine.stop();
       onApply(range);
     } catch {
-      setError("Registeret kunne ikke gemmes på enheden. Prøv igen.");
+      setError("Your range could not be saved on this device. Try again.");
     }
   }
   const problem = low !== null && high !== null ? rangeProblem(low, high) : "";
@@ -163,15 +163,15 @@ export function RangeTest({
         <button
           className="icon-button"
           onClick={onExit}
-          aria-label="Afslut registertest"
+          aria-label="Exit range test"
         >
           <X size={25} />
         </button>
         <div className="lesson-progress">
           <div className="lesson-meta">
-            <span>Find dit stemmeregister</span>
+            <span>Find your vocal range</span>
             <span>
-              {review ? "Dit resultat" : `${isLow ? 1 : 2} af 2 toner`}
+              {review ? "Your result" : `${isLow ? 1 : 2} of 2 notes`}
             </span>
           </div>
           <div className="step-track">
@@ -184,22 +184,22 @@ export function RangeTest({
         <div className="lesson-heading">
           <span className="eyebrow">
             {review
-              ? "DIT MÅLTE REGISTER"
+              ? "YOUR MEASURED RANGE"
               : isLow
-                ? "DIN DYBE TONE"
-                : "DIN LYSE TONE"}
+                ? "YOUR LOW NOTE"
+                : "YOUR HIGH NOTE"}
           </span>
           <h1 ref={heading} tabIndex={-1}>
             {review
-              ? "Her ligger din stemme"
+              ? "Here’s where your voice lives"
               : isLow
-                ? "Hvor dybt synger du?"
-                : "Og hvor lyst?"}
+                ? "How low can you comfortably sing?"
+                : "And how high?"}
           </h1>
           <p>
             {review
-              ? "Vi bruger de to toner, du holdt stabilt. Vælg kun et register, der føles behageligt."
-              : `Find din ${isLow ? "laveste" : "højeste"} behagelige tone. Hold en rolig “ah” i fire sekunder uden at presse stemmen.`}
+              ? "We use the two notes you held steadily. Only choose a range that feels comfortable."
+              : `Find your ${isLow ? "lowest" : "highest"} comfortable note. Hold a relaxed “ah” for four seconds without straining.`}
           </p>
         </div>
         {phase === "ready" || phase === "permission" ? (
@@ -209,15 +209,15 @@ export function RangeTest({
             </div>
             {low !== null && (
               <span className="pill">
-                <Check size={15} /> Dyb tone: {noteName(low)}
+                <Check size={15} /> Low note: {noteName(low)}
               </span>
             )}
             <div className="ready-tip">
               <Headphones size={27} />
               <div>
-                <strong>Find et roligt sted</strong>
+                <strong>Find a quiet spot</strong>
                 <p>
-                  Bliv på én tone. Vi tæller ned fra tre, før målingen starter.
+                  Stay on one note. We count down from three before measuring.
                 </p>
               </div>
             </div>
@@ -229,17 +229,17 @@ export function RangeTest({
               <strong key={count}>{count}</strong>
             </div>
             <span className="pill">
-              <Mic size={15} /> Gør din {isLow ? "dybe" : "lyse"} tone klar
+              <Mic size={15} /> Get your {isLow ? "low" : "high"} note ready
             </span>
           </div>
         )}
         {phase === "recording" && (
           <div className="range-recording">
             <div className="live-pitch">
-              <span>DIN STEMME LIGE NU</span>
+              <span>YOUR VOICE RIGHT NOW</span>
               <strong>{note}</strong>
               <p>
-                {frame?.hz ? "Hold tonen roligt …" : "Syng en tydelig “ah” …"}
+                {frame?.hz ? "Hold the note steadily …" : "Sing a clear “ah” …"}
               </p>
             </div>
             <div className="range-wave">
@@ -248,7 +248,7 @@ export function RangeTest({
             <div
               className="time-progress"
               role="progressbar"
-              aria-label="Registermålingens tid"
+              aria-label="Range measurement time"
               aria-valuemin={0}
               aria-valuemax={RANGE_CAPTURE_SECONDS}
               aria-valuenow={frame?.time || 0}
@@ -263,7 +263,7 @@ export function RangeTest({
               {Math.max(0, RANGE_CAPTURE_SECONDS - (frame?.time || 0)).toFixed(
                 1,
               )}{" "}
-              sek. tilbage
+              seconds left
             </p>
           </div>
         )}
@@ -272,20 +272,20 @@ export function RangeTest({
             <div className="range-result">
               <div>
                 <ArrowDown size={22} />
-                <span>Din dybe tone</span>
+                <span>Your low note</span>
                 <strong>{noteName(low!)}</strong>
               </div>
               <span>–</span>
               <div>
                 <ArrowUp size={22} />
-                <span>Din lyse tone</span>
+                <span>Your high note</span>
                 <strong>{noteName(high!)}</strong>
               </div>
             </div>
             <p className="metrics-caption">
-              To korte målinger af dit behagelige register.
+              Two short measurements of your comfortable range.
               <br />
-              Du kan altid justere tonerne i Indstillinger.
+              You can always adjust the notes in Settings.
             </p>
             <button
               className="secondary full"
@@ -293,11 +293,11 @@ export function RangeTest({
             >
               {playing ? (
                 <>
-                  <Square size={16} /> Stop klavertoner
+                  <Square size={16} /> Stop piano notes
                 </>
               ) : (
                 <>
-                  <Play size={16} /> Hør de to toner
+                  <Play size={16} /> Hear both notes
                 </>
               )}
             </button>
@@ -324,23 +324,23 @@ export function RangeTest({
               disabled={!!problem || playing}
               onClick={apply}
             >
-              <Check size={18} /> Brug dette register
+              <Check size={18} /> Use this range
             </button>
             <button className="text-button" onClick={retry}>
-              <RotateCcw size={16} /> Mål igen
+              <RotateCcw size={16} /> Measure again
             </button>
           </>
         ) : busy ? (
           <button className="secondary full" onClick={stop}>
-            <Square size={16} /> Stop målingen
+            <Square size={16} /> Stop measurement
           </button>
         ) : (
           <button className="primary full" onClick={measure}>
             <Mic size={18} />{" "}
-            {isLow ? "Mål min dybe tone" : "Mål min lyse tone"}
+            {isLow ? "Measure my low note" : "Measure my high note"}
           </button>
         )}
-        <p>Målingen ændrer først dit register, når du vælger det.</p>
+        <p>This test changes your range only when you choose to use it.</p>
       </footer>
     </div>
   );

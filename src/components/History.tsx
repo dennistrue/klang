@@ -1,18 +1,14 @@
 import { useState } from "react";
-import {
-  ArrowUpRight,
-  ChartNoAxesCombined,
-  ArrowDownRight,
-} from "./Icons";
+import { ArrowUpRight, ChartNoAxesCombined, ArrowDownRight } from "./Icons";
 import { variedHistoryKey } from "../core/practice";
 import { EXERCISES, noteName } from "../core/exercises";
 import type { Attempt } from "../core/storage";
 const metricInfo = {
   score: { label: "Score", unit: "", lower: false },
-  accuracyCents: { label: "Præcision", unit: " ct", lower: true },
-  stabilityCents: { label: "Stabilitet", unit: " ct", lower: true },
-  onsetCents: { label: "Toneansats", unit: " ct", lower: true },
-  coverage: { label: "Tonedækning", unit: " %", lower: false },
+  accuracyCents: { label: "Accuracy", unit: " ct", lower: true },
+  stabilityCents: { label: "Stability", unit: " ct", lower: true },
+  onsetCents: { label: "Onset", unit: " ct", lower: true },
+  coverage: { label: "Coverage", unit: " %", lower: false },
 };
 type Metric = keyof typeof metricInfo;
 export const fmt = (n: number | null) =>
@@ -75,13 +71,13 @@ export function History({
     <section className="history-page">
       <div className="section-heading">
         <div>
-          <h1>Din udvikling</h1>
-          <p>Score og målinger over tid.</p>
+          <h1>Your progress</h1>
+          <p>Scores and measurements over time.</p>
         </div>
       </div>
       <div className="history-controls">
         <label>
-          Øvelse
+          Exercise
           <select
             value={exercise}
             onChange={(e) => {
@@ -97,27 +93,29 @@ export function History({
           </select>
         </label>
         <label>
-          Toneforløb
+          Sequence
           <select
             value={selected || ""}
             onChange={(e) => setKey(e.target.value)}
             disabled={!groups.length}
           >
-            {!groups.length && <option>Ingen forsøg endnu</option>}
+            {!groups.length && <option>No attempts yet</option>}
             {variedGroups.map((k) => {
               const a = all.find((a) => variedHistoryKey(a) === k)!;
               return (
                 <option key={k} value={k}>
-                  Varieret træning · {noteName(a.practice!.range.low)}–
-                  {noteName(a.practice!.range.high)} · serie{" "}
-                  {a.practice!.generator} · målemetode {a.version}
+                  Varied practice · {noteName(a.practice!.range.low)}–
+                  {noteName(a.practice!.range.high)} · series{" "}
+                  {a.practice!.generator} · scoring method {a.version}
                   {a.practice?.curriculum
-                    ? ` · niveau ${a.practice.curriculum.tier}`
+                    ? ` · level ${a.practice.curriculum.tier}`
                     : ""}
-                  {a.monitoring ? " · medhør" : ""}
-                  {a.visualFeedback === "after" ? " · uden pitchvisning" : ""}
+                  {a.monitoring ? " · monitoring" : ""}
+                  {a.visualFeedback === "after"
+                    ? " · without pitch display"
+                    : ""}
                   {a.sync?.enabled
-                    ? ` · synk ${new Date(a.sync.savedAt).toLocaleString("da-DK")}`
+                    ? ` · sync ${new Date(a.sync.savedAt).toLocaleString("en-GB")}`
                     : ""}
                 </option>
               );
@@ -126,14 +124,16 @@ export function History({
               const a = all.find((a) => a.key === k)!;
               return (
                 <option key={k} value={k}>
-                  {a.notes} · målemetode {a.version}
+                  {a.notes} · scoring method {a.version}
                   {a.practice?.curriculum
-                    ? ` · niveau ${a.practice.curriculum.tier}`
+                    ? ` · level ${a.practice.curriculum.tier}`
                     : ""}
-                  {a.monitoring ? " · medhør" : ""}
-                  {a.visualFeedback === "after" ? " · uden pitchvisning" : ""}
+                  {a.monitoring ? " · monitoring" : ""}
+                  {a.visualFeedback === "after"
+                    ? " · without pitch display"
+                    : ""}
                   {a.sync?.enabled
-                    ? ` · synk ${new Date(a.sync.savedAt).toLocaleString("da-DK", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`
+                    ? ` · sync ${new Date(a.sync.savedAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`
                     : ""}
                 </option>
               );
@@ -143,18 +143,19 @@ export function History({
       </div>
       {attempts[0]?.sync?.enabled && (
         <p className="history-sync-note">
-          Lydsynk: lytning {attempts[0].sync.playbackMs} ms · sang{" "}
-          {attempts[0].sync.captureOutputMs} ms · mikrofon{" "}
+          Audio sync: listening {attempts[0].sync.playbackMs} ms · singing{" "}
+          {attempts[0].sync.captureOutputMs} ms · microphone{" "}
           {attempts[0].sync.inputMeasured
             ? `${attempts[0].sync.inputMs} ms`
-            : "ikke målt"}
-          . Kun forsøg med denne kalibrering vises sammen.
+            : "not measured"}
+          . Only attempts with this calibration are shown together.
         </p>
       )}
       {new Set(all.map((a) => a.version)).size > 1 && (
         <p className="chart-note">
-          Lydmålingen er forbedret. Ældre og nye forsøg vises hver for sig, så
-          en teknisk rettelse ikke ligner et fremskridt i din sang.
+          Audio measurement has improved. Older and newer attempts are shown
+          separately, so a technical fix does not look like an improvement in
+          your singing.
         </p>
       )}
       <div className="metric-tabs">
@@ -176,9 +177,9 @@ export function History({
             <h2>
               {recent.length
                 ? `${fmt(average(recent))}${info.unit}`
-                : "Din første tone starter her"}
+                : "Your first note starts here"}
               {recent.length > 0 && (
-                <small> seneste {recent.length} forsøg</small>
+                <small> latest {recent.length} attempts</small>
               )}
             </h2>
           </div>
@@ -200,7 +201,7 @@ export function History({
             <svg
               viewBox="0 0 700 220"
               role="img"
-              aria-label={`${info.label} over ${attempts.length} forsøg`}
+              aria-label={`${info.label} over ${attempts.length} attempts`}
             >
               <g>
                 {[0, 0.25, 0.5, 0.75, 1].map((f) => (
@@ -241,7 +242,7 @@ export function History({
                       fill="var(--accent)"
                     >
                       <title>
-                        {new Date(attempts[i].date).toLocaleString("da-DK")}:{" "}
+                        {new Date(attempts[i].date).toLocaleString("en-GB")}:{" "}
                         {fmt(values[i])}
                         {info.unit}
                       </title>
@@ -249,37 +250,37 @@ export function History({
                   ),
               )}
               <text x="45" y="210" className="axis-label">
-                Første forsøg
+                First attempt
               </text>
               <text x="655" y="210" textAnchor="end" className="axis-label">
-                Seneste forsøg
+                Latest attempt
               </text>
             </svg>
             <p className="chart-note">
               {info.lower
-                ? "Lavere er bedre. 100 cents svarer til én halvtone."
-                : "Højere er bedre."}{" "}
+                ? "Lower is better. 100 cents equals one semitone."
+                : "Higher is better."}{" "}
               {overview
-                ? "Varierende toner og forløb, samme øvelsestype, register og måleindstillinger. Kurven viser en tendens; opgaverne er ikke lige svære. Brug Faste forløb til sammenligning på ens opgaver."
-                : "Samme øvelse, toner, varighed og målemetode."}{" "}
+                ? "Different notes and sequences, with the same exercise type, range and measurement settings. The chart shows a trend; tasks vary in difficulty. Use fixed sequences to compare identical tasks."
+                : "The same exercise, notes, duration and scoring method."}{" "}
               {change !== null
-                ? "Ændringen sammenligner de første 5 med de seneste 5 forsøg."
+                ? "The change compares your first 5 with your latest 5 attempts."
                 : ""}
             </p>
           </>
         ) : (
           <div className="empty-chart">
             <ChartNoAxesCombined size={44} strokeWidth={1} />
-            <p>Her får dine fremskridt en kurve.</p>
-            <span>Gennemfør øvelsen for at se dit første resultat.</span>
+            <p>This is where your progress takes shape.</p>
+            <span>Complete an exercise to see your first result.</span>
           </div>
         )}
       </div>
       <div className="section-title">
-        <h2>Alle forsøg</h2>
+        <h2>All attempts</h2>
         <span>
           {attempts.length}{" "}
-          {overview ? "i varieret træning" : "i dette toneforløb"}
+          {overview ? "in varied practice" : "in this sequence"}
         </span>
       </div>
       {attempts.length > 0 ? (
@@ -287,20 +288,20 @@ export function History({
           <table>
             <thead>
               <tr>
-                <th>Dato</th>
-                {overview && <th>Toner</th>}
+                <th>Date</th>
+                {overview && <th>Notes</th>}
                 <th>Score</th>
-                <th>Præcision</th>
-                <th>Stabilitet</th>
-                <th>Ansats</th>
-                <th>Dækning</th>
+                <th>Accuracy</th>
+                <th>Stability</th>
+                <th>Onset</th>
+                <th>Coverage</th>
               </tr>
             </thead>
             <tbody>
               {[...attempts].reverse().map((a) => (
                 <tr key={a.id}>
                   <td>
-                    {new Date(a.date).toLocaleString("da-DK", {
+                    {new Date(a.date).toLocaleString("en-GB", {
                       day: "numeric",
                       month: "short",
                       hour: "2-digit",
@@ -324,7 +325,7 @@ export function History({
         </div>
       ) : (
         <p className="muted">
-          Din historik gemmes lokalt, når du afslutter et forsøg.
+          Your history is saved locally when you finish an attempt.
         </p>
       )}
     </section>

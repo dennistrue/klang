@@ -50,37 +50,37 @@ export function LevelSession({
           <button
             className="icon-button"
             onClick={onExit}
-            aria-label="Til niveaustien"
+            aria-label="Back to the learning path"
           >
             <X size={25} />
           </button>
-          <span>Niveau {number}</span>
+          <span>Level {number}</span>
         </header>
         <main className="lesson-main">
           <div className="lesson-heading">
             <div className="level-success-mark">
               <Check size={26} />
             </div>
-            <h1>{review ? "Godt trænet" : "Niveauet er bestået"}</h1>
+            <h1>{review ? "Nicely practised" : "Level complete"}</h1>
             <p>{level.title}</p>
           </div>
           <p className="level-summary-copy">
             {review
-              ? "Du har genbesøgt niveauets tre færdigheder."
-              : "To forskellige forløb godkendt i hver af de tre øvelsestyper."}
+              ? "You have revisited the level’s three skills."
+              : "Two different sequences passed in each of the three exercise types."}
           </p>
         </main>
         <footer className="lesson-footer">
           {next && (
             <button className="primary full" onClick={() => onNext(next.id)}>
-              Fortsæt til niveau {number + 1}
+              Continue to level {number + 1}
             </button>
           )}
           <button
             className={next ? "text-button" : "primary full"}
             onClick={onExit}
           >
-            Se din niveausti
+            See your learning path
           </button>
         </footer>
       </div>
@@ -95,13 +95,13 @@ export function LevelSession({
         level: { id: level.id, protocol: LEVEL_PROTOCOL, firstAttempt: true },
       }}
       session={{
-        label: `Niveau ${number}`,
+        label: `Level ${number}`,
         completed: progress.completed,
         total: progress.total,
         continueLabel: review
           ? taskIndex >= 5
-            ? "Afslut genbesøg"
-            : "Næste øvelse"
+            ? "Finish revisit"
+            : "Next exercise"
           : undefined,
       }}
       exercise={task.exercise}

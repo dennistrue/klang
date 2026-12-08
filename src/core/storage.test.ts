@@ -41,7 +41,7 @@ it("preserves hidden-pitch context without invalidating old results", () => {
   expect(loadHistory().attempts).toEqual([attempt, hidden]);
   expect(() =>
     saveAttempt({ ...hidden, visualFeedback: "invalid" as "after" }),
-  ).toThrow("ugyldige");
+  ).toThrow("invalid");
   expect(loadHistory().attempts).toEqual([attempt, hidden]);
 });
 it("round-trips curriculum attempts and rejects invalid new data before changing history", () => {
@@ -75,7 +75,7 @@ it("round-trips curriculum attempts and rejects invalid new data before changing
         savedAt: "",
       },
     }),
-  ).toThrow("ugyldige");
+  ).toThrow("invalid");
   expect(loadHistory().attempts).toEqual([attempt, next]);
 });
 it("round-trips optional level progress without invalidating older history", () => {
@@ -124,7 +124,7 @@ it("reports quota errors", () => {
       throw new Error("quota");
     },
   });
-  expect(() => saveAttempt(attempt)).toThrow("kunne ikke gemmes");
+  expect(() => saveAttempt(attempt)).toThrow("could not be saved");
 });
 it("falls back from invalid register data", () => {
   store.set("klang.range.v1", '{"low":90,"high":20}');

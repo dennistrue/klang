@@ -93,7 +93,7 @@ test("an installed app offers a safe update, preserves history and works offline
       await navigator.serviceWorker.ready;
     }, original);
     await expect(
-      page.getByRole("button", { name: "Opdater appen", exact: true }),
+      page.getByRole("button", { name: "Update app", exact: true }),
     ).toHaveCount(0);
     await page.reload();
     await expect(page.locator("meta[name=test-release]")).toHaveAttribute(
@@ -102,7 +102,7 @@ test("an installed app offers a safe update, preserves history and works offline
     );
     await page.goto(`${url}#pas/free/match`);
     await page
-      .getByRole("button", { name: "Start passet", exact: true })
+      .getByRole("button", { name: "Start session", exact: true })
       .click();
     await expect(page.locator("[data-phase=reference]")).toBeVisible({
       timeout: 8000,
@@ -121,7 +121,7 @@ test("an installed app offers a safe update, preserves history and works offline
       )
       .toBe(true);
     await expect(
-      page.getByRole("button", { name: "Opdater appen", exact: true }),
+      page.getByRole("button", { name: "Update app", exact: true }),
     ).toHaveCount(0);
     expect(await page.evaluate(() => (window as any).sameWindow)).toBe(true);
     expect(await page.evaluate(() => (window as any).stoppedTracks)).toBe(0);
@@ -132,10 +132,10 @@ test("an installed app offers a safe update, preserves history and works offline
       "1",
     );
     await page
-      .getByRole("button", { name: "Afslut passet", exact: true })
+      .getByRole("button", { name: "Exit session", exact: true })
       .click();
     await expect(
-      page.getByRole("button", { name: "Opdater appen", exact: true }),
+      page.getByRole("button", { name: "Update app", exact: true }),
     ).toBeVisible();
     await page.setViewportSize({ width: 320, height: 740 });
     expect(
@@ -143,18 +143,16 @@ test("an installed app offers a safe update, preserves history and works offline
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    await page
-      .getByRole("button", { name: "Opdater appen", exact: true })
-      .click();
+    await page.getByRole("button", { name: "Update app", exact: true }).click();
     await expect(page.locator("meta[name=test-release]")).toHaveAttribute(
       "content",
       "2",
     );
     await expect(
-      page.getByRole("button", { name: "Opdater appen", exact: true }),
+      page.getByRole("button", { name: "Update app", exact: true }),
     ).toHaveCount(0);
     await expect(
-      page.getByRole("heading", { name: "Træn frit." }),
+      page.getByRole("heading", { name: "Make it your own." }),
     ).toBeVisible();
     expect(
       await page.evaluate(
@@ -167,10 +165,10 @@ test("an installed app offers a safe update, preserves history and works offline
     );
     await other.goto(`${url}#traening`);
     await expect(
-      other.getByRole("button", { name: "Opdater appen", exact: true }),
+      other.getByRole("button", { name: "Update app", exact: true }),
     ).toBeVisible();
     await other
-      .getByRole("button", { name: "Opdater appen", exact: true })
+      .getByRole("button", { name: "Update app", exact: true })
       .click();
     await expect(other.locator("meta[name=test-release]")).toHaveAttribute(
       "content",
@@ -179,7 +177,7 @@ test("an installed app offers a safe update, preserves history and works offline
     await context.setOffline(true);
     await page.reload();
     await expect(
-      page.getByRole("heading", { name: "Træn frit." }),
+      page.getByRole("heading", { name: "Make it your own." }),
     ).toBeVisible();
     expect(
       await page.evaluate(

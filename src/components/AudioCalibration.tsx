@@ -106,7 +106,7 @@ export function AudioCalibration({ onExit }: { onExit: () => void }) {
       });
       onExit();
     } catch {
-      setError("Kalibreringen kunne ikke gemmes på enheden. Prøv igen.");
+      setError("The calibration could not be saved on this device. Try again.");
     }
   }
   const delay = step === 0 ? draft.playbackMs : draft.captureOutputMs;
@@ -116,14 +116,14 @@ export function AudioCalibration({ onExit }: { onExit: () => void }) {
         <button
           className="icon-button"
           onClick={onExit}
-          aria-label="Afslut kalibrering"
+          aria-label="Exit calibration"
         >
           <X size={25} />
         </button>
         <div className="lesson-progress">
           <div className="lesson-meta">
-            <span>Lydsynk</span>
-            <span>Trin {step + 1} af 3</span>
+            <span>Audio sync</span>
+            <span>Step {step + 1} of 3</span>
           </div>
           <div className="step-track">
             {[0, 1, 2].map((n) => (
@@ -139,42 +139,40 @@ export function AudioCalibration({ onExit }: { onExit: () => void }) {
         <div className="lesson-heading">
           <h1>
             {step === 0
-              ? "Få lys og lyd til at mødes"
+              ? "Bring light and sound together"
               : step === 1
-                ? "Tjek med mikrofonen tændt"
-                : "Mål mikrofonens forsinkelse"}
+                ? "Check with the microphone on"
+                : "Measure microphone delay"}
           </h1>
           <p>
             {step === 0
-              ? "Tilslut de hovedtelefoner, du vil træne med. Justér, til blink og testlyd føles samtidige."
+              ? "Connect the headphones you will use for practice. Adjust until the flash and test sound feel simultaneous."
               : step === 1
-                ? "Bluetooth kan skifte lydprofil under sang. Justér igen, nu med mikrofonen åben. Der er intet medhør under testen."
-                : "Tag hovedtelefonerne af, og hold en ørekop tæt ved den aktive mikrofon. Appen spiller fem korte lyde og måler, hvornår de kommer tilbage."}
+                ? "Bluetooth may switch audio profiles when you sing. Adjust again with the microphone open. Voice monitoring is off during this test."
+                : "Take off your headphones and hold one earpiece close to the active microphone. The app plays five short sounds and measures when they return."}
           </p>
         </div>
         {step < 2 ? (
           <>
             <div
               className={`sync-pulse ${busy && phase < 0.08 ? "flash" : ""}`}
-              aria-label="Visuel synkpuls"
+              aria-label="Visual sync pulse"
             >
               <Headphones size={38} />
               <span>
                 {busy && phase < 0.08
-                  ? "NU"
+                  ? "NOW"
                   : busy
-                    ? "Lyt og se"
-                    : "Start lydtesten"}
+                    ? "Listen and watch"
+                    : "Start audio test"}
               </span>
             </div>
             <button className="primary full" onClick={preview}>
               {busy ? <Square size={18} /> : <Play size={18} />}{" "}
-              {busy ? "Stop lydtest" : "Start lydtest"}
+              {busy ? "Stop audio test" : "Start audio test"}
             </button>
             <label className="sync-slider">
-              {step === 0
-                ? "Forsinkelse ved lytning"
-                : "Forsinkelse under sang"}
+              {step === 0 ? "Listening delay" : "Singing delay"}
               <strong>{delay} ms</strong>
               <input
                 type="range"
@@ -199,26 +197,26 @@ export function AudioCalibration({ onExit }: { onExit: () => void }) {
               />
             </label>
             <p className="sync-help">
-              Blinker lyset før lyden? Øg tallet. Kommer lyset efter lyden? Sænk
-              det. Justeringen ændrer visningen, ikke hovedtelefonernes fysiske
-              forsinkelse.
+              Does the light flash before the sound? Increase the value. Does it
+              flash after? Decrease it. This adjusts the display, not your
+              headphones’ physical delay.
             </p>
             {step === 1 && (
               <div className="sync-mic">
                 <span>
-                  Aktiv mikrofon:{" "}
-                  {activeMicrophone || "Vises, når testen starter"}
+                  Active microphone:{" "}
+                  {activeMicrophone || "Shown when the test starts"}
                 </span>
                 <meter
-                  aria-label="Mikrofonniveau"
+                  aria-label="Microphone level"
                   min="0"
                   max="0.15"
                   value={level}
                 />
                 <p>
-                  Hvis du vil måle mikrofonen i næste trin: find den mikrofon,
-                  hvor lyd får måleren til at reagere. Det kan være i telefonen,
-                  ledningen eller headsettet.
+                  To measure the microphone in the next step, find the
+                  microphone that makes the meter react. It may be on your
+                  phone, cable or headset.
                 </p>
               </div>
             )}
@@ -228,35 +226,39 @@ export function AudioCalibration({ onExit }: { onExit: () => void }) {
             <div className="sync-measure">
               <Headphones size={30} />
               <p>
-                Hold ørekoppen tæt på mikrofonen. Syng ikke under målingen. Den
-                nuværende justering under sang er{" "}
+                Hold the earpiece close to the microphone. Do not sing during
+                the measurement. Your current singing adjustment is{" "}
                 <strong>{draft.captureOutputMs} ms</strong>.
               </p>
               <button className="primary full" onClick={busy ? stop : measure}>
                 {busy ? <Square size={18} /> : <Play size={18} />}{" "}
-                {busy ? "Stop måling" : "Mål med fem testlyde"}
+                {busy ? "Stop measurement" : "Measure with five test sounds"}
               </button>
-              <progress aria-label="Mikrofonmåling" max="1" value={progress} />
+              <progress
+                aria-label="Microphone measurement"
+                max="1"
+                value={progress}
+              />
               <MicrophoneStatus name={activeMicrophone} />
             </div>
             {draft.inputMeasured && (
               <div className="sync-result" role="status">
                 <Check size={24} />
                 <div>
-                  <strong>Mikrofon: {draft.inputMs} ms</strong>
+                  <strong>Microphone: {draft.inputMs} ms</strong>
                   <p>
                     {measurement
-                      ? `${measurement.pulses} tydelige testlyde · spredning ${measurement.spreadMs} ms`
-                      : "Tidligere mikrofonmåling"}
+                      ? `${measurement.pulses} clear test sounds · variation ${measurement.spreadMs} ms`
+                      : "Previous microphone measurement"}
                   </p>
                 </div>
               </div>
             )}
             <p className="sync-help">
-              Målingen kræver, at mikrofonen kan høre ørekoppen, og at
-              headsettet bliver ved med at spille, når du tager det af. Nogle
-              headsets filtrerer testlyden væk. Hvis målingen ikke lykkes, kan
-              du gemme lydsynk alene; mikrofontimingen er så ikke kalibreret.
+              The microphone needs to hear the earpiece, and your headset must
+              keep playing when you take it off. Some headsets filter out the
+              test sound. If measurement fails, you can save audio sync alone;
+              microphone timing will remain uncalibrated.
             </p>
           </>
         )}
@@ -266,24 +268,24 @@ export function AudioCalibration({ onExit }: { onExit: () => void }) {
           </div>
         )}
         <p className="sync-help">
-          Kalibreringen gælder denne lydopsætning. Kontrollér igen efter skift
-          af hovedtelefoner eller mikrofon. Medhør kan stadig føles forsinket
-          med Bluetooth.
+          This calibration applies to this audio setup. Check again after
+          changing headphones or microphone. Voice monitoring may still feel
+          delayed over Bluetooth.
         </p>
       </main>
       <footer className="lesson-footer">
         {step < 2 ? (
           <button className="primary full" onClick={() => choose(step + 1)}>
-            Næste trin <ArrowRight size={18} />
+            Next step <ArrowRight size={18} />
           </button>
         ) : (
           <button className="primary full" disabled={busy} onClick={save}>
-            {draft.inputMeasured ? "Gem kalibrering" : "Gem kun lydsynk"}
+            {draft.inputMeasured ? "Save calibration" : "Save audio sync only"}
           </button>
         )}
         {step > 0 && (
           <button className="text-button" onClick={() => choose(step - 1)}>
-            Tilbage til forrige trin
+            Back to previous step
           </button>
         )}
       </footer>

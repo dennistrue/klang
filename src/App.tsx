@@ -30,6 +30,7 @@ import { invalidateSync } from "./core/sync";
 import { loadPracticeMode } from "./core/practice";
 import "./styles.css";
 import "./journey.css";
+import "./story.css";
 const readRoute = () => window.location.hash.slice(1) || "traening";
 export function navigate(route: string, replace = false) {
   if (replace) {
@@ -68,6 +69,18 @@ export default function App() {
     return () => window.removeEventListener("hashchange", change);
   }, []);
   const [section, id] = route.split("/");
+  useEffect(() => {
+    const stage = ["pas", "oevelse", "niveau", "registertest", "synk"].includes(
+      section,
+    );
+    document.documentElement.dataset.surface = stage ? "stage" : "paper";
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", stage ? "#211c2b" : "#fff8ee");
+    document
+      .querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')
+      ?.setAttribute("content", stage ? "black-translucent" : "default");
+  }, [section]);
   const exercise =
     section === "oevelse" ? EXERCISES.find((e) => e.id === id) : undefined;
   useEffect(() => {
@@ -176,31 +189,31 @@ export default function App() {
     <div className="app-shell">
       <aside className="app-rail">
         <Brand />
-        <nav className="app-nav" aria-label="Hovednavigation">
+        <nav className="app-nav" aria-label="Main navigation">
           <a
             href="#traening"
             aria-current={page === "traening" ? "page" : undefined}
           >
             <Sun size={22} />
-            <span>I dag</span>
+            <span>Today</span>
           </a>
           <a href="#sti" aria-current={page === "sti" ? "page" : undefined}>
             <Route size={22} />
-            <span>Sti</span>
+            <span>Path</span>
           </a>
           <a
             href="#oevelser"
             aria-current={page === "oevelser" ? "page" : undefined}
           >
             <Music2 size={22} />
-            <span>Øvelser</span>
+            <span>Exercises</span>
           </a>
           <a
             href="#udvikling"
             aria-current={page === "udvikling" ? "page" : undefined}
           >
             <ChartNoAxesCombined size={22} />
-            <span>Udvikling</span>
+            <span>Progress</span>
           </a>
           <a
             className="nav-settings"
@@ -208,7 +221,7 @@ export default function App() {
             aria-current={page === "indstillinger" ? "page" : undefined}
           >
             <SlidersHorizontal size={22} />
-            <span>Indstillinger</span>
+            <span>Settings</span>
           </a>
         </nav>
       </aside>
@@ -218,7 +231,7 @@ export default function App() {
           <a
             href="#indstillinger"
             className="range-chip"
-            aria-label={`Dit register: ${noteName(range.low)} til ${noteName(range.high)}`}
+            aria-label={`Your range: ${noteName(range.low)} til ${noteName(range.high)}`}
           >
             <SlidersHorizontal size={15} />
             {noteName(range.low)}–{noteName(range.high)}

@@ -24,7 +24,7 @@ test("legacy varied lesson URLs keep notes and both history views offline", asyn
   });
   await page.goto("./#oevelser");
   await expect(
-    page.getByRole("combobox", { name: "Træningsform", exact: true }),
+    page.getByRole("combobox", { name: "Practice mode", exact: true }),
   ).toHaveCount(0);
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
@@ -35,26 +35,26 @@ test("legacy varied lesson URLs keep notes and both history views offline", asyn
   const original = await page.locator(".lane-note text").allTextContents();
   for (let i = 0; i < 3; i++) {
     await page
-      .getByRole("button", { name: "Afspil reference", exact: true })
+      .getByRole("button", { name: "Play reference", exact: true })
       .click();
     await expect(
-      page.getByRole("button", { name: "Syng nu", exact: true }),
+      page.getByRole("button", { name: "Sing now", exact: true }),
     ).toBeVisible({ timeout: 8000 });
-    await page.getByRole("button", { name: "Syng nu", exact: true }).click();
+    await page.getByRole("button", { name: "Sing now", exact: true }).click();
     await expect(page.locator(".result")).toBeVisible({ timeout: 12000 });
     expect(
       Number(await page.locator(".score-value strong").textContent()),
     ).toBeGreaterThanOrEqual(95);
     if (i === 0) {
       await page
-        .getByRole("button", { name: "Prøv igen", exact: true })
+        .getByRole("button", { name: "Try again", exact: true })
         .click();
       expect(await page.locator(".lane-note text").allTextContents()).toEqual(
         original,
       );
     } else if (i === 1) {
       await page
-        .getByRole("button", { name: "Næste forløb", exact: true })
+        .getByRole("button", { name: "Next sequence", exact: true })
         .click();
       expect(
         await page.locator(".lane-note text").allTextContents(),
@@ -73,17 +73,17 @@ test("legacy varied lesson URLs keep notes and both history views offline", asyn
     ),
   ).toBe(true);
   await page
-    .getByRole("button", { name: "Se din udvikling", exact: true })
+    .getByRole("button", { name: "See your progress", exact: true })
     .click();
   await expect(page.locator("tbody tr")).toHaveCount(3);
-  await expect(page.getByText(/opgaverne er ikke lige svære/)).toBeVisible();
+  await expect(page.getByText(/tasks vary in difficulty/)).toBeVisible();
   await page
-    .getByRole("combobox", { name: "Toneforløb", exact: true })
+    .getByRole("combobox", { name: "Sequence", exact: true })
     .selectOption(saved[0].key);
   await expect(page.locator("tbody tr")).toHaveCount(2);
-  await page.getByRole("link", { name: "Øvelser", exact: true }).click();
+  await page.getByRole("link", { name: "Exercises", exact: true }).click();
   await expect(
-    page.getByRole("combobox", { name: "Træningsform", exact: true }),
+    page.getByRole("combobox", { name: "Practice mode", exact: true }),
   ).toHaveCount(0);
 });
 
@@ -95,19 +95,19 @@ test("microphone check shows actual input and stops automatically, on exit and w
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./#indstillinger");
   await page
-    .getByRole("button", { name: "Test mikrofon", exact: true })
+    .getByRole("button", { name: "Test microphone", exact: true })
     .click();
   await expect(
-    page.getByText("Mikrofon: Testmikrofon", { exact: true }),
+    page.getByText("Microphone: Testmikrofon", { exact: true }),
   ).toBeVisible();
-  await expect(page.getByText(/Der kommer lyd ind/)).toBeVisible();
+  await expect(page.getByText(/Sound is coming through/)).toBeVisible();
   await expect(page.getByRole("meter")).not.toHaveAttribute("value", "0");
   await page.locator(".microphone-guide summary").click();
   await page
     .locator(".microphone-card")
     .screenshot({ path: "test-results/microphone-mobile.png" });
   await expect(
-    page.getByText("Testen er afsluttet. Mikrofonen er slukket."),
+    page.getByText("Test complete. The microphone is off."),
   ).toBeVisible({ timeout: 15000 });
   await expect
     .poll(() =>
@@ -118,14 +118,14 @@ test("microphone check shows actual input and stops automatically, on exit and w
     .toBe(1);
   await expect(page.locator(".microphone-status")).toHaveCount(0);
   await page
-    .getByRole("button", { name: "Test mikrofon", exact: true })
+    .getByRole("button", { name: "Test microphone", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Stop mikrofontest", exact: true }),
+    page.getByRole("button", { name: "Stop microphone test", exact: true }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Øvelser", exact: true }).click();
+  await page.getByRole("link", { name: "Exercises", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Træn frit.", exact: true }),
+    page.getByRole("heading", { name: "Make it your own.", exact: true }),
   ).toBeVisible();
   await expect
     .poll(() =>
@@ -136,10 +136,10 @@ test("microphone check shows actual input and stops automatically, on exit and w
     .toBe(2);
   await page.goto("./#indstillinger");
   await page
-    .getByRole("button", { name: "Test mikrofon", exact: true })
+    .getByRole("button", { name: "Test microphone", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Stop mikrofontest", exact: true }),
+    page.getByRole("button", { name: "Stop microphone test", exact: true }),
   ).toBeVisible();
   await page.evaluate(() => {
     Object.defineProperty(document, "hidden", {
@@ -149,7 +149,7 @@ test("microphone check shows actual input and stops automatically, on exit and w
     document.dispatchEvent(new Event("visibilitychange"));
   });
   await expect(
-    page.getByRole("button", { name: "Test mikrofon", exact: true }),
+    page.getByRole("button", { name: "Test microphone", exact: true }),
   ).toBeVisible();
   await expect
     .poll(() =>
@@ -186,11 +186,11 @@ test("microphone test recovers from denial and releases a late permission grant 
     });
   });
   await page
-    .getByRole("button", { name: "Test mikrofon", exact: true })
+    .getByRole("button", { name: "Test microphone", exact: true })
     .click();
   await expect(page.locator(".microphone-card [role=alert]")).toBeVisible();
   await page
-    .getByRole("button", { name: "Test mikrofon", exact: true })
+    .getByRole("button", { name: "Test microphone", exact: true })
     .click();
   await expect
     .poll(() =>
@@ -202,7 +202,7 @@ test("microphone test recovers from denial and releases a late permission grant 
     )
     .toBe("function");
   await page
-    .getByRole("button", { name: "Annullér mikrofontest", exact: true })
+    .getByRole("button", { name: "Cancel microphone test", exact: true })
     .click();
   await page.evaluate(() =>
     (window as unknown as { grantMicrophone: () => void }).grantMicrophone(),
@@ -215,7 +215,7 @@ test("microphone test recovers from denial and releases a late permission grant 
     )
     .toBe(1);
   await expect(
-    page.getByRole("button", { name: "Test mikrofon", exact: true }),
+    page.getByRole("button", { name: "Test microphone", exact: true }),
   ).toBeVisible();
   await expect(page.locator(".microphone-status")).toHaveCount(0);
 });

@@ -63,8 +63,8 @@ export function PitchLane({
         role="img"
         aria-label={
           rhythmOnly
-            ? "Rytmebane: syng, når blokkene rammer linjen. Tonehøjde og din stemme vises ikke."
-            : "Tonebane: tonerne bevæger sig fra højre mod venstre. Syng, når de rammer den faste linje."
+            ? "Rhythm lane: sing when the blocks reach the line. Pitch and your voice are hidden."
+            : "Pitch lane: notes move from right to left. Sing when they reach the fixed line."
         }
       >
         <defs>
@@ -141,17 +141,17 @@ export function PitchLane({
           />
         )}
         <text x={hitX} y={height - 5} textAnchor="middle" className="hit-label">
-          {time < 0 ? "SNART" : "NU"}
+          {time < 0 ? "SOON" : "NOW"}
         </text>
       </svg>
       <div className="lane-legend">
         <span>
           <i />
-          {rhythmOnly ? "Tonens varighed" : "Måltone"}
+          {rhythmOnly ? "Note duration" : "Target note"}
         </span>
         <span>
           {!rhythmOnly && <i />}
-          {rhythmOnly ? "Resultat efter passet" : "Din stemme"}
+          {rhythmOnly ? "Results after the session" : "Your voice"}
         </span>
       </div>
     </div>

@@ -45,7 +45,7 @@ export function PitchChart({
       <svg
         viewBox={`0 0 ${width} 240`}
         role="img"
-        aria-label="Pitchgraf: de gyldne felter er måltoner, den lyse linje er din stemme"
+        aria-label="Pitch chart: the gold blocks are target notes; the light line is your voice"
       >
         {lines.map((n) => (
           <g key={n}>

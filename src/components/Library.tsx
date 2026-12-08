@@ -5,15 +5,15 @@ import { SKILL_STEPS } from "../core/curriculum";
 import { SkillIcon, skillColors } from "./SkillIcon";
 const groups = [
   {
-    title: "Med klaver",
+    title: "With piano",
     ids: ["guided-hold", "guided-small", "guided-three", "guided-melody"],
   },
-  { title: "Enkelttoner", ids: ["match", "hold", "attack"] },
+  { title: "Single notes", ids: ["match", "hold", "attack"] },
   {
-    title: "Intervaller & melodier",
+    title: "Intervals & melodies",
     ids: ["small", "large", "three", "melody"],
   },
-  { title: "Fri opvarmning", ids: ["follow"] },
+  { title: "Free warm-up", ids: ["follow"] },
 ];
 export function Library({
   range,
@@ -25,16 +25,16 @@ export function Library({
   return (
     <div className="library-page page-enter">
       <div className="page-heading">
-        <h1>Træn frit.</h1>
+        <h1>Make it your own.</h1>
         <a className="range-chip desktop-range" href="#indstillinger">
           {noteName(range.low)}–{noteName(range.high)}
         </a>
       </div>
       <div className="library-toolbar">
-        <span>Vælg en øvelse</span>
+        <span>Choose an exercise</span>
       </div>
       <p className="library-description">
-        Vælg frit. Fem varierede forløb i ét sammenhængende pas.
+        Pick a skill. Five varied sequences in one continuous session.
       </p>
       <div className="exercise-groups">
         {groups.map((group) => (
@@ -43,14 +43,14 @@ export function Library({
             <div className="exercise-list">
               {group.ids.map((id) => {
                 const exercise = EXERCISES.find((e) => e.id === id);
-                const title = exercise?.title || "Syng med tonen";
+                const title = exercise?.title || "Sing along";
                 const step = SKILL_STEPS.find((s) => s.exerciseId === id);
                 return (
                   <button
                     className="exercise-option"
                     key={id}
                     onClick={() => onSelect(id)}
-                    aria-label={`Vælg ${title}`}
+                    aria-label={`Choose ${title}`}
                   >
                     <span
                       className="library-skill"
@@ -64,7 +64,7 @@ export function Library({
                     >
                       <SkillIcon
                         exerciseId={id}
-                        size={40}
+                        size={46}
                         family={
                           SKILL_STEPS.find((s) => s.exerciseId === id)
                             ?.family || "support"
@@ -75,9 +75,8 @@ export function Library({
                       <strong>{title}</strong>
                       <span>
                         {exercise?.accompanied
-                          ? `Niveau ${step?.tier} · fem forløb med score`
-                          : exercise?.description ||
-                            "Uden tidsgrænse · uden score"}
+                          ? `Level ${step?.tier} · five scored sequences`
+                          : exercise?.description || "No time limit · no score"}
                       </span>
                     </span>
                     <ChevronRight

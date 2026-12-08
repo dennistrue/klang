@@ -62,13 +62,13 @@ export function measureDelay(
   }
   if (found.length < 4)
     throw Error(
-      "Vi kunne ikke høre testlydene tydeligt nok. Hold en ørekop tættere på den aktive mikrofon, hæv lydstyrken lidt, og prøv igen.",
+      "We could not hear the test sounds clearly enough. Hold an earpiece closer to the active microphone, raise the volume a little and try again.",
     );
   const center = median(found),
     consistent = found.filter((v) => Math.abs(v - center) <= 25);
   if (consistent.length < 4)
     throw Error(
-      "Forsinkelsen varierede for meget. Kontrollér forbindelsen, og mål igen.",
+      "The delay varied too much. Check the connection and measure again.",
     );
   return {
     roundTripMs: Math.round(median(consistent)),
@@ -80,7 +80,7 @@ export function inputDelay(measurement: DelayMeasurement, outputMs: number) {
   const value = measurement.roundTripMs - outputMs;
   if (value < -10 || value > 1000)
     throw Error(
-      "Målingen passer ikke med lydjusteringen. Kontrollér trin 2 med mikrofonen tændt, og mål igen.",
+      "The measurement does not match the audio adjustment. Check step 2 with the microphone on and measure again.",
     );
   return Math.max(0, Math.round(value));
 }

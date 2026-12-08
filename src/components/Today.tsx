@@ -28,42 +28,48 @@ export function Today({
   return (
     <section className="today-page page-enter">
       <div className="today-greeting">
-        <span className="eyebrow">LIDT HVER DAG. MERE SIKKERHED.</span>
-        <h1>Find din tone.</h1>
-        <p>En tone ad gangen.</p>
+        <span className="eyebrow">YOUR STORY STARTS WITH A NOTE.</span>
+        <h1>
+          Your voice.
+          <br />
+          Your story.
+        </h1>
+        <p>One small step. A little more you.</p>
       </div>
       <section className="daily-card">
         <DailyArtwork />
         <div className="daily-meta">
-          <Clock3 size={16} /> Ca. {Math.round(planSeconds(plan.tasks) / 60)}{" "}
-          min.<span>{groups.length} små runder</span>
+          <Clock3 size={16} /> About {Math.round(planSeconds(plan.tasks) / 60)}{" "}
+          min<span>{groups.length} short rounds</span>
         </div>
-        <h2>{finished ? "Dagens træning er i hus." : "Din træning i dag"}</h2>
+        <h2>
+          {finished ? "Today’s practice, complete." : "Your practice today"}
+        </h2>
         <p>
           {finished
-            ? "Godt arbejde. Du kan fortsætte på stien eller træne frit."
-            : "Et miks af præcision, ro og nye udfordringer. Tilpasset dine seneste forsøg."}
+            ? "Well done. Continue along the path or practise freely."
+            : "A mix of precision, steadiness and new challenges. Shaped by your recent attempts."}
         </p>
         {completed.size > 0 && (
           <div className="daily-completion">
             <span>
-              {completed.size} af {plan.tasks.length} forløb
+              {completed.size} of {plan.tasks.length} sequences
             </span>
             <progress max={plan.tasks.length} value={completed.size} />
           </div>
         )}
         <button className="primary" onClick={onStart}>
           {finished
-            ? "Se dagens resultater"
+            ? "See today’s results"
             : completed.size
-              ? "Fortsæt dagens træning"
-              : "Start dagens træning"}
+              ? "Continue today’s practice"
+              : "Start today’s practice"}
           {finished ? <Check size={19} /> : <ArrowRight size={19} />}
         </button>
       </section>
       <label className="daily-headphones">
         <Headphones size={18} />
-        <span>Med klaverstøtte i hovedtelefoner</span>
+        <span>Include piano support with headphones</span>
         <input
           type="checkbox"
           checked={headphones}
@@ -72,12 +78,12 @@ export function Today({
       </label>
       {headphones && (
         <p className="small muted">
-          Klaverøvelserne giver også point og fremdrift på stien. Brug
-          hovedtelefoner, så klaveret ikke bliver målt som din stemme.
+          Piano exercises also earn scores and path progress. Use headphones so
+          the piano is not measured as your voice.
         </p>
       )}
       <section className="daily-outline">
-        <h2>Det øver du i dag</h2>
+        <h2>Today’s focus</h2>
         <div className="daily-skills">
           {[...new Set(plan.tasks.map((t) => t.step))].map((id) => {
             const s = stepById(id)!;
@@ -101,12 +107,12 @@ export function Today({
           })}
         </div>
         <details className="help-details">
-          <summary>Hvorfor dette miks?</summary>
+          <summary>Why this mix?</summary>
           <p>
-            Vi bruger op til ti nyere forsøg på samme niveau og i dit register.
-            Præcision, stabilitet og ansats hjælper med at vælge fokus. Uden nok
-            historik får du et balanceret grundpas. Tonerne varieres, og dagens
-            plan gemmes, så du kan fortsætte senere.
+            We use up to ten recent attempts at the same level and in your
+            range. Accuracy, stability and onset help choose the focus. With
+            little history, you get a balanced foundation session. Notes vary,
+            and today’s plan is saved so you can continue later.
           </p>
           <ol>
             {groups.map(({ task, step }, i) => (
@@ -128,11 +134,11 @@ export function Today({
           <SkillIcon family={next.family} exerciseId={next.exerciseId} />
         </span>
         <span>
-          <small>NÆSTE SKRIDT PÅ STIEN</small>
+          <small>NEXT ON YOUR PATH</small>
           <strong>
-            {next.title} · niveau {next.tier}
+            {next.title} · level {next.tier}
           </strong>
-          <small>{progress.completed}/3 godkendte forløb</small>
+          <small>{progress.completed}/3 sequences passed</small>
         </span>
         <ArrowRight size={21} />
       </a>

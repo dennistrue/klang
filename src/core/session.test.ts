@@ -336,6 +336,11 @@ it("daily cache survives reload, history growth and corruption without touching 
     const first = dailyPlan(range, []);
     expect(dailyPlan(range, [attempt()])).toEqual(first);
     const key = [...store.keys()][0];
+    const danish = structuredClone(first);
+    danish.tasks[0].reason = "Find ind i stemmen.";
+    store.set(key, JSON.stringify(danish));
+    // Language changes must not regenerate targets or lose completion identity.
+    expect(dailyPlan(range, [])).toEqual(first);
     const broken = { ...first, tasks: [null] };
     store.set(key, JSON.stringify(broken));
     store.set("klang.history.v1", "existing-history");
