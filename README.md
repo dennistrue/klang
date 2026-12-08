@@ -4,7 +4,7 @@ A playful singing practice PWA with an English interface, an original note-explo
 
 Current product work: [exercise and learning-flow specification](docs/learning-redesign.md) and the [maintained task board](docs/roadmap.md). The first unified-path milestone implements shared medals, chapter batches and automatic practice. The board distinguishes shipped features from later game-format, song and audio-review work.
 
-En PWA med engelsk brugerflade til intonationstræning i sang. Automatisk træning på 5, 10, 15 eller 20 minutter og en fælles læringssti med 21 trin og tilbagevendende færdigheder på stigende niveauer, fri træning, registertest, valgfrit medhør, Bluetooth-kalibrering og lokal historik. Ét tryk starter et sammenhængende lyt/syng-pas. Ingen konto, backend eller analysetjenester. Optagelser kan genafspilles lokalt efter passet og gemmes kun midlertidigt i hukommelsen.
+En PWA med engelsk brugerflade til intonationstræning i sang. Automatisk træning på 5, 10, 15 eller 20 minutter og en fælles læringssti med 42 trin fordelt på seks kapitler og tilbagevendende færdigheder på stigende niveauer, fri træning, registertest, valgfrit medhør, Bluetooth-kalibrering og lokal historik. Ét tryk starter et sammenhængende lyt/syng-pas. Ingen konto, backend eller analysetjenester. Optagelser kan genafspilles lokalt efter passet og gemmes kun midlertidigt i hukommelsen.
 
 ## Kør lokalt
 
@@ -22,7 +22,7 @@ Udviklingsserver: port 3000. Mikrofonen kræver HTTPS eller localhost. På iPhon
 
 ## Opdatering af hjemmeskærmsappen
 
-`AppUpdate` registrerer service workeren uden browserens scriptcache og tjekker igen ved genåbning, når forbindelsen vender tilbage, og hvert femte minut (højst én kontrol i minuttet). En ny version downloades i baggrunden og viser **Opdater appen** på I dag, Sti, Øvelser og Udvikling. Opdateringen aktiveres først ved tryk; der genindlæses ikke automatisk under sang, registertest, lydkalibrering eller mikrofontest. Andre åbne vinduer bliver heller ikke genindlæst midt i et pas. Historikken i localStorage ændres ikke.
+`AppUpdate` registrerer service workeren uden browserens scriptcache og tjekker igen ved genåbning, når forbindelsen vender tilbage, og hvert femte minut (højst én kontrol i minuttet). En ny version downloades i baggrunden og viser **Update app** på de rolige menusider. Opdateringen aktiveres først ved tryk; der genindlæses ikke automatisk under sang, registertest, lydkalibrering eller mikrofontest. Andre åbne vinduer bliver heller ikke genindlæst midt i et pas. Historikken i localStorage ændres ikke.
 
 Versioner fra før denne rettelse havde ingen opdateringsknap. Ved første opgradering skal brugeren lukke hjemmeskærmsappen helt og eventuelle Pitch Story-faner, og derefter genåbne online. Appen og browserdata skal ikke slettes. `tests/update.spec.ts` afprøver to rigtige Workbox-versioner, en ventende opdatering under et mikrofonpas, flere vinduer, bevaret historik og offline-genåbning efter opdatering.
 
@@ -51,7 +51,8 @@ React + TypeScript + Vite. Web Audio afspiller optagede klavertoner som referenc
 - `src/hooks/useMonitoring.tsx`, `src/components/MonitoringControls.tsx`: sessionsbaseret medhør med hovedtelefonbekræftelse og lydstyrke.
 - `src/core/scoring.ts`: ren, versioneret scoring uden UI-afhængigheder.
 - `src/core/storage.ts`: versioneret localStorage, validering og JSON-eksport.
-- `src/core/curriculum.ts`: 21 stitrin, faste hjælpemidler, medaljer og kapiteloplåsning udledt af historikken.
+- `src/core/games.ts`, `GameStage.tsx`, `games.css`: syv spil med hver sin mekanik, tre niveauer, Imagegen-illustrationer og egne målinger. Se [spilspecifikationen](docs/games-v1.md).
+- `src/core/curriculum.ts`: 42 stitrin, faste hjælpemidler, medaljer og kapiteloplåsning udledt af historikken.
 - `src/core/plans.ts`: lokal 40/40/20-plan for nyt/forbedring/repetition, varighedsvalg, No headphones og stabil genoptagelse.
 - `src/core/session.ts`, `SessionPlayer.tsx`: sammenhængende reference/sang-tidslinje, pause og samlet resultat.
 - `src/components/Today.tsx`, `Trail.tsx`: automatisk træning og den fælles snoede læringssti.
@@ -67,21 +68,27 @@ Faste øvelsesbanker findes kun til gamle direkte links. Nye pas randomiseres al
 
 ## Dagens træning og læringssti
 
-Dagsplanen bruger op til ti nyere forsøg på samme trin og register. Mindst tre forsøg med 60 % tonedækning kræves, før en færdighed vurderes som svag; tavshed bruges ikke til at konkludere manglende sangevne. De første blokke blander præcision, stabilitet og ansats. Derefter skifter planen mellem ekstra fokus på den svageste færdighed, variation og næste nødvendige trin. Når brugeren vælger hovedtelefoner, indgår mindst to blokke á fem klaverøvelser: først og efter de tre grundfærdigheder. De bruger det næste åbne klaverniveau; efter alle fire er bestået, vedligeholdes niveau 4. Uden hovedtelefonvalg indeholder dagsplanen ingen klaverstøtte. Planen gemmes pr. lokal dato, register og hovedtelefonvalg; færdige opgaver genoptages ikke efter reload. Dagens noter er stadig tilfældige. Planlægger version 2 regenererer uberørte ældre dagsplaner, men bevarer allerede påbegyndte planer og deres fremdrift.
+Daily Practice er en automatisk playliste fra den samme sti. Kortet på forsiden åbner valg af 5/10/15/20 minutter og **No headphones**. Planen fordeler omtrent 40 % på nyt indhold i det seneste åbne kapitel, 40 % på bronze/sølv der kan forbedres og 20 % på vedligeholdelse. Tomme puljer omfordeles. Svaghed beregnes fra op til ti nyere sammenlignelige forsøg; mindst tre med 60 % tonedækning kræves. Hvert pas randomiseres og gemmes med stabile opgave-ID'er, så færdige forsøg ikke genoptages eller krediteres dobbelt efter reload. Version 4 bevarer allerede påbegyndte ældre planer. Tidsangivelser er omtrentlige, især når brugeren vurderer og genafspiller i Pitch Detective.
 
-Stien genbesøger seks færdighedsfamilier på stigende niveauer. Sværhedsgraden ændrer det brugte register, varighed, antal toner, intervalstørrelse, tempo og præcisionskrav. Tre godkendte forskellige forløb blandt de seneste fem består et trin permanent. Samme toneforløb optager kun én plads. Krav: mindst 80 point og 90 % tonedækning, højst 35/25/15 cents gennemsnitlig afvigelse efter niveau; hold-øvelser kræver også højst 30/20/15 cents variation. Kravene er produktvalg og ikke klinisk valideret mestring. Klaverstøtten starter på første knude med eget klaverikon, treleddet halo og fire niveauer: én tone, to toner, tre toner og melodier. Hvert klaverniveau låses op via de tidligere klaverniveauer, uafhængigt af trinene uden klaver. Allerede beståede klaverniveauer bevarer deres adgang. Trin uden klaver kræver ikke klavertrinene, så man også kan træne uden hovedtelefoner. Samme niveau i dagens træning og fri træning giver samme kredit.
+Stien har 42 trin i seks kapitler: de oprindelige 21 samt tre niveauer af hver af syv nye spil. Hvert kapitel åbnes, når alle dets obligatoriske trin har bronze. Klaverstøtte, Hold Your Ground, Harmony Builder og Self Check er valgfrie; No headphones udelukker samtidig klaverstøtte og de to akkompagnerede spil. Hovedtelefonvalg styrer ikke mikrofonruten og aktiverer ikke medhør.
 
-Tidligere seks niveauer vises særskilt for brugere med sådan historik. Der tildeles ikke efterfølgende nye niveaupoint ud fra gamle øvelser. Fremdrift gælder det valgte register; andre registres resultater bevares.
+Bronze kræver 3 forskellige vellykkede forløb blandt de seneste 5, sølv 4 og guld 5. Pointgrænserne er 80/90/95; tonedækningen mindst 90/95/95 %. Niveauet stiller også krav til centafvigelse og relevant stabilitet/ansats. Spil kan tilføje en færdighedsregel: fx skal et glid være gennemgående sunget, og Detective kræver korrekt vurdering samt præcis korrektion. Optjente medaljer er permanente. Curriculum v3 bevarer v2-medaljer og adgang til tidligere åbne gamle trin; gamle data opfinder ikke kredit i nye spil. Resultater fra forskellige registre og hjælpeprotokoller holdes adskilt.
+
+**Syv spil:** Pitch Detective (lyt, bedøm, korrigér), Missing Notes (udfyld huller), Transpose It (flyt en frase), Glide & Land (glid og land), Hold Your Ground (hold tonen mod akkompagnement), Harmony Builder (syng den manglende durterts), Pitch Memory (husk tonen gennem pause/forstyrrelse). Hvert niveau laver fem varierede udfordringer. Alle sangmål ligger i registeret; instrumental baggrund kan ligge udenfor. Gamle Piano Roll-øvelser beholder deres interface og scoring. De nye spils målinger gemmes versionsmærket sammen med de fælles præcisions-/stabilitetsmål.
 
 ## Sammenhængende pas
 
-`AudioEngine.session` åbner mikrofonen én gang og forbereder alle klaverbuffere, før Web Audio planlægger tidslinjen. Hver opgave har reference, 1,5 sekunds forberedelse, sang og hvile; mellem blokke er pausen længere. `CaptureQueue` opsamler kun sangvinduerne på lydens sample-clock. UI-blokeringer kan forsinke visningen, men fjerner ikke lydpakker. Hvert afsluttet forsøg gemmes straks, og den sidste pakke skal være modtaget før afslutningsskærmen.
+`AudioEngine.session` åbner mikrofonen én gang pr. sammenhængende del og forbereder alle klaverbuffere, før Web Audio planlægger tidslinjen. Hver opgave har reference, forberedelse, sang og hvile; forberedelsen er normalt 1,5 sekund, men memory/transposition har deres egne faste intervaller; mellem blokke er pausen længere. `CaptureQueue` opsamler kun sangvinduerne på lydens sample-clock. UI-blokeringer kan forsinke visningen, men fjerner ikke lydpakker. Hvert afsluttet forsøg gemmes straks, og den sidste pakke skal være modtaget før afslutningsskærmen.
 
 Pause, baggrundsskift og ændret lydudstyr frigiver mikrofonen og stopper planlagte toner. Færdige forsøg bevares; et ufærdigt forsøg starter med en ny reference ved genoptagelse. Ingen delvise forsøg scores. Dagsplanen kan fortsættes efter genåbning. Optagelser fra det aktuelle pas kan afspilles efter afslutningen, men overlever ikke, at siden forlades.
 
 Mikrofonruten er aktiv under både reference og sang i et sammenhængende pas. Derfor bruges kalibreringens **captureOutputMs** til begge, mens **inputMs** flytter optagevinduet separat. Ren genafspilning bruger fortsat **playbackMs**. Der foretages ingen automatisk Bluetooth-detektion, og fysisk forsinkelse i live-medhør kan ikke fjernes af tidskorrektion.
 
 ## Træn dit eget øre
+
+Den aktuelle sti har tre faste Self Check-trin (enkelttoner, intervaller og melodier). Pitch Detective vurderer hver frase før korrektionen; første optagelse vises ikke som pitchkurve eller score før valget. Memory og transposition har skjult pitchvisning. Hjælp er en fast egenskab ved trinnet og følger med den gemte protokol.
+
+Nedenstående beskriver de fortsat understøttede ældre direkte øvelseslinks og pas:
 
 Før et sammenhængende pas kan **Træn dit eget øre → Uden pitchvisning** vælges. Blokkene viser kun varighed og toneskift på én vandret bane: ingen tonenavne, højde, stemmekurve, pitchmarkør eller farvesignal om præcision, heller ikke under referencen. Lyd, opsamling og scoring er uændrede. Valget gælder både med og uden klaver og låses, når det første forsøg er gemt. Et genoptaget pas læser tilstanden fra dets første gemte forsøg. Disse målinger får `visualFeedback: "after"` og separate sammenligningsnøgler med `:no-visual`; eksisterende historik er uændret. De samme objektive krav giver stadig fremdrift på stien.
 

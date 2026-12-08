@@ -4,8 +4,11 @@ Product specification · updated 8 December 2026.
 
 First implementation milestone: shared lesson/aid protocols, bronze/silver/gold,
 chapter batches, 5/10/15/20 minute automatic practice, No headphones, a unified
-path home and per-node history. Distinct game renderers, Return Home and Songs
-remain planned. Self Check is a reusable assessment layer, not a core family.
+path home and per-node history. The second milestone adds seven distinct games,
+three levels each, and a 42-step / six-chapter curriculum. The reviewed game
+rules in [games-v1.md](games-v1.md) supersede earlier renderer/Return Home
+proposals below. Songs remains planned. Self Check is a reusable assessment
+layer; Pitch Detective adds a separate judge-and-correct game.
 
 This document supersedes the navigation and curriculum proposals in
 `next-direction.md`. The implementation baseline is `cad9050`. Work is tracked

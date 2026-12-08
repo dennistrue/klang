@@ -86,7 +86,7 @@ test("unified path, duration choices and node details fit iPhone screens", async
   await expect(
     page.getByRole("navigation", { name: "Main navigation" }),
   ).toHaveCount(0);
-  await expect(page.locator(".trail-node")).toHaveCount(21);
+  await expect(page.locator(".trail-node")).toHaveCount(42);
   await page.screenshot({
     path: `${screens}/01-home.png`,
     animations: "disabled",
@@ -131,7 +131,7 @@ test("No headphones replaces supported rounds and duration choice persists", asy
     page.getByText("Headphones required for the piano rounds."),
   ).toHaveCount(0);
   const plan = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem("pitch-story.daily.v3.55-67.false.5")!),
+    JSON.parse(localStorage.getItem("pitch-story.daily.v4.55-67.false.5")!),
   );
   expect(plan.minutes).toBe(5);
   expect(plan.headphones).toBe(false);
@@ -154,7 +154,7 @@ test("No headphones replaces supported rounds and duration choice persists", asy
   expect(
     await page.evaluate(
       () =>
-        JSON.parse(localStorage.getItem("pitch-story.daily.v3.55-67.false.5")!)
+        JSON.parse(localStorage.getItem("pitch-story.daily.v4.55-67.false.5")!)
           .id,
     ),
   ).toBe(plan.id);
@@ -165,6 +165,10 @@ test("Self Check uses single notes, keeps real scoring and earns its own path me
 }) => {
   test.setTimeout(100000);
   await sessionMic(page, "self-match-1");
+  await page.addInitScript(
+    (h) => localStorage.setItem("klang.history.v1", JSON.stringify(h)),
+    passedThrough(0),
+  );
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./#sti");
   await page.locator("#trin-self-match-1 .trail-node").click();
@@ -208,7 +212,9 @@ test("Self Check uses single notes, keeps real scoring and earns its own path me
     "Measured accuracy: Very close",
   );
   const history = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem("klang.history.v1")!),
+    JSON.parse(localStorage.getItem("klang.history.v1")!).filter(
+      (a: any) => a.practice?.curriculum?.step === "self-match-1",
+    ),
   );
   expect(history).toHaveLength(5);
   for (const a of history) {
@@ -227,7 +233,7 @@ test("Self Check uses single notes, keeps real scoring and earns its own path me
     page.locator("#trin-self-match-1 .trail-node"),
   ).toHaveAccessibleName(/gold medal/);
   await expect(page.locator("#trin-match-1 .trail-node")).toHaveAccessibleName(
-    /0 of 3 towards bronze/,
+    /bronze medal/,
   );
   await page.locator("#trin-self-match-1 .trail-node").click();
   await page.getByRole("button", { name: "Scores & measurements" }).click();
@@ -475,7 +481,7 @@ test("daily credit opens the next chapter and the same plan resumes offline", as
   await page.getByRole("button", { name: "5 min", exact: true }).click();
   await page.getByRole("checkbox", { name: /No headphones/ }).check();
   const plan = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem("pitch-story.daily.v3.55-67.false.5")!),
+    JSON.parse(localStorage.getItem("pitch-story.daily.v4.55-67.false.5")!),
   );
   expect(plan.tasks[0].step).toBe("match-1");
   await page.evaluate(
@@ -505,7 +511,7 @@ test("daily credit opens the next chapter and the same plan resumes offline", as
     /bronze medal/,
   );
   await expect(
-    page.locator("#trin-match-2 .trail-node"),
+    page.locator("#trin-interval-1 .trail-node"),
   ).not.toHaveAccessibleName(/locked/);
   await page
     .getByRole("button", { name: "Daily practice", exact: true })
@@ -518,7 +524,7 @@ test("daily credit opens the next chapter and the same plan resumes offline", as
   await context.setOffline(true);
   await page.reload();
   const resumed = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem("pitch-story.daily.v3.55-67.false.5")!),
+    JSON.parse(localStorage.getItem("pitch-story.daily.v4.55-67.false.5")!),
   );
   expect(resumed).toEqual(plan);
   await page

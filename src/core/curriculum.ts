@@ -4,7 +4,9 @@ import { makePracticeRound, sequenceName, GENERATOR_VERSION } from "./practice";
 import { SCORING_VERSION } from "./scoring";
 import type { Metrics } from "./scoring";
 import type { Attempt } from "./storage";
-export const CURRICULUM_VERSION = 2;
+import { GAME_INFO, GAME_LEVELS, gameExercise, makeGameRound } from "./games";
+import type { GameId } from "./games";
+export const CURRICULUM_VERSION = 3;
 export type SkillFamily = "match" | "hold" | "attack" | "interval" | "melody";
 export type LessonAids = {
   piano: "none" | "throughout";
@@ -23,6 +25,7 @@ export type SkillStep = {
   optional?: boolean;
   chapter: number;
   aids: LessonAids;
+  format?: GameId;
 };
 const step = (
   family: SkillFamily | "support",
@@ -191,7 +194,7 @@ const originalSteps: SkillStep[] = [
     { seconds: 0.8 },
   ),
 ];
-export const CHAPTERS = [
+const OLD_CHAPTERS = [
   { id: 0, title: "First notes", subtitle: "Get to know your voice." },
   {
     id: 1,
@@ -206,7 +209,7 @@ export const CHAPTERS = [
 ];
 // Stable IDs preserve equivalent old results. Aids are lesson properties, never
 // a separate skill family. Self Check reuses the same note generators and scoring.
-export const SKILL_STEPS: SkillStep[] = CHAPTERS.flatMap((chapter) => {
+export const LEGACY_STEPS: SkillStep[] = OLD_CHAPTERS.flatMap((chapter) => {
   const steps = originalSteps
     .slice(chapter.id * 6, chapter.id * 6 + 6)
     .map((s) => ({ ...s, chapter: chapter.id }));
@@ -224,14 +227,115 @@ export const SKILL_STEPS: SkillStep[] = CHAPTERS.flatMap((chapter) => {
     },
   ];
 });
+export const CHAPTERS = [
+  {
+    id: 0,
+    title: "Find & notice",
+    subtitle: "A little control. A little curiosity.",
+  },
+  { id: 1, title: "Move & imagine", subtitle: "Hear what comes next." },
+  { id: 2, title: "Control & remember", subtitle: "Let your voice explore." },
+  {
+    id: 3,
+    title: "Sing independently",
+    subtitle: "Trust the music in your mind.",
+  },
+  { id: 4, title: "Stay on pitch", subtitle: "More precision. Less help." },
+  { id: 5, title: "Put it together", subtitle: "Make every note your own." },
+];
+const gameStep = (format: GameId, tier: number): SkillStep => ({
+  id: `${format}-${tier}`,
+  format,
+  family: GAME_INFO[format].family,
+  tier,
+  exerciseId: `game-${format}`,
+  title: GAME_INFO[format].title,
+  description: GAME_LEVELS[format][tier - 1],
+  central:
+    tier === 1 && ["memory", "ground", "glide", "detective"].includes(format),
+  optional: format === "ground" || format === "harmony",
+  chapter: 0,
+  aids: {
+    piano: format === "ground" || format === "harmony" ? "throughout" : "none",
+    visual:
+      ["glide", "ground", "harmony"].includes(format) && tier === 1
+        ? "full"
+        : "after",
+    selfCheck: false,
+  },
+});
+const ordered = [
+  [
+    "support-1",
+    "match-1",
+    "glide-1",
+    "hold-1",
+    "detective-1",
+    "attack-1",
+    "memory-1",
+  ],
+  [
+    "support-2",
+    "interval-1",
+    "missing-1",
+    "ground-1",
+    "transpose-1",
+    "harmony-1",
+    "self-match-1",
+  ],
+  [
+    "match-2",
+    "detective-2",
+    "hold-2",
+    "glide-2",
+    "support-3",
+    "interval-2",
+    "memory-2",
+  ],
+  [
+    "melody-1",
+    "missing-2",
+    "attack-2",
+    "ground-2",
+    "transpose-2",
+    "harmony-2",
+    "self-interval-1",
+  ],
+  [
+    "match-3",
+    "detective-3",
+    "hold-3",
+    "glide-3",
+    "interval-3",
+    "support-4",
+    "memory-3",
+  ],
+  [
+    "melody-2",
+    "missing-3",
+    "ground-3",
+    "transpose-3",
+    "harmony-3",
+    "melody-3",
+    "self-melody-2",
+  ],
+];
+export const SKILL_STEPS: SkillStep[] = ordered.flatMap((ids, chapter) =>
+  ids.map((id) => {
+    const old = LEGACY_STEPS.find((s) => s.id === id);
+    const [format, level] = id.split("-");
+    return { ...(old ?? gameStep(format as GameId, Number(level))), chapter };
+  }),
+);
 export const lessonLabel = (s: SkillStep) =>
   `${s.title} · level ${s.tier}${s.aids.piano !== "none" ? " · Piano" : ""}${s.aids.selfCheck ? " · Self Check" : ""}`;
 export const lessonProtocol = (s: SkillStep) =>
-  `lesson1:${s.id}:${s.tier}:${stepExercise(s).seconds}:${!!s.central}:${s.aids.piano}:${s.aids.visual}:${s.aids.selfCheck}:g${GENERATOR_VERSION}:s${SCORING_VERSION}`;
+  `lesson1:${s.id}:${s.tier}:${stepExercise(s).seconds}:${!!s.central}:${s.aids.piano}:${s.aids.visual}:${s.aids.selfCheck}:g${GENERATOR_VERSION}:s${SCORING_VERSION}${s.format ? `:game1:${s.format}` : ""}`;
 export function stepById(id: string) {
   return SKILL_STEPS.find((s) => s.id === id);
 }
 export function stepExercise(s: SkillStep): Exercise {
+  if (s.format) return gameExercise(s.format, s.tier);
   const base = EXERCISES.find((e) => e.id === s.exerciseId)!;
   return {
     ...base,
@@ -250,6 +354,14 @@ export function stepRound(
   recent: string[] = [],
   random = Math.random,
 ): Target[][] {
+  if (s.format)
+    return makeGameRound(
+      s.format,
+      s.tier,
+      stepRange(s, range),
+      recent,
+      random,
+    ).map((t) => t.targets);
   return makePracticeRound(
     stepExercise(s),
     stepRange(s, range),
@@ -312,11 +424,12 @@ export function comparableAttempt(s: SkillStep, a: Attempt, range: VoiceRange) {
   if (c.version === 1)
     return originalSteps.some((old) => old.id === s.id) && !a.visualFeedback;
   return (
-    c.version === CURRICULUM_VERSION &&
+    (c.version === CURRICULUM_VERSION || (!s.format && c.version === 2)) &&
     c.protocol === lessonProtocol(s) &&
     c.aids?.piano === s.aids.piano &&
     c.aids.visual === s.aids.visual &&
-    c.aids.selfCheck === s.aids.selfCheck
+    c.aids.selfCheck === s.aids.selfCheck &&
+    (!s.format || (a.game?.format === s.format && a.game.version === 1))
   );
 }
 export function skillProgress(
@@ -335,12 +448,17 @@ export function skillProgress(
     const identity = `${c.session}:${c.task}`;
     if (seen.has(identity)) continue;
     seen.add(identity);
-    recent = [...recent.filter((old) => old.notes !== a.notes), a].slice(-5);
+    recent = [
+      ...recent.filter(
+        (old) =>
+          (old.game?.signature ?? old.notes) !== (a.game?.signature ?? a.notes),
+      ),
+      a,
+    ].slice(-5);
     for (const name of ["bronze", "silver", "gold"] as const) {
       const count = recent.filter(
         (a) =>
-          (name === "bronze" ||
-            a.practice!.curriculum!.version === CURRICULUM_VERSION) &&
+          (name === "bronze" || a.practice!.curriculum!.version >= 2) &&
           qualifiesForStep(
             s,
             a.metrics,
@@ -360,8 +478,7 @@ export function skillProgress(
     medal === "none" ? "bronze" : medal === "bronze" ? "silver" : "gold";
   const count = recent.filter(
     (a) =>
-      (nextMedal === "bronze" ||
-        a.practice!.curriculum!.version === CURRICULUM_VERSION) &&
+      (nextMedal === "bronze" || a.practice!.curriculum!.version >= 2) &&
       qualifiesForStep(
         s,
         a.metrics,
@@ -419,8 +536,26 @@ export function stepUnlocked(
   return (
     SKILL_STEPS.some((step) => step.id === s.id) &&
     (skillProgress(s, history, range).passed ||
-      chapterUnlocked(s.chapter, history, range))
+      chapterUnlocked(s.chapter, history, range) ||
+      legacyStepOpen(s, history, range))
   );
+}
+function legacyStepOpen(s: SkillStep, history: Attempt[], range: VoiceRange) {
+  const old = LEGACY_STEPS.find((step) => step.id === s.id);
+  if (!old) return false;
+  const before = history.filter(
+    (a) =>
+      a.practice?.curriculum &&
+      a.practice.curriculum.version <= 2 &&
+      a.practice.range.low === range.low &&
+      a.practice.range.high === range.high,
+  );
+  if (!before.length) return false;
+  // Only pre-migration evidence can establish an earlier open chapter. New
+  // attempts cannot accidentally unlock the old shorter route for new users.
+  return LEGACY_STEPS.filter(
+    (step) => step.chapter < old.chapter && !step.optional,
+  ).every((step) => skillProgress(step, before, range).passed);
 }
 export function currentStep(
   history: Attempt[],

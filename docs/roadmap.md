@@ -1,6 +1,6 @@
 # Pitch Story — task board
 
-Updated 8 December 2026. **10 tasks complete; 4 later tasks remain.**
+Updated 8 December 2026. **10 tasks complete; seven games in final validation; 3 later tasks remain.**
 
 Current specification: [learning-redesign.md](learning-redesign.md).
 Machine-readable status: [roadmap.json](roadmap.json). Codex maintains this list.
@@ -18,9 +18,9 @@ Machine-readable status: [roadmap.json](roadmap.json). Codex maintains this list
 - [x] **I05** Per-lesson aids, cross-exercise Self Check, headphone labels and No headphones replacement.
 - [x] **Q01** Automated scoring/planning/history/offline/audio regression for this milestone.
 
-## Remaining — game formats intentionally deferred
+## In progress and remaining
 
-- [ ] **I06** Distinct game presentations, richer level progression, Return Home and finer Self Check feedback.
+- [ ] **I06** Seven implemented game formats × 3 levels, Imagegen art and 42-step path; final release validation. See [games-v1.md](games-v1.md).
 - [ ] **I07** Songs: concept → phrase → linked sections.
 - [ ] **Q03** Review wired/wireless monitoring and Bluetooth sync on physical equipment: app audio vs piano-roll playhead vs captured pitch; listening/capture routes, reconnects and saved calibration.
 - [ ] **Q02** Taste/Impeccable review and final visual cleanup after the flow is stable.
@@ -32,7 +32,7 @@ it never enables monitoring and turns existing monitoring off when selected.
 
 ## Validation
 
-The milestone has 235 unit tests and 41 browser scenarios. New checks cover medal
+The milestone has 251 unit tests and 50 browser scenarios. New checks cover medal
 boundaries, windowed distinct evidence, duplicate delivery, chapter gates,
 legacy migration, duration budgets, assistance isolation, shared daily credit,
 offline resume and PWA updates. Browser audio checks use synthetic microphone

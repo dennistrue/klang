@@ -2,7 +2,7 @@
   "title": "Pitch Story — learning redesign",
   "updated": "2026-12-08",
   "baseline": "cad90503063d210cba63700253ea65f3cb91b1b1",
-  "implementationStatus": "first-milestone-implemented",
+  "implementationStatus": "seven-games-validation",
   "tasks": [
     {
       "id": "R01",
@@ -33,7 +33,7 @@
       "status": "done",
       "title": "Byg den fælles model for øvelser og fremdrift",
       "acceptance": "Family, level, aids and versions are explicit; both entry routes credit the same node; retain existing history",
-      "evidence": "Curriculum v2 stores lesson protocol and aids; equivalent legacy results retain bronze; saveAttempt deduplicates task delivery"
+      "evidence": "Curriculum v3 stores game format, lesson protocol and aids; preserves v2 medals, earlier open lessons and started plans; saveAttempt deduplicates task delivery"
     },
     {
       "id": "I02",
@@ -69,10 +69,11 @@
     },
     {
       "id": "I06",
-      "status": "todo",
-      "title": "Giv øvelserne forskellige spilformater og progression",
+      "status": "in_progress",
+      "title": "Syv nye spilformater med hver sin progression",
       "dependsOn": ["I01", "I05"],
-      "acceptance": "Refine five existing types and add Return Home; strengthen game presentations and per-phrase Self Check while preserving the shared audio engine; Imagegen art for new path icons"
+      "acceptance": "Pitch Detective, Missing Notes, Transpose It, Glide & Land, Hold Your Ground, Harmony Builder and Pitch Memory; 3 levels each; 42 path nodes across 6 chapters; shared daily credit, safe migration and Imagegen art.",
+      "evidence": "games-v1.md: built and visually reviewed; 251 unit tests pass; final browser/release checks in progress"
     },
     {
       "id": "I07",
@@ -87,7 +88,7 @@
       "title": "Test scoring, planvalg, historik, offline og lyd",
       "dependsOn": ["I01"],
       "acceptance": "Automated checks alongside each change; physical iPhone/Bluetooth checks remain separate evidence",
-      "evidence": "235 unit tests and 41 browser scenarios, including shared daily credit, chapter unlock, offline resume, safe updates and continuous capture; physical hardware review remains Q03"
+      "evidence": "251 unit tests; browser regression expanded to 50 scenarios. New checks cover all seven game pipelines, hidden-answer markup, interruption and offline resume. Physical review remains Q03."
     },
     {
       "id": "Q03",

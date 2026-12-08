@@ -146,7 +146,14 @@ export class Piano {
         until = from + target.duration;
       source.buffer = buffers[i];
       source.playbackRate.value = pianoSample(target.midi).playbackRate;
-      const level = peakGain(buffers[i], loadVolume());
+      // Chord references share the same peak budget as a single note.
+      // Otherwise two full-volume samples can clip when their peaks align.
+      const voices = targets.filter(
+        (t) =>
+          t.start < target.start + target.duration - 1e-8 &&
+          t.start + t.duration > target.start + 1e-8,
+      ).length;
+      const level = peakGain(buffers[i], loadVolume() / Math.max(1, voices));
       gain.gain.setValueAtTime(0, from);
       gain.gain.linearRampToValueAtTime(level, from + 0.003);
       gain.gain.setValueAtTime(level, until - 0.12);

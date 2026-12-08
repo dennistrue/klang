@@ -16,6 +16,8 @@ import type { Target, VoiceRange } from "./exercises";
 import type { Attempt } from "./storage";
 import { sequenceName } from "./practice";
 import { sessionTimeline } from "./session";
+import { makeGameRound, validGameTrial } from "./games";
+import type { GameChallenge } from "./games";
 
 // Translate cached explanations without regenerating notes or changing progress IDs.
 const legacyReasons: Record<string, string> = {
@@ -33,7 +35,7 @@ const legacyReasons: Record<string, string> = {
   "Variation holder færdigheden frisk.": "Variety keeps the skill fresh.",
   "Variation mellem færdighederne.": "Variety across your skills.",
 };
-export const PLAN_VERSION = 3;
+export const PLAN_VERSION = 4;
 export const PRACTICE_MINUTES = [5, 10, 15, 20] as const;
 export type PracticeMinutes = (typeof PRACTICE_MINUTES)[number];
 export type PracticePurpose = "new" | "improve" | "review";
@@ -81,6 +83,7 @@ export type SessionTask = {
   reason: string;
   restAfter: number;
   purpose?: PracticePurpose;
+  game?: GameChallenge;
 };
 export type SessionPlan = {
   id: string;
@@ -100,9 +103,24 @@ export const planCues = (tasks: SessionTask[]) =>
     targets: t.targets,
     accompanied: stepExercise(stepById(t.step)!).accompanied,
     restAfter: t.restAfter,
+    ...(t.game
+      ? {
+          referenceTargets: t.game.reference,
+          prepareSeconds: t.game.prepare,
+          between: t.game.between,
+          backing: t.game.backing,
+          sustainBacking: ["ground", "harmony"].includes(t.game.format),
+          responseSeconds: t.game.responseSeconds,
+        }
+      : {}),
   }));
 export const planSeconds = (tasks: SessionTask[]) =>
-  sessionTimeline(planCues(tasks)).at(-1)?.next || 0;
+  (sessionTimeline(planCues(tasks)).at(-1)?.next || 0) +
+  tasks.reduce(
+    (n, t) =>
+      n + (t.game?.format === "detective" ? t.game.responseSeconds + 14 : 0),
+    0,
+  );
 export function completedTasks(plan: SessionPlan, history: Attempt[]) {
   const taskIds = new Set(plan.tasks.map((t) => t.id));
   return new Set(
@@ -127,21 +145,29 @@ function addBlock(
     ...history
       .filter((a) => a.exerciseId === step.exerciseId)
       .slice(-20)
-      .map((a) => a.notes),
+      .map((a) => a.game?.signature ?? a.notes),
     ...plan.tasks
       .filter((t) => t.step === step.id)
-      .map((t) => sequenceName(t.targets)),
+      .map((t) => t.game?.signature ?? sequenceName(t.targets)),
   ];
-  for (const [i, targets] of stepRound(
-    step,
-    plan.range,
-    recent,
-    random,
-  ).entries()) {
+  const trials = step.format
+    ? makeGameRound(
+        step.format,
+        step.tier,
+        stepRange(step, plan.range),
+        recent,
+        random,
+      )
+    : stepRound(step, plan.range, recent, random).map((targets) => ({
+        targets,
+        game: undefined,
+      }));
+  for (const [i, trial] of trials.entries()) {
     plan.tasks.push({
       id: `${plan.id}:${plan.tasks.length}`,
       step: step.id,
-      targets,
+      targets: trial.targets,
+      ...(trial.game ? { game: trial.game } : {}),
       reason,
       purpose,
       restAfter: i === 4 ? 6 : 2,
@@ -240,7 +266,8 @@ export function makeDailyPlan(
         ((budget * weights[a]) / totalWeight - spent[a]),
     )[0];
     const last = plan.tasks.at(-1),
-      lastFamily = last && stepById(last.step)!.family;
+      lastFamily =
+        last && (stepById(last.step)!.format ?? stepById(last.step)!.family);
     const pool = pools[purpose];
     const ranked = pool
       .map((s) => {
@@ -261,7 +288,7 @@ export function makeDailyPlan(
           rank:
             priority -
             (uses.get(s.id) || 0) * 1.5 -
-            (s.family === lastFamily ? 0.8 : 0) +
+            ((s.format ?? s.family) === lastFamily ? 0.8 : 0) +
             random() * 0.15,
         };
       })
@@ -288,6 +315,38 @@ export function makeDailyPlan(
     uses.set(chosen.id, (uses.get(chosen.id) || 0) + 1);
     if (planSeconds(plan.tasks) >= budget - 10) break;
   }
+  // Interactive rounds are longer than a basic pitch match. Round the tail
+  // with a short, eligible lesson instead of overshooting by a whole game.
+  while (plan.tasks.length > 1 && planSeconds(plan.tasks) > budget + 10)
+    plan.tasks.pop();
+  for (
+    let fill = 0;
+    fill < 4 && planSeconds(plan.tasks) < budget - 10;
+    fill++
+  ) {
+    const candidates = eligible
+      .map((s) => {
+        const trial = makeStepPlan(s, range, history, "path", random).tasks[0];
+        const task = {
+          ...trial,
+          id: `${plan.id}:${plan.tasks.length}`,
+          restAfter: 2,
+          reason: PURPOSE_LABELS.review,
+          purpose: "review" as const,
+        };
+        return {
+          task,
+          distance: Math.abs(planSeconds([...plan.tasks, task]) - budget),
+        };
+      })
+      .sort((a, b) => a.distance - b.distance);
+    if (
+      !candidates.length ||
+      candidates[0].distance >= Math.abs(planSeconds(plan.tasks) - budget)
+    )
+      break;
+    plan.tasks.push(candidates[0].task);
+  }
   return plan;
 }
 function validPlan(
@@ -300,7 +359,7 @@ function validPlan(
   return (
     typeof p.id === "string" &&
     p.kind === "daily" &&
-    [1, 2, PLAN_VERSION].includes(p.version) &&
+    [1, 2, 3, PLAN_VERSION].includes(p.version) &&
     p.day === day &&
     p.range?.low === range.low &&
     p.range.high === range.high &&
@@ -320,6 +379,12 @@ function validPlan(
         return false;
       const ex = stepExercise(step),
         bounds = stepRange(step, range);
+      if (step.format)
+        return (
+          p.version === PLAN_VERSION &&
+          validGameTrial(t, bounds, step.format, step.tier)
+        );
+      if (t.game) return false;
       return (
         t.targets.length === ex.offsets.length &&
         t.targets.every(
@@ -342,7 +407,7 @@ export function dailyPlan(
   fresh = false,
 ) {
   const day = localDay();
-  const key = `pitch-story.daily.v3.${range.low}-${range.high}.${headphones}.${minutes}`;
+  const key = `pitch-story.daily.v4.${range.low}-${range.high}.${headphones}.${minutes}`;
   try {
     const saved = JSON.parse(localStorage.getItem(key) || "null");
     if (
@@ -358,6 +423,26 @@ export function dailyPlan(
         saved.tasks.every((t) => !stepExercise(stepById(t.step)!).accompanied))
     )
       return saved;
+    const previous = JSON.parse(
+      localStorage.getItem(
+        `pitch-story.daily.v3.${range.low}-${range.high}.${headphones}.${minutes}`,
+      ) || "null",
+    );
+    if (
+      !fresh &&
+      validPlan(previous, range, day) &&
+      previous.version === 3 &&
+      previous.curriculumVersion === 2 &&
+      previous.minutes === minutes &&
+      previous.headphones === headphones &&
+      completedTasks(previous, history).size > 0 &&
+      completedTasks(previous, history).size < previous.tasks.length &&
+      (headphones ||
+        previous.tasks.every(
+          (t) => !stepExercise(stepById(t.step)!).accompanied,
+        ))
+    )
+      return previous;
     // Preserve a started ten-minute V1/V2 session, including its task identities.
     // Completed old plans no longer occupy today's start button indefinitely.
     const old = JSON.parse(

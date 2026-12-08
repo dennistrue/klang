@@ -109,13 +109,18 @@ export function Trail({
               top: stopY(c.id * 7) - 5,
               height: 1260,
               backgroundImage: `url("${brandAsset("art/pitch-story-worlds.webp")}")`,
-              backgroundPosition: `${c.id * 50}% center`,
+              backgroundPosition: `${(c.id % 3) * 50}% center`,
             }}
           />
         ))}
         {CHAPTERS.map((c) => {
           const p = chapterProgress(c.id, history, range),
-            open = chapterUnlocked(c.id, history, range);
+            open = chapterUnlocked(c.id, history, range),
+            retained =
+              !open &&
+              SKILL_STEPS.some(
+                (s) => s.chapter === c.id && stepUnlocked(s, history, range),
+              );
           return (
             <div
               key={c.id}
@@ -125,13 +130,15 @@ export function Trail({
               <div>
                 <span className="eyebrow">
                   CHAPTER {c.id + 1}
-                  {open ? "" : " · LOCKED"}
+                  {open ? "" : retained ? " · PARTLY OPEN" : " · LOCKED"}
                 </span>
                 <h2>{c.title}</h2>
                 <p>
                   {open
                     ? `${p.completed}/${p.required} required bronze medals`
-                    : "Earn bronze on the previous chapter’s required steps."}
+                    : retained
+                      ? "Your earlier lessons stay open. Earn the previous chapter’s bronze medals to open the rest."
+                      : "Earn bronze on the previous chapter’s required steps."}
                 </p>
               </div>
             </div>
@@ -148,7 +155,7 @@ export function Trail({
               key={s.id}
               style={
                 {
-                  left: `${xs[i]}%`,
+                  left: `${xs[i % xs.length]}%`,
                   top: stopY(i),
                   "--skill-color": skillColors[s.family],
                 } as React.CSSProperties
@@ -209,7 +216,9 @@ export function Trail({
                   ? "Piano · Optional"
                   : s.aids.selfCheck
                     ? "Self Check · Optional"
-                    : "Required"}
+                    : s.format
+                      ? "New game · Required"
+                      : "Required"}
               </small>
             </div>
           );

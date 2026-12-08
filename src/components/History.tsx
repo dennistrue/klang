@@ -4,6 +4,12 @@ import { ArrowUpRight, ChartNoAxesCombined, ArrowDownRight } from "./Icons";
 import { variedHistoryKey } from "../core/practice";
 import { EXERCISES, noteName } from "../core/exercises";
 import type { Attempt } from "../core/storage";
+import { GAME_IDS, gameExercise } from "../core/games";
+import { GameMeasurements } from "./GameStage";
+const historyExercises = [
+  ...EXERCISES,
+  ...GAME_IDS.map((format) => gameExercise(format, 1)),
+];
 const metricInfo = {
   score: { label: "Score", unit: "", lower: false },
   accuracyCents: { label: "Accuracy", unit: " ct", lower: true },
@@ -89,7 +95,7 @@ export function History({
                 setKey("");
               }}
             >
-              {EXERCISES.map((e) => (
+              {historyExercises.map((e) => (
                 <option key={e.id} value={e.id}>
                   {e.title}
                 </option>
@@ -300,6 +306,7 @@ export function History({
                 <th>Stability</th>
                 <th>Onset</th>
                 <th>Coverage</th>
+                {attempts.some((a) => a.game) && <th>Game measurements</th>}
               </tr>
             </thead>
             <tbody>
@@ -323,6 +330,11 @@ export function History({
                   <td>{fmt(a.metrics.stabilityCents)} ct</td>
                   <td>{fmt(a.metrics.onsetCents)} ct</td>
                   <td>{fmt(a.metrics.coverage * 100)} %</td>
+                  {attempts.some((row) => row.game) && (
+                    <td>
+                      {a.game ? <GameMeasurements result={a.game} /> : "—"}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

@@ -13,6 +13,7 @@ import {
   comparableAttempt,
   currentStep,
   lessonProtocol,
+  LEGACY_STEPS,
 } from "./curriculum";
 import { variedHistoryKey, isPracticeContext } from "./practice";
 import { attempt, range, passedThrough, seeded } from "./learning.test-helper";
@@ -23,26 +24,30 @@ describe("shared path progression", () => {
       expect(stepUnlocked(s, [], range)).toBe(s.chapter === 0);
     expect(currentStep([], range).id).toBe("match-1");
     let history = passedThrough(0).filter(
-      (a) => a.practice!.curriculum!.step !== "interval-1",
+      (a) => a.practice!.curriculum!.step !== "memory-1",
     );
     expect(chapterProgress(0, history, range)).toMatchObject({
-      completed: 3,
-      required: 4,
+      completed: 5,
+      required: 6,
     });
     expect(chapterUnlocked(1, history, range)).toBe(false);
     history = [
       ...history,
-      ...["C4", "D4", "E4"].map((n) => attempt("interval-1", n, 80)),
+      ...["C4", "D4", "E4"].map((n) => attempt("memory-1", n, 80)),
     ];
     expect(chapterUnlocked(1, history, range)).toBe(true);
     expect(chapterUnlocked(2, history, range)).toBe(false);
     for (const s of SKILL_STEPS.filter((s) => s.chapter === 1))
       expect(stepUnlocked(s, history, range)).toBe(true);
     expect(
-      CHAPTERS.every((c) => chapterUnlocked(c.id, passedThrough(2), range)),
+      CHAPTERS.every((c) => chapterUnlocked(c.id, passedThrough(5), range)),
     ).toBe(true);
   });
   it("distinguishes aids from skill and applies Self Check to multiple shapes", () => {
+    expect(SKILL_STEPS).toHaveLength(42);
+    expect(CHAPTERS).toHaveLength(6);
+    expect(SKILL_STEPS.filter(s => !s.optional)).toHaveLength(29);
+    expect(SKILL_STEPS.filter(s => !s.format).map(s => s.id)).toEqual(LEGACY_STEPS.map(s => s.id));
     expect(stepById("support-1")!.family).toBe("match");
     expect(stepById("support-2")!.family).toBe("interval");
     const checks = SKILL_STEPS.filter((s) => s.aids.selfCheck);
@@ -161,6 +166,17 @@ describe("shared path progression", () => {
       "none",
     );
   });
+  it("keeps V2 medals and previously open old lessons when new games are inserted", () => {
+    const h = LEGACY_STEPS.filter(s => s.chapter === 0 && !s.optional).flatMap(s => ["C4", "D4", "E4", "F4", "G4"].map(n => { const a = attempt(s.id, n, 100); a.practice!.curriculum!.version = 2; return a; }));
+    expect(skillProgress(stepById("match-1")!, h, range).medal).toBe("gold");
+    expect(chapterUnlocked(1, h, range)).toBe(false);
+    expect(stepUnlocked(stepById("match-2")!, h, range)).toBe(true);
+    expect(stepUnlocked(stepById("melody-1")!, h, range)).toBe(true);
+    expect(stepUnlocked(stepById("glide-2")!, h, range)).toBe(false);
+    expect(stepUnlocked(stepById("match-3")!, h, range)).toBe(false);
+    const newEvidence = h.map(a => ({ ...a, practice: { ...a.practice!, curriculum: { ...a.practice!.curriculum!, version: 3 } } }));
+    expect(stepUnlocked(stepById("match-2")!, newEvidence, range)).toBe(false);
+  });
   it("enforces the actual pitch, onset, stability and coverage gates", () => {
     const m = attempt().metrics;
     expect(
@@ -185,7 +201,7 @@ describe("shared path progression", () => {
   });
   it("generates five distinct bounded examples for every preset and difficulty", () => {
     for (const r of [{ low: 36, high: 43 }, range, { low: 77, high: 84 }])
-      for (const s of SKILL_STEPS) {
+      for (const s of SKILL_STEPS.filter(s => !s.format)) {
         const tasks = stepRound(s, r, [], seeded());
         expect(
           new Set(tasks.map((ts) => ts.map((n) => n.midi).join(","))).size,

@@ -5,6 +5,8 @@ import type { VoiceRange } from "./exercises";
 import type { Metrics } from "./scoring";
 import type { AudioSync } from "./sync";
 import { isAudioSync } from "./sync";
+import { isGameResult } from "./games";
+import type { GameResult } from "./games";
 export type Attempt = {
   id: string;
   date: string;
@@ -17,6 +19,7 @@ export type Attempt = {
   visualFeedback?: "after";
   sync?: AudioSync;
   metrics: Metrics;
+  game?: GameResult;
 };
 const HISTORY_KEY = "klang.history.v1",
   RANGE_KEY = "klang.range.v1";
@@ -47,6 +50,7 @@ function isAttempt(v: unknown): v is Attempt {
     (a.visualFeedback === undefined || a.visualFeedback === "after") &&
     (a.sync === undefined || isAudioSync(a.sync)) &&
     (a.practice === undefined || isPracticeContext(a.practice)) &&
+    (a.game === undefined || isGameResult(a.game)) &&
     Number.isInteger(a.version) &&
     typeof a.date === "string" &&
     Number.isFinite(Date.parse(a.date)) &&

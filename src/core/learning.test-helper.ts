@@ -16,6 +16,17 @@ export function attempt(step = "match-1", notes = "C4", score = 100): Attempt {
     notes,
     key: notes,
     version: 2,
+    ...(s.format
+      ? {
+          game: {
+            version: 1 as const,
+            format: s.format,
+            signature: `${s.id}:${notes}`,
+            signedCents: [0],
+            noteCoverage: [1],
+          },
+        }
+      : {}),
     visualFeedback: s.aids.visual === "after" ? "after" : undefined,
     practice: {
       mode: "varied",

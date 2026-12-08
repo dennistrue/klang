@@ -8,8 +8,8 @@ describe("continuous audio windows", () => {
       { targets: [{ midi: 62, start: 0, duration: 5 }], restAfter: 6 },
     ]);
     expect(w).toEqual([
-      { index: 0, reference: 2, sing: 6.5, end: 9.5, next: 11.5, duration: 3 },
-      { index: 1, reference: 11.5, sing: 18, end: 23, next: 23, duration: 5 },
+      { index: 0, reference: 2, referenceEnd: 5, sing: 6.5, end: 9.5, next: 11.5, duration: 3 },
+      { index: 1, reference: 11.5, referenceEnd: 16.5, sing: 18, end: 23, next: 23, duration: 5 },
     ]);
     for (const [t, p] of [
       [0, "ready"],

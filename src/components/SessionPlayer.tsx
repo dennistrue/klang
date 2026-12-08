@@ -13,7 +13,7 @@ import {
   chapterUnlocked,
 } from "../core/curriculum";
 import { completedTasks, planCues, planSeconds } from "../core/plans";
-import type { SessionPlan } from "../core/plans";
+import type { SessionPlan, SessionTask } from "../core/plans";
 import { scoreAttempt, comparisonKey, SCORING_VERSION } from "../core/scoring";
 import type { PitchFrame } from "../core/scoring";
 import { loadHistory, saveAttempt } from "../core/storage";
@@ -26,6 +26,15 @@ import { MonitoringControls } from "./MonitoringControls";
 import { PitchLane } from "./PitchLane";
 import { SkillIcon, skillColors, skillLaneColors } from "./SkillIcon";
 import { measuredPrecision, PRECISION_BANDS } from "../core/reflection";
+import { scoreGame, GAME_INFO } from "../core/games";
+import type { PitchJudgment } from "../core/games";
+import {
+  GameStage,
+  DetectiveDesk,
+  GameMeasurements,
+  gameCue,
+} from "./GameStage";
+import "../games.css";
 
 export function SessionPlayer({
   plan,
@@ -50,7 +59,7 @@ export function SessionPlayer({
   const [revealed, setRevealed] = useState(false);
   const [estimate, setEstimate] = useState<number | null>(null);
   const [status, setStatus] = useState<
-    "ready" | "loading" | "running" | "paused" | "done"
+    "ready" | "loading" | "running" | "judging" | "paused" | "done"
   >(() =>
     completedTasks(plan, loadHistory().attempts).size === plan.tasks.length
       ? "done"
@@ -61,6 +70,12 @@ export function SessionPlayer({
     [frames, setFrames] = useState<PitchFrame[]>([]);
   const [activeTask, setActiveTask] = useState(plan.tasks[0]),
     [replaying, setReplaying] = useState<string | null>(null);
+  const [detective, setDetective] = useState<{
+    task: SessionTask;
+    frames: PitchFrame[];
+    blob: Blob;
+  } | null>(null);
+  const [correcting, setCorrecting] = useState(false);
   const recordings = useRef(new Map<string, Blob>()),
     epoch = useRef(0),
     state = useRef(status);
@@ -81,12 +96,15 @@ export function SessionPlayer({
     setError(message);
     setStatus("paused");
     setReplaying(null);
+    setDetective(null);
   }
   useEffect(() => {
     const hidden = () => {
       if (
         document.hidden &&
-        (state.current === "running" || state.current === "loading")
+        (state.current === "running" ||
+          state.current === "loading" ||
+          state.current === "judging")
       )
         pause("Session paused. The unfinished attempt will restart.");
     };
@@ -110,45 +128,91 @@ export function SessionPlayer({
       setStatus("done");
       return;
     }
-    const run = ++epoch.current;
+    setDetective(null);
+    await runTasks(tasks, ++epoch.current);
+  }
+  async function runTasks(
+    tasks: SessionTask[],
+    run: number,
+    correction?: {
+      frames: PitchFrame[];
+      judgments: PitchJudgment[];
+      focus?: number;
+    },
+  ) {
+    if (run !== epoch.current) return;
+    if (!tasks.length) {
+      setStatus("done");
+      setPosition(null);
+      onSaved();
+      return;
+    }
+    const firstDetective = tasks.findIndex(
+      (t) => t.game?.format === "detective",
+    );
+    const batch = correction
+      ? tasks.slice(0, 1)
+      : firstDetective < 0
+        ? tasks
+        : tasks.slice(0, firstDetective + 1);
     const frameLists = new Map<number, PitchFrame[]>();
     const usedSync = effectiveSync(sync),
       usedMonitor = monitor.enabled && monitor.headphones;
+    let pending: {
+      task: SessionTask;
+      frames: PitchFrame[];
+      blob: Blob;
+    } | null = null;
     setError("");
     setStatus("loading");
     setFrames([]);
     setPosition(null);
-    setActiveTask(tasks[0]);
+    setCorrecting(!!correction);
+    setActiveTask(batch[0]);
     try {
       await engine.session(
-        planCues(tasks),
+        planCues(batch),
         {
           position: (p) => {
             if (run !== epoch.current) return;
             setPosition(p);
-            setActiveTask(tasks[p.index]);
+            setActiveTask(batch[p.index]);
             setFrames(frameLists.get(p.index) || []);
             setStatus("running");
           },
           frame: (i, f) => {
-            if (run !== epoch.current) return;
-            frameLists.set(i, [...(frameLists.get(i) || []), f]);
+            if (run === epoch.current)
+              frameLists.set(i, [...(frameLists.get(i) || []), f]);
           },
           result: (i, frames, blob) => {
             if (run !== epoch.current) return;
-            const task = tasks[i],
+            const task = batch[i],
               s = stepById(task.step)!,
-              ex = stepExercise(s),
-              taskHidden = legacyHide || s.aids.visual === "after",
+              ex = stepExercise(s);
+            if (task.game?.format === "detective" && !correction) {
+              pending = { task, frames, blob };
+              return;
+            }
+            const taskHidden = legacyHide || s.aids.visual === "after",
               curriculumVersion = plan.curriculumVersion ?? 1;
-            const existing = loadHistory();
-            if (completedTasks(plan, existing.attempts).has(task.id)) return;
+            if (completedTasks(plan, loadHistory().attempts).has(task.id))
+              return;
+            const measured = task.game
+              ? scoreGame(
+                  { targets: task.targets, game: task.game },
+                  frames,
+                  correction,
+                )
+              : {
+                  metrics: scoreAttempt(ex, task.targets, frames),
+                  game: undefined,
+                };
             try {
               const next = saveAttempt({
                 id: crypto.randomUUID(),
                 date: new Date().toISOString(),
                 exerciseId: ex.id,
-                key: `${comparisonKey(ex, task.targets, usedMonitor, usedSync)}:skill${curriculumVersion}:${s.id}${taskHidden ? ":no-visual" : ""}`,
+                key: `${comparisonKey(ex, task.targets, usedMonitor, usedSync)}:skill${curriculumVersion}:${s.id}${taskHidden ? ":no-visual" : ""}${task.game ? ":game1" : ""}`,
                 notes: sequenceName(task.targets),
                 version: SCORING_VERSION,
                 monitoring: usedMonitor,
@@ -162,7 +226,7 @@ export function SessionPlayer({
                     step: s.id,
                     tier: s.tier,
                     version: curriculumVersion,
-                    ...(curriculumVersion === CURRICULUM_VERSION
+                    ...(curriculumVersion >= 2
                       ? { protocol: lessonProtocol(s), aids: { ...s.aids } }
                       : {}),
                     session: plan.id,
@@ -170,7 +234,8 @@ export function SessionPlayer({
                     source: plan.kind,
                   },
                 },
-                metrics: scoreAttempt(ex, task.targets, frames),
+                metrics: measured.metrics,
+                ...(measured.game ? { game: measured.game } : {}),
               });
               recordings.current.set(task.id, blob);
               setHistory(next);
@@ -180,11 +245,14 @@ export function SessionPlayer({
             }
           },
           done: () => {
-            if (run === epoch.current) {
-              setStatus("done");
+            if (run !== epoch.current) return;
+            if (pending) {
+              setDetective(pending);
+              setActiveTask(pending.task);
+              setStatus("judging");
               setPosition(null);
-              onSaved();
-            }
+              setReplaying(null);
+            } else void runTasks(tasks.slice(batch.length), run);
           },
           fail: (message) => {
             if (run === epoch.current) pause(message);
@@ -195,6 +263,53 @@ export function SessionPlayer({
     } catch (e) {
       if (run === epoch.current) pause(audioError(e));
     }
+  }
+  async function detectiveReplay(which: "reference" | "voice") {
+    if (!detective) return;
+    const run = epoch.current;
+    setReplaying(which);
+    setError("");
+    try {
+      const done = () => {
+        if (run === epoch.current) setReplaying(null);
+      };
+      const fail = (message: string) => {
+        if (run === epoch.current) {
+          setError(message);
+          setReplaying(null);
+        }
+      };
+      if (which === "voice")
+        await engine.replay(detective.blob, () => {}, done, fail);
+      else
+        await engine.reference(
+          detective.task.game!.reference,
+          () => {},
+          done,
+          fail,
+        );
+    } catch (e) {
+      if (run === epoch.current) {
+        setError(audioError(e));
+        setReplaying(null);
+      }
+    }
+  }
+  function repair(judgments: PitchJudgment[], focus?: number) {
+    if (!detective) return;
+    engine.stop();
+    setReplaying(null);
+    const tasks = [
+      detective.task,
+      ...plan.tasks.filter(
+        (t) =>
+          t.id !== detective.task.id &&
+          !completedTasks(plan, loadHistory().attempts).has(t.id),
+      ),
+    ];
+    const first = { frames: detective.frames, judgments, focus };
+    setDetective(null);
+    void runTasks(tasks, ++epoch.current, first);
   }
   const title =
     plan.kind === "daily"
@@ -269,10 +384,12 @@ export function SessionPlayer({
   }
   return (
     <main
-      className={`session-screen ${active ? "is-playing" : ""}`}
+      className={`session-screen ${active ? "is-playing" : ""} ${step.format ? `game-session game-${step.format}` : ""} ${status === "judging" ? "is-judging" : ""}`}
       style={
         {
-          "--skill-color": skillColors[step.family],
+          "--skill-color": step.format
+            ? GAME_INFO[step.format].color
+            : skillColors[step.family],
           "--lane-color": skillLaneColors[step.family],
         } as React.CSSProperties
       }
@@ -314,17 +431,23 @@ export function SessionPlayer({
             <span className="eyebrow">
               {step.title} · LEVEL {step.tier}
             </span>
-            <h1 aria-live="off">{phaseTitle}</h1>
+            <h1 aria-live="off">
+              {activeTask.game
+                ? gameCue(activeTask, position, correcting).title
+                : phaseTitle}
+            </h1>
             <p>
-              {phase === "singing"
-                ? stepExercise(step).accompanied
-                  ? "Follow the piano with your voice"
-                  : hidePitch
-                    ? "Trust your ears — pitch feedback comes afterwards"
-                    : "Follow the notes with your voice"
-                : phase === "rest"
-                  ? "The next reference starts automatically"
-                  : "Notes reach the line from the right"}
+              {activeTask.game
+                ? gameCue(activeTask, position, correcting).detail
+                : phase === "singing"
+                  ? stepExercise(step).accompanied
+                    ? "Follow the piano with your voice"
+                    : hidePitch
+                      ? "Trust your ears — pitch feedback comes afterwards"
+                      : "Follow the notes with your voice"
+                  : phase === "rest"
+                    ? "The next reference starts automatically"
+                    : "Notes reach the line from the right"}
             </p>
           </div>
           <div
@@ -332,21 +455,32 @@ export function SessionPlayer({
             data-phase={phase || "loading"}
             data-task={activeTask.id}
           >
-            <PitchLane
-              tall={window.innerWidth < 761 && window.innerHeight > 650}
-              rhythmOnly={hidePitch && phase !== "reference"}
-              targets={activeTask.targets}
-              frames={phase === "singing" || phase === "rest" ? frames : []}
-              time={position?.time ?? -2}
-              inputDelayMs={
-                phase === "singing" ? effectiveSync(sync).inputMs : 0
-              }
-            />
+            {activeTask.game ? (
+              <GameStage
+                task={activeTask}
+                position={position}
+                frames={frames}
+                inputDelayMs={effectiveSync(sync).inputMs}
+              />
+            ) : (
+              <PitchLane
+                tall={window.innerWidth < 761 && window.innerHeight > 650}
+                rhythmOnly={hidePitch && phase !== "reference"}
+                targets={activeTask.targets}
+                frames={phase === "singing" || phase === "rest" ? frames : []}
+                time={position?.time ?? -2}
+                inputDelayMs={
+                  phase === "singing" ? effectiveSync(sync).inputMs : 0
+                }
+              />
+            )}
           </div>
           <footer className="session-bottom">
             <span>
               {position
-                ? `${Math.max(0, Math.ceil((position.total - position.elapsed) / 60))} min left`
+                ? remaining.length
+                  ? `~${Math.ceil(planSeconds(remaining) / 60)} min left`
+                  : "Finishing"
                 : "Starting microphone and piano"}{" "}
             </span>
             <button className="secondary" onClick={() => pause()}>
@@ -354,6 +488,15 @@ export function SessionPlayer({
             </button>
           </footer>
         </>
+      ) : status === "judging" && detective ? (
+        <DetectiveDesk
+          key={detective.task.id}
+          task={detective.task}
+          replaying={replaying}
+          onReplay={detectiveReplay}
+          onRepair={repair}
+          onRetry={() => void start()}
+        />
       ) : status === "done" && reflect && !revealed ? (
         <section className="session-summary page-enter reflection-screen">
           <span className="eyebrow">TRUST YOUR OWN EARS</span>
@@ -466,6 +609,7 @@ export function SessionPlayer({
                       {s.title} {s.tier}
                     </strong>
                     <small>{a.notes}</small>
+                    {a.game && <GameMeasurements result={a.game} />}
                   </span>
                   <b>{a.metrics.score}</b>
                   {qualifiesForStep(s, a.metrics) && (
@@ -503,13 +647,19 @@ export function SessionPlayer({
             />
           </span>
           <span className="eyebrow">
-            {status === "paused" ? "PAUSE" : "ONE FLOWING SESSION"}
+            {status === "paused"
+              ? "PAUSE"
+              : step.format
+                ? "A NEW WAY TO FIND YOUR VOICE"
+                : "ONE FLOWING SESSION"}
           </span>
           <h1>{title}</h1>
           <p>
             {status === "paused"
               ? "Completed attempts are saved. The next attempt starts with the reference again."
-              : "Listen. Sing. Let the next note come to you."}
+              : step.format
+                ? GAME_INFO[step.format].subtitle
+                : "Listen. Sing. Let the next note come to you."}
           </p>
           <div className="session-facts">
             <span>{remaining.length} sequences</span>
@@ -519,6 +669,9 @@ export function SessionPlayer({
             <span>New notes every time</span>
           </div>
           {plan.kind !== "daily" && <p>{stepExercise(step).instruction}</p>}
+          {plan.kind !== "daily" && step.format && (
+            <p className="game-level-instruction">{step.description}</p>
+          )}
           {supported && (
             <p className="headphones-requirement">
               Headphones required · This session includes piano support.

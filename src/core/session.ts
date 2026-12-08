@@ -7,10 +7,17 @@ export type SessionCue = {
   targets: Target[];
   accompanied?: boolean;
   restAfter?: number;
+  referenceTargets?: Target[];
+  prepareSeconds?: number;
+  between?: Target[];
+  backing?: Target[];
+  sustainBacking?: boolean;
+  responseSeconds?: number;
 };
 export type SessionWindow = {
   index: number;
   reference: number;
+  referenceEnd: number;
   sing: number;
   end: number;
   next: number;
@@ -28,15 +35,17 @@ export type SessionPosition = {
 export function sessionTimeline(cues: SessionCue[]): SessionWindow[] {
   let time = SESSION_LEAD;
   return cues.map((cue, index) => {
-    const duration = durationOf(cue.targets);
+    const duration = cue.responseSeconds ?? durationOf(cue.targets);
     if (!Number.isFinite(duration) || duration <= 0)
       throw new Error("Invalid exercise.");
     const reference = time,
-      sing = reference + duration + PREPARE_SECONDS;
+      referenceEnd =
+        reference + durationOf(cue.referenceTargets ?? cue.targets),
+      sing = referenceEnd + (cue.prepareSeconds ?? PREPARE_SECONDS);
     const end = sing + duration;
     time =
       end + (index === cues.length - 1 ? 0 : (cue.restAfter ?? REST_SECONDS));
-    return { index, reference, sing, end, next: time, duration };
+    return { index, reference, referenceEnd, sing, end, next: time, duration };
   });
 }
 export function sessionPosition(
@@ -51,7 +60,7 @@ export function sessionPosition(
       ? "finished"
       : elapsed < w.reference
         ? "ready"
-        : elapsed < w.sing - PREPARE_SECONDS
+        : elapsed < w.referenceEnd
           ? "reference"
           : elapsed < w.sing
             ? "prepare"

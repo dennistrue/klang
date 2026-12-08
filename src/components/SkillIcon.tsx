@@ -1,5 +1,7 @@
 import type { SkillFamily } from "../core/curriculum";
 import { brandAsset } from "./Brand";
+import { GAME_IDS } from "../core/games";
+import type { GameId } from "../core/games";
 export const skillColors: Record<SkillFamily | "support", string> = {
   match: "#b59be9",
   hold: "#8ab8e8",
@@ -36,6 +38,8 @@ export function SkillIcon({
   exerciseId?: string;
   size?: number;
 }) {
+  const game = exerciseId?.replace(/^game-/, "") as GameId;
+  if (GAME_IDS.includes(game)) return <GameArt game={game} size={size} />;
   const [x, y] = cells[exerciseId?.startsWith("guided-") ? "support" : family];
   return (
     <span
@@ -49,6 +53,23 @@ export function SkillIcon({
         backgroundImage: `url("${brandAsset("art/pitch-story-skills.webp")}")`,
         backgroundSize: "300% 200%",
         backgroundPosition: `${x}% ${y}%`,
+      }}
+    />
+  );
+}
+export function GameArt({ game, size = 80 }: { game: GameId; size?: number }) {
+  const cell = GAME_IDS.indexOf(game);
+  return (
+    <span
+      aria-hidden="true"
+      className={`game-art art-${game}`}
+      data-art-source="imagegen"
+      style={{
+        width: size,
+        height: size,
+        backgroundImage: `url("${brandAsset("art/pitch-story-games.webp")}")`,
+        backgroundSize: "400% 200%",
+        backgroundPosition: `${((cell % 4) * 100) / 3}% ${cell < 4 ? 0 : 100}%`,
       }}
     />
   );

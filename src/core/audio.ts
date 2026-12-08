@@ -615,11 +615,18 @@ export class AudioEngine {
         throw new Error("There are no exercises left in this session.");
       const ctx = await this.openInput(generation, fail);
       if (!ctx) return;
-      const allTargets = cues.flatMap((c) => c.targets);
+      const allTargets = cues.flatMap((c) => [
+        ...c.targets,
+        ...(c.referenceTargets ?? []),
+        ...(c.between ?? []),
+        ...(c.backing ?? []),
+      ]);
       await this.piano.prepare(ctx, allTargets);
       await this.piano.prepareSustain(
         ctx,
-        cues.filter((c) => c.accompanied).flatMap((c) => c.targets),
+        cues
+          .filter((c) => c.accompanied || c.sustainBacking)
+          .flatMap((c) => c.backing ?? c.targets),
       );
       if (generation !== this.generation) return;
       const sync = effectiveSync(options.sync),
@@ -637,7 +644,7 @@ export class AudioEngine {
       for (const w of windows) {
         const voices = await this.piano.play(
           ctx,
-          cues[w.index].targets,
+          cues[w.index].referenceTargets ?? cues[w.index].targets,
           base + w.reference - outputDelay,
         );
         if (generation !== this.generation) {
@@ -645,12 +652,28 @@ export class AudioEngine {
           return;
         }
         this.voices.push(...voices);
-        if (cues[w.index].accompanied) {
-          const held = await this.piano.playAlong(
+        const cue = cues[w.index];
+        if (cue.between?.length) {
+          const between = await this.piano.play(
             ctx,
-            cues[w.index].targets,
-            base + w.sing - outputDelay,
+            cue.between,
+            base + w.referenceEnd - outputDelay,
           );
+          if (generation !== this.generation) {
+            between.forEach((v) => v.stop());
+            return;
+          }
+          this.voices.push(...between);
+        }
+        if (cue.accompanied || cue.backing?.length) {
+          const accompaniment = cue.backing ?? cue.targets;
+          const held = await (cue.sustainBacking || cue.accompanied
+            ? this.piano.playAlong(
+                ctx,
+                accompaniment,
+                base + w.sing - outputDelay,
+              )
+            : this.piano.play(ctx, accompaniment, base + w.sing - outputDelay));
           if (generation !== this.generation) {
             held.forEach((v) => v.stop());
             return;

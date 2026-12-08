@@ -309,14 +309,16 @@ test("offline reload works on a lesson route and returns to menu", async ({
   await page.goto("./#sti");
   await expect(
     page.locator(".story-world[data-art-source=imagegen]"),
-  ).toHaveCount(3);
+  ).toHaveCount(6);
   await expect(
-    page.locator(".trail-node .generated-skill[data-art-source=imagegen]"),
-  ).toHaveCount(21);
+    page.locator(".trail-node [data-art-source=imagegen]"),
+  ).toHaveCount(42);
   const trailAssets = await page.evaluate(async () => {
     const urls = new Set(
       Array.from(
-        document.querySelectorAll(".story-world, .trail-node .generated-skill"),
+        document.querySelectorAll(
+          ".story-world, .trail-node [data-art-source=imagegen]",
+        ),
       ).map(
         (node) =>
           getComputedStyle(node).backgroundImage.match(/url\("?([^"\)]+)/)?.[1],
@@ -331,7 +333,7 @@ test("offline reload works on a lesson route and returns to menu", async ({
       }),
     );
   });
-  expect(trailAssets).toHaveLength(2);
+  expect(trailAssets).toHaveLength(3);
   expect(trailAssets.every((width) => width > 1000)).toBe(true);
   const manifest = await page.evaluate(async () => {
     const link = document.querySelector<HTMLLinkElement>("link[rel=manifest]")!;

@@ -152,6 +152,7 @@ describe("automatic practice from the path", () => {
   it("preserves a started legacy daily plan but does not restore completed old sessions", () =>
     withStorage((store) => {
       const old: SessionPlan = makeDailyPlan(range, [], true, seeded());
+      old.tasks = old.tasks.filter(t => !t.game);
       old.version = 2;
       delete old.curriculumVersion;
       delete old.minutes;
@@ -178,6 +179,15 @@ describe("automatic practice from the path", () => {
         true,
       );
     }));
+  it("preserves a partially completed pre-game V3 plan with its original protocol and task IDs", () => withStorage(store => {
+    const old = makeStepPlan(stepById("match-1")!, range, [], "path", seeded());
+    old.kind = "daily"; old.version = 3; old.curriculumVersion = 2; old.minutes = 5; old.headphones = false;
+    const a = attempt("match-1");
+    a.practice!.curriculum!.version = 2; a.practice!.curriculum!.session = old.id; a.practice!.curriculum!.task = old.tasks[0].id;
+    store.set("pitch-story.daily.v3.55-67.false.5", JSON.stringify(old));
+    expect(dailyPlan(range, [a], false, 5)).toEqual(old);
+    expect(dailyPlan(range, [a], true, 5).id).not.toBe(old.id);
+  }));
   it("uses five randomized trials for a chosen node and validates preferences", () =>
     withStorage((store) => {
       expect(
