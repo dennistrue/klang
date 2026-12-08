@@ -16,10 +16,10 @@ audio-route testing remain separate work.
       puzzle, transposition constellation, glide landing stage, balance platform,
       harmony construction and memory lantern.
 - [x] Integrate the six chapters, daily selection and safe legacy migration.
-- [ ] Test pitch/scoring, interrupted sessions, silent/incorrect answers, hidden
+- [x] Test pitch/scoring, interrupted sessions, silent/incorrect answers, hidden
       answer leakage, storage, offline and mixed sessions.
-- [ ] Review mobile screenshots and interactions; refine before release.
-- [ ] Deploy and verify the actual public build.
+- [x] Review mobile screenshots and interactions; refine before release.
+- [x] Deploy and verify the actual public build.
 
 ## Rules shared by all games
 
@@ -61,3 +61,9 @@ Numerical thresholds are V1 product rules for trying the games, not validated
 vocal proficiency standards. Hardware Bluetooth/monitoring review remains Q03.
 Taste and Impeccable are not available in the current skill catalog/filesystem;
 the visual and accessibility review will be carried out directly.
+
+## Release evidence
+
+Released 8 December 2026 from `816c193`. [CI run](https://github.com/dennistrue/klang/actions/runs/48156551747): 253 unit tests and 51 browser scenarios pass, on isolated audio runners. Fresh public verification confirms 42 nodes, generated art, practice preferences, monitoring entry, responsive widths (320/390/768/1440), offline reload and no runtime errors.
+
+Manual review covered all seven mobile scenes and the Detective listening desk. [Review PDF](review/pitch-story-screens-2026-12-08.pdf): 80 actual screen captures with synthetic test input/history. Later user feedback also shortened block pauses, fixed summary icon stretching, exposed monitoring controls and removed whole-session self-assessment. See [feedback notes](feedback-2026-12-08.md). Physical iPhone/Bluetooth review is still Q03.

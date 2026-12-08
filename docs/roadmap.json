@@ -2,7 +2,7 @@
   "title": "Pitch Story — learning redesign",
   "updated": "2026-12-08",
   "baseline": "cad90503063d210cba63700253ea65f3cb91b1b1",
-  "implementationStatus": "seven-games-validation",
+  "implementationStatus": "seven-games-released",
   "tasks": [
     {
       "id": "R01",
@@ -69,11 +69,11 @@
     },
     {
       "id": "I06",
-      "status": "in_progress",
+      "status": "done",
       "title": "Syv nye spilformater med hver sin progression",
       "dependsOn": ["I01", "I05"],
       "acceptance": "Pitch Detective, Missing Notes, Transpose It, Glide & Land, Hold Your Ground, Harmony Builder and Pitch Memory; 3 levels each; 42 path nodes across 6 chapters; shared daily credit, safe migration and Imagegen art.",
-      "evidence": "games-v1.md: built and visually reviewed; 251 unit tests pass; final browser/release checks in progress"
+      "evidence": "Seven games × three levels released; 42-node path; 253 unit and 51 browser checks pass; fresh public build, Imagegen art, monitoring entry and offline reload verified."
     },
     {
       "id": "I07",
@@ -169,7 +169,7 @@
       "status": "done",
       "title": "Lav PDF med appens skærme til visuelt review",
       "acceptance": "Actual mobile screens, numbered pages and annotation space; test data labelled.",
-      "evidence": "68 actual mobile captures in a 71-page PDF, with index, bookmarks and annotation space; synthetic input/data labelled."
+      "evidence": "80 actual mobile captures in an 84-page PDF, with index, bookmarks and annotation space; synthetic input/data labelled."
     },
     {
       "id": "R05",
@@ -177,5 +177,12 @@
       "title": "Vurdér mulighederne i en iOS-app",
       "acceptance": "ios-options.md: PWA/hybrid/native, audio opportunities and validation needs; stay PWA."
     }
-  ]
+  ],
+  "release": {
+    "commit": "816c193e2873e138e89c250d56e408d258f779c3",
+    "workflow": "https://github.com/dennistrue/klang/actions/runs/48156551747",
+    "unitTests": 253,
+    "browserTests": 51,
+    "publicVerified": true
+  }
 }

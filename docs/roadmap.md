@@ -1,14 +1,10 @@
 # Pitch Story — task board
 
-Updated 8 December 2026. **16 complete; 1 in release validation; 9 planned.**
+Updated 8 December 2026. **17 complete; 9 planned.**
 
 Specifications: [learning-redesign.md](learning-redesign.md), [games-v1.md](games-v1.md) and [latest feedback](feedback-2026-12-08.md). Machine-readable status: [roadmap.json](roadmap.json). Codex maintains this list.
 
-[Review PDF: 68 actual screens](review/pitch-story-screens-2026-12-08.pdf). [iOS options](ios-options.md).
-
-## In progress
-
-- [ ] **I06** Syv nye spilformater med hver sin progression.
+[Review PDF: 80 actual screens](review/pitch-story-screens-2026-12-08.pdf). [iOS options](ios-options.md).
 
 ## Planned
 
@@ -24,6 +20,7 @@ Specifications: [learning-redesign.md](learning-redesign.md), [games-v1.md](game
 
 ## Completed
 
+- [x] **I06** Syv nye spilformater med hver sin progression.
 - [x] **R01** Undersøg nuværende flow, Duolingo og Melodics.
 - [x] **R02** Vis de faktiske game screens og kontrollér identiteten.
 - [x] **R03** Beskriv kerneøvelser, variation og hjælpemidler.
@@ -43,6 +40,6 @@ Specifications: [learning-redesign.md](learning-redesign.md), [games-v1.md](game
 
 ## Validation
 
-253 unit tests and 51 browser scenarios cover detection, scoring, generated game challenges, shared path credit, migration, interruptions, offline resume, update safety, hidden feedback, summary icon geometry and monitoring discoverability. The release is gated on the complete CI run. Synthetic microphone input does not establish physical iPhone or Bluetooth performance; Q03 remains separate.
+253 unit tests and 51 browser scenarios cover detection, scoring, generated game challenges, shared path credit, migration, interruptions, offline resume, update safety, hidden feedback, summary icon geometry and monitoring discoverability. All checks passed in [release run 48156551747](https://github.com/dennistrue/klang/actions/runs/48156551747); the public build and offline reload were verified. Synthetic microphone input does not establish physical iPhone or Bluetooth performance; Q03 remains separate.
 
 Taste and Impeccable are unavailable in the current skill catalog. Manual mobile review has been performed; their final audits have not been claimed.
