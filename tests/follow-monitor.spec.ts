@@ -441,7 +441,7 @@ test("graded attempts with and without medhør keep the same accuracy and separa
     .getByRole("button", { name: "Voice monitoring", exact: true })
     .click();
   for (const enabled of [true, false]) {
-    await page.getByRole("link", { name: "Exercises", exact: true }).click();
+    await page.goto("./#oevelser");
     await page.goto("./#oevelse/match");
     if (enabled)
       await expect(page.locator(".monitor-status")).toContainText("On");
@@ -455,7 +455,7 @@ test("graded attempts with and without medhør keep the same accuracy and separa
       Number(await page.locator(".score-value strong").textContent()),
     ).toBeGreaterThanOrEqual(98);
     await page.getByRole("button", { name: "Exit exercise" }).click();
-    await page.getByRole("link", { name: "Settings", exact: true }).click();
+    await page.getByRole("link", { name: /^Settings · Your range/ }).click();
     if (enabled)
       await page
         .getByRole("button", { name: "Voice monitoring", exact: true })
@@ -472,7 +472,7 @@ test("graded attempts with and without medhør keep the same accuracy and separa
     true,
     false,
   ]);
-  await page.getByRole("link", { name: "Progress", exact: true }).click();
+  await page.goto("./#udvikling");
   await expect(
     page.getByRole("combobox", { name: "Sequence" }).locator("option"),
   ).toHaveCount(2);

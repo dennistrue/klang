@@ -1,21 +1,21 @@
 import { useEffect, useState } from "react";
-import {
-  ChartNoAxesCombined,
-  SlidersHorizontal,
-  Music2,
-  Route,
-  Sun,
-} from "./components/Icons";
+import { SlidersHorizontal, ArrowLeft } from "./components/Icons";
 import { EXERCISES, noteName } from "./core/exercises";
 import type { VoiceRange } from "./core/exercises";
 import { loadHistory, loadRange } from "./core/storage";
 import { Brand } from "./components/Brand";
-import { Today } from "./components/Today";
+import { useMonitoring } from "./hooks/useMonitoring";
+import { PracticeLauncher, DailyPracticeCard } from "./components/Today";
 import { Trail } from "./components/Trail";
 import { SessionPlayer } from "./components/SessionPlayer";
-import { dailyPlan, makeStepPlan } from "./core/plans";
+import {
+  dailyPlan,
+  makeStepPlan,
+  completedTasks,
+  loadPracticePreferences,
+  savePracticePreferences,
+} from "./core/plans";
 import { SKILL_STEPS, stepById, stepUnlocked } from "./core/curriculum";
-import { useMonitoring } from "./hooks/useMonitoring";
 import type { SessionPlan } from "./core/plans";
 import { LevelSession } from "./components/LevelSession";
 import { LEVELS, levelUnlocked } from "./core/levels";
@@ -31,7 +31,7 @@ import { loadPracticeMode } from "./core/practice";
 import "./styles.css";
 import "./journey.css";
 import "./story.css";
-const readRoute = () => window.location.hash.slice(1) || "traening";
+const readRoute = () => window.location.hash.slice(1) || "sti";
 export function navigate(route: string, replace = false) {
   if (replace) {
     window.history.replaceState(null, "", `#${route}`);
@@ -41,13 +41,13 @@ export function navigate(route: string, replace = false) {
 export default function App() {
   const [mode] = useState(loadPracticeMode);
   const monitoring = useMonitoring();
-  const [dailyHeadphones, setDailyHeadphones] = useState(() => {
-    try {
-      return localStorage.getItem("klang.daily-headphones") === "true";
-    } catch {
-      return false;
-    }
-  });
+  const [preferences, setPreferences] = useState(loadPracticePreferences);
+  const updatePreferences = (
+    next: ReturnType<typeof loadPracticePreferences>,
+  ) => {
+    setPreferences(next);
+    savePracticePreferences(next);
+  };
   const [route, setRoute] = useState(readRoute);
   const [range, setRange] = useState<VoiceRange>(loadRange);
   const [stored, setStored] = useState(loadHistory);
@@ -89,7 +89,23 @@ export default function App() {
   const levelIndex =
     section === "niveau" ? LEVELS.findIndex((l) => l.id === id) : -1;
   const refreshHistory = () => setStored(loadHistory());
-  const today = () => dailyPlan(range, stored.attempts, dailyHeadphones);
+  useEffect(() => {
+    if (section !== "sti" || !id) return;
+    const handle = requestAnimationFrame(() =>
+      document
+        .getElementById(`trin-${id}`)
+        ?.scrollIntoView({ block: "center" }),
+    );
+    return () => cancelAnimationFrame(handle);
+  }, [section, id]);
+  const today = (fresh = false) =>
+    dailyPlan(
+      range,
+      stored.attempts,
+      !preferences.noHeadphones,
+      preferences.minutes,
+      fresh,
+    );
   if (section === "pas") {
     const kind = id,
       stepId = route.split("/")[2];
@@ -116,14 +132,7 @@ export default function App() {
           }
           onSaved={refreshHistory}
           onExit={() =>
-            navigate(
-              kind === "daily"
-                ? "traening"
-                : kind === "path"
-                  ? "sti"
-                  : "oevelser",
-              true,
-            )
+            navigate(kind === "path" ? `sti/${stepId}` : "sti", true)
           }
         />
       );
@@ -175,97 +184,87 @@ export default function App() {
         }}
       />
     );
-  const page =
-    section === "udvikling"
-      ? "udvikling"
-      : section === "indstillinger"
-        ? "indstillinger"
-        : section === "sti"
-          ? "sti"
-          : section === "traening" || section === "niveau"
-            ? "traening"
-            : "oevelser";
+  const node = section === "history" ? stepById(id) : undefined;
+  const isSettings = section === "indstillinger";
+  const legacyLibrary = section === "oevelser";
+  const showHistory = section === "udvikling" || !!node;
+  const isPractice = section === "practice";
+  const home = !isSettings && !legacyLibrary && !showHistory && !isPractice;
+  const plan = home || isPractice ? today() : null;
   return (
-    <div className="app-shell">
-      <aside className="app-rail">
-        <Brand />
-        <nav className="app-nav" aria-label="Main navigation">
-          <a
-            href="#traening"
-            aria-current={page === "traening" ? "page" : undefined}
-          >
-            <Sun size={22} />
-            <span>Today</span>
-          </a>
-          <a href="#sti" aria-current={page === "sti" ? "page" : undefined}>
-            <Route size={22} />
-            <span>Path</span>
-          </a>
-          <a
-            href="#oevelser"
-            aria-current={page === "oevelser" ? "page" : undefined}
-          >
-            <Music2 size={22} />
-            <span>Exercises</span>
-          </a>
-          <a
-            href="#udvikling"
-            aria-current={page === "udvikling" ? "page" : undefined}
-          >
-            <ChartNoAxesCombined size={22} />
-            <span>Progress</span>
-          </a>
-          <a
-            className="nav-settings"
-            href="#indstillinger"
-            aria-current={page === "indstillinger" ? "page" : undefined}
-          >
-            <SlidersHorizontal size={22} />
-            <span>Settings</span>
-          </a>
-        </nav>
-      </aside>
+    <div className="app-shell unified-shell">
       <main className="app-main">
         <header className="mobile-header">
           <Brand />
           <a
             href="#indstillinger"
             className="range-chip"
-            aria-label={`Your range: ${noteName(range.low)} til ${noteName(range.high)}`}
+            aria-label={`Settings · Your range: ${noteName(range.low)} to ${noteName(range.high)}`}
           >
             <SlidersHorizontal size={15} />
             {noteName(range.low)}–{noteName(range.high)}
           </a>
         </header>
+        {!home && (
+          <a className="back-to-path" href={node ? `#sti/${node.id}` : "#sti"}>
+            <ArrowLeft size={17} />
+            Back to the path
+          </a>
+        )}
         {stored.warning && (
           <div className="notice" role="alert">
             {stored.warning}
           </div>
         )}
-        {page === "traening" && (
-          <Today
-            plan={today()}
-            history={stored.attempts}
-            headphones={dailyHeadphones}
-            onHeadphones={(v) => {
-              setDailyHeadphones(v);
-              try {
-                localStorage.setItem("klang.daily-headphones", String(v));
-              } catch {}
-              monitoring.setHeadphones(v);
-            }}
-            onStart={() => navigate("pas/daily")}
-          />
+        {home && (
+          <>
+            <div className="path-home-heading">
+              <span className="eyebrow">YOUR STORY STARTS WITH A NOTE.</span>
+              <h1>Your pitch story.</h1>
+            </div>
+            <DailyPracticeCard
+              plan={plan!}
+              history={stored.attempts}
+              onOpen={() => navigate("practice")}
+            />
+            <Trail
+              history={stored.attempts}
+              range={range}
+              onStart={(s) => navigate(`pas/path/${s.id}`)}
+              onHistory={(s) => navigate(`history/${s.id}`)}
+            />
+          </>
         )}
-        {page === "sti" && (
-          <Trail
-            history={stored.attempts}
-            range={range}
-            headphones={dailyHeadphones || monitoring.headphones}
-            onStart={(s) => navigate(`pas/path/${s.id}`)}
-          />
+        {isPractice && (
+          <section className="practice-setup page-enter">
+            <div className="path-home-heading">
+              <span className="eyebrow">DAILY PRACTICE</span>
+              <h1>Make a little time.</h1>
+            </div>
+            <PracticeLauncher
+              plan={plan!}
+              history={stored.attempts}
+              minutes={preferences.minutes}
+              noHeadphones={preferences.noHeadphones}
+              onMinutes={(minutes) =>
+                updatePreferences({ ...preferences, minutes })
+              }
+              onNoHeadphones={(noHeadphones) => {
+                updatePreferences({ ...preferences, noHeadphones });
+                if (noHeadphones) monitoring.setHeadphones(false);
+              }}
+              onStart={() => {
+                if (
+                  completedTasks(plan!, stored.attempts).size ===
+                  plan!.tasks.length
+                )
+                  today(true);
+                navigate("pas/daily");
+              }}
+            />
+          </section>
         )}
-        {page === "oevelser" && (
+        {legacyLibrary && (
           <Library
             range={range}
             onSelect={(id) =>
@@ -273,16 +272,24 @@ export default function App() {
             }
           />
         )}
-        {page === "udvikling" && (
+        {showHistory && (
           <History
-            key={id || lastExercise}
-            history={stored.attempts}
-            initialExercise={
-              id && EXERCISES.some((e) => e.id === id) ? id : lastExercise
+            key={node?.id || id || lastExercise}
+            history={
+              node
+                ? stored.attempts.filter(
+                    (a) => a.practice?.curriculum?.step === node.id,
+                  )
+                : stored.attempts
             }
+            initialExercise={
+              node?.exerciseId ||
+              (id && EXERCISES.some((e) => e.id === id) ? id : lastExercise)
+            }
+            lesson={node}
           />
         )}
-        {page === "indstillinger" && (
+        {isSettings && (
           <Settings range={range} onRange={setRange} onClear={refreshHistory} />
         )}
       </main>

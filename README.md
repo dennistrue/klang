@@ -2,9 +2,9 @@
 
 A playful singing practice PWA with an English interface, an original note-explorer identity and Imagegen artwork throughout its learning path. The app keeps the same GitHub Pages address and local history. See the [design system](DESIGN.md) and [artwork provenance](docs/pitch-story-artwork.md).
 
-Current product work: [exercise and learning-flow specification](docs/learning-redesign.md) and the [maintained task board](docs/roadmap.md). These describe the next iteration; completed research is distinguished from features that have shipped.
+Current product work: [exercise and learning-flow specification](docs/learning-redesign.md) and the [maintained task board](docs/roadmap.md). The first unified-path milestone implements shared medals, chapter batches and automatic practice. The board distinguishes shipped features from later game-format, song and audio-review work.
 
-En PWA med engelsk brugerflade til intonationstræning i sang. Dagens adaptive træning på cirka ti minutter, en læringssti med 18 trin og tilbagevendende færdigheder på stigende niveauer, fri træning, registertest, valgfrit medhør, Bluetooth-kalibrering og lokal historik. Ét tryk starter et sammenhængende lyt/syng-pas. Ingen konto, backend eller analysetjenester. Optagelser kan genafspilles lokalt efter passet og gemmes kun midlertidigt i hukommelsen.
+En PWA med engelsk brugerflade til intonationstræning i sang. Automatisk træning på 5, 10, 15 eller 20 minutter og en fælles læringssti med 21 trin og tilbagevendende færdigheder på stigende niveauer, fri træning, registertest, valgfrit medhør, Bluetooth-kalibrering og lokal historik. Ét tryk starter et sammenhængende lyt/syng-pas. Ingen konto, backend eller analysetjenester. Optagelser kan genafspilles lokalt efter passet og gemmes kun midlertidigt i hukommelsen.
 
 ## Kør lokalt
 
@@ -28,7 +28,7 @@ Versioner fra før denne rettelse havde ingen opdateringsknap. Ved første opgra
 
 ## Visuel retning
 
-Se [DESIGN.md](DESIGN.md). Pitch Story bruger en illustreret læringssti, varme lyse flader, mørk blommefarve under sang og abrikosfarvede handlinger. Imagegen-illustrationer giver færdighederne hver sin identitet. Den aktuelle version har fire navigationer: Today, Path, Exercises og Progress; deres planlagte samling er beskrevet i den nye specifikation. Spillet bruger hele skærmen og samme tonebane under reference og sang. Demoen og det synlige valg mellem faste/nye forløb er fjernet. Den aktuelle identitet ligger i `src/story.css`, oven på de eksisterende layoutstile.
+Se [DESIGN.md](DESIGN.md). Pitch Story bruger en illustreret læringssti, varme lyse flader, mørk blommefarve under sang og abrikosfarvede handlinger. Imagegen-illustrationer giver færdighederne hver sin identitet. Stien er appens hjem uden bundmenu. Start practice sammensætter et pas fra åbne trin; No headphones udelukker klaverstøttede øvelser. Bronze på kapitlets obligatoriske trin åbner næste kapitel. Historik åbnes fra det enkelte trin. Spillet bruger hele skærmen og samme tonebane under reference og sang. Demoen og det synlige valg mellem faste/nye forløb er fjernet. Den aktuelle identitet ligger i `src/story.css`, oven på de eksisterende layoutstile.
 
 ## Arkitektur
 
@@ -51,10 +51,10 @@ React + TypeScript + Vite. Web Audio afspiller optagede klavertoner som referenc
 - `src/hooks/useMonitoring.tsx`, `src/components/MonitoringControls.tsx`: sessionsbaseret medhør med hovedtelefonbekræftelse og lydstyrke.
 - `src/core/scoring.ts`: ren, versioneret scoring uden UI-afhængigheder.
 - `src/core/storage.ts`: versioneret localStorage, validering og JSON-eksport.
-- `src/core/curriculum.ts`: 18 færdighedstrin, konkret sværhedsgrad og godkendelser udledt af historikken.
-- `src/core/plans.ts`: lokal, adaptiv dagsplan, tilfældige opgaver og stabil genoptagelse.
+- `src/core/curriculum.ts`: 21 stitrin, faste hjælpemidler, medaljer og kapiteloplåsning udledt af historikken.
+- `src/core/plans.ts`: lokal 40/40/20-plan for nyt/forbedring/repetition, varighedsvalg, No headphones og stabil genoptagelse.
 - `src/core/session.ts`, `SessionPlayer.tsx`: sammenhængende reference/sang-tidslinje, pause og samlet resultat.
-- `src/components/Today.tsx`, `Trail.tsx`: dagens træning og den snoede læringssti.
+- `src/components/Today.tsx`, `Trail.tsx`: automatisk træning og den fælles snoede læringssti.
 - `src/core/levels.ts`, `LevelSession.tsx`, `Lesson.tsx`: kompatibilitet med tidligere gemte niveauer og direkte øvelseslinks. De nye menuer bruger `#pas/...`.
 - `src/components/History.tsx`: kurver og tabel for hvert toneforløb.
 - `src/App.tsx`: appens navigation med hash-ruter til øvelser, udvikling og indstillinger.

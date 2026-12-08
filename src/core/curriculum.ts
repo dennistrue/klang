@@ -4,9 +4,13 @@ import { makePracticeRound, sequenceName, GENERATOR_VERSION } from "./practice";
 import { SCORING_VERSION } from "./scoring";
 import type { Metrics } from "./scoring";
 import type { Attempt } from "./storage";
-export const CURRICULUM_VERSION = 1;
-export type SkillFamily =
-  "match" | "hold" | "attack" | "interval" | "melody" | "support";
+export const CURRICULUM_VERSION = 2;
+export type SkillFamily = "match" | "hold" | "attack" | "interval" | "melody";
+export type LessonAids = {
+  piano: "none" | "throughout";
+  visual: "full" | "after";
+  selfCheck: boolean;
+};
 export type SkillStep = {
   id: string;
   family: SkillFamily;
@@ -17,9 +21,11 @@ export type SkillStep = {
   seconds?: number;
   central?: boolean;
   optional?: boolean;
+  chapter: number;
+  aids: LessonAids;
 };
 const step = (
-  family: SkillFamily,
+  family: SkillFamily | "support",
   tier: number,
   exerciseId: string,
   title: string,
@@ -27,19 +33,32 @@ const step = (
   extra: Partial<SkillStep> = {},
 ): SkillStep => ({
   id: `${family}-${tier}`,
-  family,
+  family:
+    family === "support"
+      ? exerciseId === "guided-hold"
+        ? "match"
+        : exerciseId === "guided-small"
+          ? "interval"
+          : "melody"
+      : family,
+  chapter: 0,
+  aids: {
+    piano: family === "support" ? "throughout" : "none",
+    visual: "full",
+    selfCheck: false,
+  },
   tier,
   exerciseId,
   title,
   description,
   ...extra,
 });
-export const SKILL_STEPS: SkillStep[] = [
+const originalSteps: SkillStep[] = [
   step(
     "support",
     1,
     "guided-hold",
-    "Sing with piano",
+    "Match pitch",
     "Settle into one note with piano support.",
     { optional: true, central: true },
   ),
@@ -76,7 +95,7 @@ export const SKILL_STEPS: SkillStep[] = [
     "support",
     2,
     "guided-small",
-    "Sing with piano",
+    "Intervals",
     "Follow two notes with piano support.",
     { optional: true },
   ),
@@ -105,7 +124,7 @@ export const SKILL_STEPS: SkillStep[] = [
     "support",
     3,
     "guided-three",
-    "Sing with piano",
+    "Melodies",
     "Follow three notes with piano support.",
     { optional: true },
   ),
@@ -152,7 +171,7 @@ export const SKILL_STEPS: SkillStep[] = [
     "support",
     4,
     "guided-melody",
-    "Sing with piano",
+    "Melodies",
     "Follow whole melodies with piano support.",
     { optional: true },
   ),
@@ -172,12 +191,53 @@ export const SKILL_STEPS: SkillStep[] = [
     { seconds: 0.8 },
   ),
 ];
+export const CHAPTERS = [
+  { id: 0, title: "First notes", subtitle: "Get to know your voice." },
+  {
+    id: 1,
+    title: "Notes in motion",
+    subtitle: "Find your way from note to note.",
+  },
+  {
+    id: 2,
+    title: "Your own melody",
+    subtitle: "More confidence. Bigger leaps.",
+  },
+];
+// Stable IDs preserve equivalent old results. Aids are lesson properties, never
+// a separate skill family. Self Check reuses the same note generators and scoring.
+export const SKILL_STEPS: SkillStep[] = CHAPTERS.flatMap((chapter) => {
+  const steps = originalSteps
+    .slice(chapter.id * 6, chapter.id * 6 + 6)
+    .map((s) => ({ ...s, chapter: chapter.id }));
+  const baseId = ["match-1", "interval-1", "melody-2"][chapter.id];
+  const base = originalSteps.find((s) => s.id === baseId)!;
+  return [
+    ...steps,
+    {
+      ...base,
+      id: `self-${base.id}`,
+      chapter: chapter.id,
+      optional: true,
+      description: `${base.description} Sing without a pitch guide, then judge your accuracy before the result.`,
+      aids: { piano: "none", visual: "after", selfCheck: true } as LessonAids,
+    },
+  ];
+});
+export const lessonLabel = (s: SkillStep) =>
+  `${s.title} · level ${s.tier}${s.aids.piano !== "none" ? " · Piano" : ""}${s.aids.selfCheck ? " · Self Check" : ""}`;
+export const lessonProtocol = (s: SkillStep) =>
+  `lesson1:${s.id}:${s.tier}:${stepExercise(s).seconds}:${!!s.central}:${s.aids.piano}:${s.aids.visual}:${s.aids.selfCheck}:g${GENERATOR_VERSION}:s${SCORING_VERSION}`;
 export function stepById(id: string) {
   return SKILL_STEPS.find((s) => s.id === id);
 }
 export function stepExercise(s: SkillStep): Exercise {
   const base = EXERCISES.find((e) => e.id === s.exerciseId)!;
-  return { ...base, seconds: s.seconds ?? base.seconds };
+  return {
+    ...base,
+    seconds: s.seconds ?? base.seconds,
+    accompanied: s.aids.piano !== "none",
+  };
 }
 export function stepRange(s: SkillStep, range: VoiceRange): VoiceRange {
   if (!s.central || range.high - range.low <= 7) return range;
@@ -197,82 +257,169 @@ export function stepRound(
     random,
   );
 }
-export function qualifiesForStep(s: SkillStep, m: Metrics) {
+export type Medal = "none" | "bronze" | "silver" | "gold";
+export const MEDALS = {
+  bronze: { score: 80, required: 3 },
+  silver: { score: 90, required: 4 },
+  gold: { score: 95, required: 5 },
+} as const;
+export function qualifiesForStep(
+  s: SkillStep,
+  m: Metrics,
+  medal: Exclude<Medal, "none"> = "bronze",
+  legacy = false,
+) {
   const accuracy = s.tier >= 3 ? 15 : s.tier === 2 ? 25 : 35;
   return (
-    m.score >= 80 &&
-    m.coverage >= 0.9 &&
+    m.score >= MEDALS[medal].score &&
+    m.coverage >= (medal === "bronze" ? 0.9 : 0.95) &&
     m.accuracyCents !== null &&
     m.accuracyCents <= accuracy &&
     (s.family !== "hold" ||
       (m.stabilityCents !== null &&
-        m.stabilityCents <= [30, 20, 15][Math.min(2, s.tier - 1)]))
+        m.stabilityCents <= [30, 20, 15][Math.min(2, s.tier - 1)])) &&
+    (legacy ||
+      s.family !== "attack" ||
+      (m.onsetCents !== null && m.onsetCents <= accuracy))
   );
 }
-export function stepRequirement(s: SkillStep) {
+export function stepRequirement(
+  s: SkillStep,
+  medal: Exclude<Medal, "none"> = "bronze",
+) {
   const cents = s.tier >= 3 ? 15 : s.tier === 2 ? 25 : 35;
-  return `At least 80 points, 90% pitch coverage and at most ${cents} cents of deviation${s.family === "hold" ? ` and at most ${[30, 20, 15][Math.min(2, s.tier - 1)]} cents of variation` : ""}.`;
+  const rule = MEDALS[medal];
+  return `${rule.required} of your latest 5 different sequences at ${rule.score}+ points. At least ${medal === "bronze" ? 90 : 95}% pitch coverage and at most ${cents} cents of deviation${s.family === "hold" ? `, with at most ${[30, 20, 15][Math.min(2, s.tier - 1)]} cents of variation` : s.family === "attack" ? `, including the first sound` : ""}.`;
 }
-/** A pass is permanent once any window of five distinct sequences contains
- * three passing performances. Repeating one note cannot fill multiple slots. */
+/** V1 results migrate only for equivalent existing lessons with full visual help.
+ * They can retain bronze, but never invent silver/gold in the new protocol. */
+export function comparableAttempt(s: SkillStep, a: Attempt, range: VoiceRange) {
+  const p = a.practice,
+    c = p?.curriculum;
+  if (
+    !p ||
+    !c ||
+    c.step !== s.id ||
+    c.tier !== s.tier ||
+    p.generator !== GENERATOR_VERSION ||
+    a.version !== SCORING_VERSION ||
+    p.range.low !== range.low ||
+    p.range.high !== range.high ||
+    a.exerciseId !== s.exerciseId ||
+    (a.visualFeedback === "after") !== (s.aids.visual === "after")
+  )
+    return false;
+  if (c.version === 1)
+    return originalSteps.some((old) => old.id === s.id) && !a.visualFeedback;
+  return (
+    c.version === CURRICULUM_VERSION &&
+    c.protocol === lessonProtocol(s) &&
+    c.aids?.piano === s.aids.piano &&
+    c.aids.visual === s.aids.visual &&
+    c.aids.selfCheck === s.aids.selfCheck
+  );
+}
 export function skillProgress(
   s: SkillStep,
   history: Attempt[],
   range: VoiceRange,
 ) {
   let recent: Attempt[] = [],
-    passed = false;
-  for (const a of history) {
-    const p = a.practice;
-    if (
-      p?.curriculum?.step !== s.id ||
-      p.curriculum.version !== CURRICULUM_VERSION ||
-      p.curriculum.tier !== s.tier ||
-      p.generator !== GENERATOR_VERSION ||
-      a.version !== SCORING_VERSION ||
-      p.range.low !== range.low ||
-      p.range.high !== range.high ||
-      a.exerciseId !== s.exerciseId
-    )
-      continue;
+    medal: Medal = "none";
+  const seen = new Set<string>();
+  const all = history
+    .filter((a) => comparableAttempt(s, a, range))
+    .sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
+  for (const a of all) {
+    const c = a.practice!.curriculum!;
+    const identity = `${c.session}:${c.task}`;
+    if (seen.has(identity)) continue;
+    seen.add(identity);
     recent = [...recent.filter((old) => old.notes !== a.notes), a].slice(-5);
-    if (recent.filter((a) => qualifiesForStep(s, a.metrics)).length >= 3)
-      passed = true;
+    for (const name of ["bronze", "silver", "gold"] as const) {
+      const count = recent.filter(
+        (a) =>
+          (name === "bronze" ||
+            a.practice!.curriculum!.version === CURRICULUM_VERSION) &&
+          qualifiesForStep(
+            s,
+            a.metrics,
+            name,
+            a.practice!.curriculum!.version === 1,
+          ),
+      ).length;
+      if (
+        count >= MEDALS[name].required &&
+        ["none", "bronze", "silver", "gold"].indexOf(name) >
+          ["none", "bronze", "silver", "gold"].indexOf(medal)
+      )
+        medal = name;
+    }
   }
-  const completed = passed
-    ? 3
-    : Math.min(3, recent.filter((a) => qualifiesForStep(s, a.metrics)).length);
+  const nextMedal: Exclude<Medal, "none"> =
+    medal === "none" ? "bronze" : medal === "bronze" ? "silver" : "gold";
+  const count = recent.filter(
+    (a) =>
+      (nextMedal === "bronze" ||
+        a.practice!.curriculum!.version === CURRICULUM_VERSION) &&
+      qualifiesForStep(
+        s,
+        a.metrics,
+        nextMedal,
+        a.practice!.curriculum!.version === 1,
+      ),
+  ).length;
+  const passed = medal !== "none";
   return {
+    medal,
     passed,
-    completed,
+    nextMedal,
+    towardNext: medal === "gold" ? 5 : count,
+    needed: MEDALS[nextMedal].required,
+    completed: passed ? 3 : Math.min(3, count),
     attempts: recent.length,
+    recent,
     best: recent.length
       ? Math.max(...recent.map((a) => a.metrics.score))
       : null,
   };
+}
+export function chapterProgress(
+  chapter: number,
+  history: Attempt[],
+  range: VoiceRange,
+) {
+  const required = SKILL_STEPS.filter(
+    (s) => s.chapter === chapter && !s.optional,
+  );
+  const completed = required.filter(
+    (s) => skillProgress(s, history, range).passed,
+  ).length;
+  return {
+    completed,
+    required: required.length,
+    passed: completed === required.length,
+  };
+}
+export function chapterUnlocked(
+  chapter: number,
+  history: Attempt[],
+  range: VoiceRange,
+) {
+  return CHAPTERS.filter((c) => c.id < chapter).every(
+    (c) => chapterProgress(c.id, history, range).passed,
+  );
 }
 export function stepUnlocked(
   s: SkillStep,
   history: Attempt[],
   range: VoiceRange,
 ) {
-  const i = SKILL_STEPS.indexOf(s);
-  // Keep access to previously mastered piano steps when changing their prerequisites.
-  if (
-    i >= 0 &&
-    s.family === "support" &&
-    skillProgress(s, history, range).passed
-  )
-    return true;
+  // Previously earned lessons remain accessible, including the old piano chain.
   return (
-    i >= 0 &&
-    SKILL_STEPS.slice(0, i)
-      .filter((previous) =>
-        s.family === "support"
-          ? previous.family === "support"
-          : !previous.optional,
-      )
-      .every((s) => skillProgress(s, history, range).passed)
+    SKILL_STEPS.some((step) => step.id === s.id) &&
+    (skillProgress(s, history, range).passed ||
+      chapterUnlocked(s.chapter, history, range))
   );
 }
 export function currentStep(
@@ -283,10 +430,17 @@ export function currentStep(
   return (
     SKILL_STEPS.find(
       (s) =>
-        (includeSupport || !s.optional) &&
+        !s.optional &&
         !skillProgress(s, history, range).passed &&
         stepUnlocked(s, history, range),
-    ) || SKILL_STEPS.at(-1)!
+    ) ||
+    SKILL_STEPS.find(
+      (s) =>
+        (includeSupport || s.aids.piano === "none") &&
+        !skillProgress(s, history, range).passed &&
+        stepUnlocked(s, history, range),
+    ) ||
+    SKILL_STEPS.find((s) => s.id === "melody-3")!
   );
 }
 export const stepSequence = sequenceName;

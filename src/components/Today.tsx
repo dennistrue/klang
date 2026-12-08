@@ -1,147 +1,143 @@
-import { ArrowRight, Clock3, Headphones, Check } from "./Icons";
-import { DailyArtwork } from "./Brand";
-import { completedTasks, planSeconds } from "../core/plans";
-import type { SessionPlan } from "../core/plans";
+import { BrandMark } from "./Brand";
+import { ArrowRight, Clock3 } from "./Icons";
+import { completedTasks, planSeconds, PRACTICE_MINUTES } from "../core/plans";
+import type { PracticeMinutes, SessionPlan } from "../core/plans";
 import type { Attempt } from "../core/storage";
-import { currentStep, skillProgress, stepById } from "../core/curriculum";
-import { SkillIcon, skillColors } from "./SkillIcon";
-export function Today({
+import { lessonLabel, stepById } from "../core/curriculum";
+
+/** Automatic practice is just a shortcut into the path, not another destination. */
+export function PracticeLauncher({
   plan,
   history,
-  headphones,
-  onHeadphones,
+  minutes,
+  noHeadphones,
+  onMinutes,
+  onNoHeadphones,
   onStart,
 }: {
   plan: SessionPlan;
   history: Attempt[];
-  headphones: boolean;
-  onHeadphones: (v: boolean) => void;
+  minutes: PracticeMinutes;
+  noHeadphones: boolean;
+  onMinutes: (minutes: PracticeMinutes) => void;
+  onNoHeadphones: (value: boolean) => void;
   onStart: () => void;
 }) {
-  const completed = completedTasks(plan, history),
-    next = currentStep(history, plan.range, headphones),
-    progress = skillProgress(next, history, plan.range);
-  const groups = plan.tasks
-    .filter((t, i) => !i || t.step !== plan.tasks[i - 1].step)
-    .map((t) => ({ task: t, step: stepById(t.step)! }));
+  const completed = completedTasks(plan, history);
   const finished = completed.size === plan.tasks.length;
+  const remaining = plan.tasks.filter((t) => !completed.has(t.id));
+  const groups = plan.tasks.filter(
+    (t, i) => !i || t.step !== plan.tasks[i - 1].step,
+  );
+  const piano = (finished ? plan.tasks : remaining).some(
+    (t) => stepById(t.step)!.aids.piano !== "none",
+  );
   return (
-    <section className="today-page page-enter">
-      <div className="today-greeting">
-        <span className="eyebrow">YOUR STORY STARTS WITH A NOTE.</span>
-        <h1>
-          Your voice.
-          <br />
-          Your story.
-        </h1>
-        <p>One small step. A little more you.</p>
+    <section className="practice-launcher" aria-label="Automatic practice">
+      <div className="practice-heading">
+        <p>Your daily mix, chosen from your path.</p>
       </div>
-      <section className="daily-card">
-        <DailyArtwork />
-        <div className="daily-meta">
-          <Clock3 size={16} /> About {Math.round(planSeconds(plan.tasks) / 60)}{" "}
-          min<span>{groups.length} short rounds</span>
-        </div>
-        <h2>
-          {finished ? "Today’s practice, complete." : "Your practice today"}
-        </h2>
-        <p>
-          {finished
-            ? "Well done. Continue along the path or practise freely."
-            : "A mix of precision, steadiness and new challenges. Shaped by your recent attempts."}
-        </p>
-        {completed.size > 0 && (
-          <div className="daily-completion">
-            <span>
-              {completed.size} of {plan.tasks.length} sequences
-            </span>
-            <progress max={plan.tasks.length} value={completed.size} />
-          </div>
-        )}
-        <button className="primary" onClick={onStart}>
-          {finished
-            ? "See today’s results"
-            : completed.size
-              ? "Continue today’s practice"
-              : "Start today’s practice"}
-          {finished ? <Check size={19} /> : <ArrowRight size={19} />}
-        </button>
-      </section>
-      <label className="daily-headphones">
-        <Headphones size={18} />
-        <span>Include piano support with headphones</span>
+      <div
+        className="practice-duration"
+        role="group"
+        aria-label="Practice duration"
+      >
+        {PRACTICE_MINUTES.map((value) => (
+          <button
+            key={value}
+            className="duration-option"
+            aria-pressed={minutes === value}
+            onClick={() => onMinutes(value)}
+          >
+            {value} min
+          </button>
+        ))}
+      </div>
+      <label className="no-headphones">
         <input
           type="checkbox"
-          checked={headphones}
-          onChange={(e) => onHeadphones(e.target.checked)}
+          checked={noHeadphones}
+          onChange={(e) => onNoHeadphones(e.target.checked)}
         />
+        <span>
+          No headphones<small>Choose exercises without piano support.</small>
+        </span>
       </label>
-      {headphones && (
-        <p className="small muted">
-          Piano exercises also earn scores and path progress. Use headphones so
-          the piano is not measured as your voice.
+      {!noHeadphones && piano && (
+        <p className="headphones-requirement">
+          Headphones required for the piano rounds.
         </p>
       )}
-      <section className="daily-outline">
-        <h2>Today’s focus</h2>
-        <div className="daily-skills">
-          {[...new Set(plan.tasks.map((t) => t.step))].map((id) => {
-            const s = stepById(id)!;
-            return (
-              <span
-                key={id}
-                style={
-                  {
-                    "--skill-color": skillColors[s.family],
-                  } as React.CSSProperties
-                }
-              >
-                <SkillIcon
-                  family={s.family}
-                  exerciseId={s.exerciseId}
-                  size={24}
-                />
-                {s.title} {s.tier}
-              </span>
-            );
-          })}
-        </div>
-        <details className="help-details">
-          <summary>Why this mix?</summary>
-          <p>
-            We use up to ten recent attempts at the same level and in your
-            range. Accuracy, stability and onset help choose the focus. With
-            little history, you get a balanced foundation session. Notes vary,
-            and today’s plan is saved so you can continue later.
-          </p>
-          <ol>
-            {groups.map(({ task, step }, i) => (
-              <li key={task.id}>
-                <strong>
-                  {i + 1}. {step.title} {step.tier}
-                </strong>{" "}
-                — {task.reason}
-              </li>
-            ))}
-          </ol>
-        </details>
-      </section>
-      <a className="next-step-card" href="#sti">
-        <span
-          className="mini-skill"
-          style={{ color: skillColors[next.family] }}
-        >
-          <SkillIcon family={next.family} exerciseId={next.exerciseId} />
-        </span>
+      <button className="primary" onClick={onStart}>
+        {finished
+          ? "Practise again"
+          : completed.size
+            ? "Continue practice"
+            : "Start practice"}
+        <ArrowRight size={19} />
+      </button>
+      <div className="practice-estimate">
+        <Clock3 size={15} />
         <span>
-          <small>NEXT ON YOUR PATH</small>
-          <strong>
-            {next.title} · level {next.tier}
-          </strong>
-          <small>{progress.completed}/3 sequences passed</small>
+          {finished
+            ? "Today’s session complete"
+            : `About ${Math.max(1, Math.round(planSeconds(remaining) / 60))} min${completed.size ? " remaining" : ""}`}
         </span>
-        <ArrowRight size={21} />
-      </a>
+        {completed.size > 0 && (
+          <span>
+            {completed.size}/{plan.tasks.length} complete
+          </span>
+        )}
+      </div>
+      <details className="help-details practice-mix">
+        <summary>Your session mix</summary>
+        <p>
+          New lessons, a chance to improve bronze and silver, and a refresher of
+          earlier skills. The mix adapts to your unlocked chapters and recent
+          results.
+        </p>
+        <ol>
+          {groups.map((t) => (
+            <li key={t.id}>
+              <strong>{lessonLabel(stepById(t.step)!)}</strong>
+              <span>{t.reason}</span>
+            </li>
+          ))}
+        </ol>
+      </details>
     </section>
+  );
+}
+
+export function DailyPracticeCard({
+  plan,
+  history,
+  onOpen,
+}: {
+  plan: SessionPlan;
+  history: Attempt[];
+  onOpen: () => void;
+}) {
+  const completed = completedTasks(plan, history),
+    finished = completed.size === plan.tasks.length;
+  return (
+    <button
+      className="daily-practice-card"
+      aria-label="Daily practice"
+      onClick={onOpen}
+    >
+      <BrandMark size={48} />
+      <span>
+        <strong>Daily practice</strong>
+        <small>
+          {finished
+            ? "A new mix, whenever you’re ready."
+            : completed.size
+              ? "Continue your saved session."
+              : "A personal mix from your path."}
+        </small>
+      </span>
+      <ArrowRight size={20} />
+    </button>
   );
 }

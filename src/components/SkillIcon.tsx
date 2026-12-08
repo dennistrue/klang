@@ -1,6 +1,6 @@
 import type { SkillFamily } from "../core/curriculum";
 import { brandAsset } from "./Brand";
-export const skillColors: Record<SkillFamily, string> = {
+export const skillColors: Record<SkillFamily | "support", string> = {
   match: "#b59be9",
   hold: "#8ab8e8",
   attack: "#eea080",
@@ -9,7 +9,7 @@ export const skillColors: Record<SkillFamily, string> = {
   support: "#e4be75",
 };
 // Keep target blocks distinct from the mint live-voice trace.
-export const skillLaneColors: Record<SkillFamily, string> = {
+export const skillLaneColors: Record<SkillFamily | "support", string> = {
   match: "#8971d5",
   hold: "#4888c5",
   attack: "#dc8160",
@@ -17,7 +17,7 @@ export const skillLaneColors: Record<SkillFamily, string> = {
   melody: "#be729d",
   support: "#b38a38",
 };
-const cells: Record<SkillFamily, [number, number]> = {
+const cells: Record<SkillFamily | "support", [number, number]> = {
   match: [0, 0],
   hold: [50, 0],
   attack: [100, 0],
@@ -32,11 +32,11 @@ export function SkillIcon({
   exerciseId,
   size = 32,
 }: {
-  family: SkillFamily;
+  family: SkillFamily | "support";
   exerciseId?: string;
   size?: number;
 }) {
-  const [x, y] = cells[family];
+  const [x, y] = cells[exerciseId?.startsWith("guided-") ? "support" : family];
   return (
     <span
       aria-hidden="true"

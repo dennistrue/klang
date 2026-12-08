@@ -1,48 +1,41 @@
+import { LEVELS, levelProgress } from "../core/levels";
 import { useEffect, useRef, useState } from "react";
-import { Check, LockKeyhole, ArrowRight, X } from "./Icons";
+import { LockKeyhole, ArrowRight, X } from "./Icons";
 import {
   SKILL_STEPS,
+  CHAPTERS,
   currentStep,
   skillProgress,
   stepUnlocked,
   stepRequirement,
+  chapterProgress,
+  chapterUnlocked,
+  lessonLabel,
 } from "../core/curriculum";
 import type { SkillStep } from "../core/curriculum";
 import type { Attempt } from "../core/storage";
 import type { VoiceRange } from "../core/exercises";
 import { SkillIcon, skillColors } from "./SkillIcon";
 import { brandAsset } from "./Brand";
-import { LEVELS, levelProgress } from "../core/levels";
 const xs = [
-  46, 78, 64, 33, 20, 50, 66, 62, 18, 19, 63, 59, 71, 34, 22, 38, 78, 49,
+  46, 78, 64, 33, 20, 50, 66, 62, 18, 19, 63, 59, 71, 34, 22, 38, 78, 49, 24,
+  62, 46,
 ];
-const chapters = [
-  { start: 0, title: "First notes", subtitle: "Get to know your voice." },
-  {
-    start: 6,
-    title: "Notes in motion",
-    subtitle: "Find your way from note to note.",
-  },
-  {
-    start: 12,
-    title: "Your own melody",
-    subtitle: "More confidence. Bigger leaps.",
-  },
-];
-const stopY = (i: number) => 120 + i * 180 + Math.floor(i / 6) * 125;
+const stopY = (i: number) => 120 + i * 180 + Math.floor(i / 7) * 125;
 export function Trail({
   history,
   range,
-  headphones = false,
   onStart,
+  onHistory,
 }: {
   history: Attempt[];
   range: VoiceRange;
-  headphones?: boolean;
   onStart: (step: SkillStep) => void;
+  onHistory: (step: SkillStep) => void;
 }) {
   const [selected, setSelected] = useState<SkillStep | null>(null);
-  const sheet = useRef<HTMLElement>(null);
+  const sheet = useRef<HTMLElement>(null),
+    trigger = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
     if (!selected) return;
     const overflow = document.body.style.overflow;
@@ -50,13 +43,13 @@ export function Trail({
     const keydown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setSelected(null);
       if (event.key !== "Tab") return;
-      const buttons = Array.from(
-        sheet.current?.querySelectorAll<HTMLButtonElement>(
-          "button:not(:disabled)",
+      const controls = Array.from(
+        sheet.current?.querySelectorAll<HTMLElement>(
+          "button:not(:disabled), a[href], summary, select:not(:disabled)",
         ) || [],
       );
-      const first = buttons[0],
-        last = buttons.at(-1);
+      const first = controls[0],
+        last = controls.at(-1);
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last?.focus();
@@ -70,23 +63,21 @@ export function Trail({
     return () => {
       document.body.style.overflow = overflow;
       document.removeEventListener("keydown", keydown);
+      trigger.current?.focus({ preventScroll: true });
     };
   }, [selected]);
-  const current = currentStep(history, range, headphones),
-    passed = SKILL_STEPS.filter(
-      (s) => skillProgress(s, history, range).passed,
-    ).length;
+  const current = currentStep(history, range);
+  const passed = SKILL_STEPS.filter(
+    (s) => skillProgress(s, history, range).passed,
+  ).length;
   const progress = selected ? skillProgress(selected, history, range) : null;
   const unlocked = selected && stepUnlocked(selected, history, range);
-  const legacy = history.some((a) => a.practice?.level);
-  const height = stopY(SKILL_STEPS.length - 1) + 175;
   return (
-    <section className="trail-page page-enter">
+    <section className="trail-page page-enter" aria-label="Your learning path">
       <div className="trail-heading">
-        <span className="eyebrow">YOUR LEARNING PATH</span>
-        <h1>Your pitch story.</h1>
+        <h2>Your path</h2>
         <p>
-          {passed} of {SKILL_STEPS.length} steps mastered
+          {passed} of {SKILL_STEPS.length} steps at bronze or better
         </p>
       </div>
       <a
@@ -104,34 +95,48 @@ export function Trail({
       >
         Go to your next step <ArrowRight size={16} />
       </a>
-      <div className="trail-map" style={{ height }}>
-        {chapters.map((chapter, i) => (
+      <div
+        className="trail-map"
+        style={{ height: stopY(SKILL_STEPS.length - 1) + 175 }}
+      >
+        {CHAPTERS.map((c) => (
           <div
-            key={chapter.start}
+            key={c.id}
             className="story-world"
             aria-hidden="true"
             data-art-source="imagegen"
             style={{
-              top: stopY(chapter.start) - 5,
-              height: 1080,
+              top: stopY(c.id * 7) - 5,
+              height: 1260,
               backgroundImage: `url("${brandAsset("art/pitch-story-worlds.webp")}")`,
-              backgroundPosition: `${i * 50}% center`,
+              backgroundPosition: `${c.id * 50}% center`,
             }}
           />
         ))}
-        {chapters.map((chapter, i) => (
-          <div
-            key={chapter.start}
-            className="story-chapter"
-            style={{ top: stopY(chapter.start) - 120 }}
-          >
-            <div>
-              <span className="eyebrow">CHAPTER {i + 1}</span>
-              <h2>{chapter.title}</h2>
-              <p>{chapter.subtitle}</p>
+        {CHAPTERS.map((c) => {
+          const p = chapterProgress(c.id, history, range),
+            open = chapterUnlocked(c.id, history, range);
+          return (
+            <div
+              key={c.id}
+              className="story-chapter"
+              style={{ top: stopY(c.id * 7) - 120 }}
+            >
+              <div>
+                <span className="eyebrow">
+                  CHAPTER {c.id + 1}
+                  {open ? "" : " · LOCKED"}
+                </span>
+                <h2>{c.title}</h2>
+                <p>
+                  {open
+                    ? `${p.completed}/${p.required} required bronze medals`
+                    : "Earn bronze on the previous chapter’s required steps."}
+                </p>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
         {SKILL_STEPS.map((s, i) => {
           const p = skillProgress(s, history, range),
             open = stepUnlocked(s, history, range),
@@ -151,16 +156,19 @@ export function Trail({
             >
               {isCurrent && <span className="trail-you">YOU ARE HERE</span>}
               <button
-                className="trail-node"
-                aria-label={`${s.title}, level ${s.tier}, ${p.completed} of 3 passed${open ? "" : ", locked"}`}
-                onClick={() => setSelected(s)}
+                className={`trail-node medal-${p.medal}`}
+                aria-label={`${lessonLabel(s)}, ${p.medal === "none" ? `${p.towardNext} of ${p.needed} towards bronze` : `${p.medal} medal`}${open ? "" : ", locked"}`}
+                onClick={(e) => {
+                  trigger.current = e.currentTarget;
+                  setSelected(s);
+                }}
               >
                 <svg
                   className="node-halo"
                   viewBox="0 0 104 104"
                   aria-hidden="true"
                 >
-                  {[0, 1, 2].map((n) => (
+                  {Array.from({ length: p.needed }, (_, n) => (
                     <circle
                       key={n}
                       cx="52"
@@ -169,10 +177,10 @@ export function Trail({
                       fill="none"
                       strokeWidth="5"
                       pathLength="300"
-                      strokeDasharray="86 214"
-                      strokeDashoffset={-n * 100}
+                      strokeDasharray={`${300 / p.needed - 12} ${300 - (300 / p.needed - 12)}`}
+                      strokeDashoffset={(-n * 300) / p.needed}
                       transform="rotate(-87 52 52)"
-                      className={p.completed > n ? "filled" : ""}
+                      className={p.towardNext > n ? "filled" : ""}
                     />
                   ))}
                 </svg>
@@ -183,9 +191,9 @@ export function Trail({
                     size={64}
                   />
                 </span>
-                <span className="node-badge">
-                  {p.passed ? (
-                    <Check size={13} />
+                <span className={`node-badge medal-${p.medal}`}>
+                  {p.medal !== "none" ? (
+                    p.medal[0].toUpperCase()
                   ) : !open ? (
                     <LockKeyhole size={12} />
                   ) : (
@@ -196,7 +204,13 @@ export function Trail({
               <strong>
                 {s.title} {s.tier}
               </strong>
-              {s.optional && <small>With headphones</small>}
+              <small>
+                {s.aids.piano !== "none"
+                  ? "Piano · Optional"
+                  : s.aids.selfCheck
+                    ? "Self Check · Optional"
+                    : "Required"}
+              </small>
             </div>
           );
         })}
@@ -205,38 +219,40 @@ export function Trail({
         <p>
           Your skills grow with you.
           <br />
-          Revisit any step whenever you like.
+          Revisit any open step whenever you like.
         </p>
       </div>
       <details className="help-details">
-        <summary>How to move forward</summary>
+        <summary>Medals and chapters</summary>
         <p>
-          Pass three different sequences among your latest five attempts at a
-          step. Completed steps stay complete. Daily and free practice count too
-          when the level and range match. Piano steps require headphones and
-          unlock through earlier piano levels. You can start with or without
-          piano.
+          Bronze: 3 of your latest 5 different sequences at 80+. Silver: 4 at
+          90+. Gold: all 5 at 95+. Each attempt also needs enough measured voice
+          and the accuracy required by that level.
         </p>
         <p>
-          Higher levels expand the range, lengthen notes, increase leaps or
-          speed up melodies. Accuracy requirements rise too.
+          Bronze on every required step opens the whole next chapter. Piano and
+          Self Check steps are optional. Earned medals stay earned. Automatic
+          practice and lessons started here count equally.
+        </p>
+        <p>
+          Results are compared within the same lesson, aids and vocal range.
+          Your earlier measurements are kept; equivalent results retain bronze.
+          Silver and gold use the current lesson protocol.
         </p>
       </details>
-      {legacy && (
+      {history.some((a) => a.practice?.level) && (
         <details className="help-details">
           <summary>Your earlier levels</summary>
-          <p>
-            Your previous history is kept. The new path has different tasks and
-            requirements, so it starts with new measurements.
-          </p>
-          {LEVELS.map((l) => (
-            <p key={l.id}>
-              {l.title}:{" "}
-              {levelProgress(l, history, range).passed
+          <p>Your earlier achievements and measurements are kept.</p>
+          {LEVELS.map((level) => (
+            <p key={level.id}>
+              {level.title}:{" "}
+              {levelProgress(level, history, range).passed
                 ? "passed"
                 : "not passed"}
             </p>
           ))}
+          <a href="#udvikling">View earlier measurements</a>
         </details>
       )}
       {selected && (
@@ -245,7 +261,7 @@ export function Trail({
             ref={sheet}
             role="dialog"
             aria-modal="true"
-            aria-label={`${selected.title} niveau ${selected.tier}`}
+            aria-label={lessonLabel(selected)}
             className="step-sheet"
             onClick={(e) => e.stopPropagation()}
             style={
@@ -266,20 +282,43 @@ export function Trail({
               <SkillIcon
                 exerciseId={selected.exerciseId}
                 family={selected.family}
-                size={34}
+                size={42}
               />
             </span>
-            <span className="eyebrow">LEVEL {selected.tier}</span>
+            <span className="eyebrow">
+              LEVEL {selected.tier} ·{" "}
+              {selected.optional ? "OPTIONAL" : "REQUIRED"}
+            </span>
             <h2>{selected.title}</h2>
             <p>{selected.description}</p>
+            {selected.aids.piano !== "none" && (
+              <p className="headphones-requirement">Headphones required</p>
+            )}
+            {selected.aids.selfCheck && (
+              <p className="aid-description">
+                Self Check · Pitch feedback appears after singing.
+              </p>
+            )}
             <div className="step-stats">
-              <strong>{progress!.completed}/3 passed</strong>
+              <strong className={`medal-text ${progress!.medal}`}>
+                {progress!.medal === "none"
+                  ? "Your first bronze"
+                  : `${progress!.medal} earned`}
+              </strong>
               <span>Best of your latest five: {progress!.best ?? "—"}</span>
             </div>
-            <p className="small">
-              {stepRequirement(selected)} Three different sequences among the
-              latest five.
-            </p>
+            {progress!.medal !== "gold" && (
+              <p className="small">
+                {progress!.towardNext}/{progress!.needed} towards{" "}
+                {progress!.nextMedal}.{" "}
+                {stepRequirement(selected, progress!.nextMedal)}
+              </p>
+            )}
+            {progress!.medal === "gold" && (
+              <p className="small">
+                Gold earned. Come back to keep this skill fresh.
+              </p>
+            )}
             {unlocked ? (
               <button className="primary" onClick={() => onStart(selected)}>
                 {progress!.passed ? "Practise again" : "Start five sequences"}
@@ -288,12 +327,13 @@ export function Trail({
             ) : (
               <p className="locked-explanation">
                 <LockKeyhole size={16} />
-                {selected.family === "support"
-                  ? "Pass the earlier piano levels to unlock this step."
-                  : "Complete the earlier steps without piano to unlock this step."}{" "}
-                Every exercise type is available in free practice.
+                Earn bronze on all required steps in the previous chapters to
+                open this chapter.
               </p>
             )}
+            <button className="text-button" onClick={() => onHistory(selected)}>
+              Scores &amp; measurements <ArrowRight size={16} />
+            </button>
           </section>
         </div>
       )}

@@ -355,3 +355,228 @@
     width: 85px;
   }
 }
+
+/* The path is home. Automatic practice shares its lessons and medals. */
+.unified-shell.app-shell {
+  display: block;
+  min-height: 100dvh;
+}
+.unified-shell .app-main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding-bottom: max(40px, env(safe-area-inset-bottom));
+}
+.unified-shell .mobile-header {
+  display: flex;
+  padding-top: max(18px, env(safe-area-inset-top));
+}
+.path-home-heading {
+  margin: 20px 0 28px;
+}
+.path-home-heading h1 {
+  font-family: "Fraunces Story", Georgia, serif;
+  font-size: clamp(36px, 7vw, 52px);
+  letter-spacing: -1.5px;
+  margin: 8px 0 0;
+}
+.practice-launcher {
+  margin-bottom: 42px;
+}
+.practice-heading h2 {
+  font-size: 23px;
+  margin: 6px 0;
+}
+.practice-heading p {
+  color: var(--muted);
+  margin: 8px 0 20px;
+}
+.practice-duration {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.duration-option {
+  flex: 1;
+  min-height: 46px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: 650;
+}
+.duration-option[aria-pressed="true"] {
+  background: #472e43;
+  border-color: #472e43;
+  color: #fff8ee;
+}
+.no-headphones {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 12px 0;
+}
+.no-headphones input {
+  margin-top: 5px;
+  width: 18px;
+  height: 18px;
+  accent-color: #784b69;
+}
+.no-headphones span {
+  font-weight: 600;
+}
+.no-headphones small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.headphones-requirement {
+  font-size: 13px;
+  margin: 12px 0;
+}
+.practice-launcher > .primary {
+  width: 100%;
+  margin-top: 8px;
+}
+.practice-estimate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  margin: 12px 0;
+}
+.practice-estimate > span:last-child:not(:nth-child(2)) {
+  margin-left: auto;
+}
+.practice-mix {
+  margin-top: 16px;
+}
+.practice-mix ol {
+  padding-left: 20px;
+}
+.practice-mix li {
+  margin: 12px 0;
+}
+.practice-mix li span {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+}
+.unified-shell .trail-heading h2 {
+  font-family: "Fraunces Story", Georgia, serif;
+  font-size: 32px;
+  margin: 6px 0;
+}
+.unified-shell .trail-stop > small {
+  font-size: 10px;
+  letter-spacing: 0.2px;
+}
+.node-badge.medal-bronze {
+  background: #b66b3c;
+  color: #fff;
+}
+.node-badge.medal-silver {
+  background: #64748b;
+  color: #fff;
+}
+.node-badge.medal-gold {
+  background: #f0c35b;
+  color: #482d19;
+}
+.medal-text {
+  text-transform: capitalize;
+}
+.path-gains {
+  padding-block: 10px;
+  border-block: 1px solid var(--line);
+  margin-block: 20px;
+}
+.path-gains p {
+  font-size: 14px;
+  margin: 8px 0;
+}
+.back-to-path {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin: 16px 0 24px;
+  font-size: 14px;
+}
+.unified-shell .step-sheet {
+  max-height: 85dvh;
+  overflow-y: auto;
+}
+@media (min-width: 761px) {
+  .unified-shell .app-main {
+    padding: 18px 36px 64px;
+  }
+  .unified-shell .practice-launcher {
+    max-width: 550px;
+    margin-inline: auto;
+  }
+  .path-home-heading {
+    text-align: center;
+  }
+}
+
+.no-headphones {
+  flex-direction: row;
+  align-items: center;
+}
+.no-headphones input {
+  margin-top: 0;
+  flex: 0 0 18px;
+}
+.unified-shell .practice-heading p {
+  margin: 0 0 16px;
+}
+.unified-shell .practice-launcher {
+  margin-bottom: 28px;
+}
+.unified-shell .trail-heading h2 {
+  font-size: 26px;
+}
+
+.daily-practice-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 20px;
+  margin: 0 0 34px;
+  background: #f8e6d9;
+  border: 1px solid #e8cdbb;
+  border-radius: 22px;
+  color: #482d43;
+  font: inherit;
+  text-align: left;
+}
+.daily-practice-card > span {
+  flex: 1;
+  min-width: 0;
+}
+.daily-practice-card strong {
+  display: block;
+  font-size: 19px;
+  margin-bottom: 5px;
+}
+.daily-practice-card small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.daily-practice-card > svg {
+  flex: 0 0 20px;
+}
+.practice-setup {
+  max-width: 550px;
+  margin-inline: auto;
+}
+.practice-setup .path-home-heading {
+  text-align: left;
+  margin-top: 0;
+}

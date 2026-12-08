@@ -2,7 +2,7 @@
   "title": "Pitch Story — learning redesign",
   "updated": "2026-12-08",
   "baseline": "cad90503063d210cba63700253ea65f3cb91b1b1",
-  "implementationStatus": "specification-ready",
+  "implementationStatus": "first-milestone-implemented",
   "tasks": [
     {
       "id": "R01",
@@ -20,7 +20,7 @@
       "id": "R03",
       "status": "done",
       "title": "Beskriv kerneøvelser, variation og hjælpemidler",
-      "evidence": "learning-redesign.md: proposed 7 exercise types plus Songs; specification complete, features pending"
+      "evidence": "learning-redesign.md: six proposed skill families plus Songs; Self Check is a reusable assessment layer, not a family"
     },
     {
       "id": "R04",
@@ -30,44 +30,49 @@
     },
     {
       "id": "I01",
-      "status": "next",
+      "status": "done",
       "title": "Byg den fælles model for øvelser og fremdrift",
-      "acceptance": "Family, level, aids and versions are explicit; both entry routes credit the same node; retain existing history"
+      "acceptance": "Family, level, aids and versions are explicit; both entry routes credit the same node; retain existing history",
+      "evidence": "Curriculum v2 stores lesson protocol and aids; equivalent legacy results retain bronze; saveAttempt deduplicates task delivery"
     },
     {
       "id": "I02",
-      "status": "todo",
+      "status": "done",
       "title": "Implementér bronze, sølv, guld og kapiteloplåsning",
       "dependsOn": ["I01"],
-      "acceptance": "Repeated distinct evidence, permanent earned medals, next batch opens at required bronze; migration tested"
+      "acceptance": "Repeated distinct evidence, permanent earned medals, next batch opens at required bronze; migration tested",
+      "evidence": "3/4/5 distinct successful attempts earn bronze/silver/gold; all required bronze nodes open the next batch; old earned nodes stay accessible"
     },
     {
       "id": "I03",
-      "status": "todo",
+      "status": "done",
       "title": "Tilpas automatisk træning til 5, 10, 15 eller 20 minutter",
       "dependsOn": ["I02"],
-      "acceptance": "Mix new, improve and review; respect gates and range; stable offline resume and immediate shared credit"
+      "acceptance": "Mix new, improve and review; respect gates and range; stable offline resume and immediate shared credit",
+      "evidence": "5/10/15/20 minute budgets, adaptive 40/40/20 pools, No headphones replacement, persisted task identities and offline resume"
     },
     {
       "id": "I04",
-      "status": "todo",
+      "status": "done",
       "title": "Gør stien til hjem og fjern de overflødige menuer",
       "dependsOn": ["I02", "I03"],
-      "acceptance": "One home, duration/start action, node history and accessible settings; no Today/Exercises/Progress tabs"
+      "acceptance": "One path home with a Daily practice card; a separate screen owns duration, No headphones and Start. Node history and settings remain accessible; no bottom menu",
+      "evidence": "Path home, dedicated practice setup, node-specific metrics/history, earlier results in Settings"
     },
     {
       "id": "I05",
-      "status": "todo",
+      "status": "done",
       "title": "Gør klaver og visuel guide til faste øvelsesegenskaber",
       "dependsOn": ["I01"],
-      "acceptance": "Headphones required label, no piano checkbox, explicit aid-specific credit and no false headset detection claim"
+      "acceptance": "Headphones required label, no piano checkbox, explicit aid-specific credit and no false headset detection claim",
+      "evidence": "Piano/full/hidden/Self Check are lesson properties; 3 Self Check nodes span single notes, intervals and melodies; piano requires only the label"
     },
     {
       "id": "I06",
       "status": "todo",
       "title": "Giv øvelserne forskellige spilformater og progression",
       "dependsOn": ["I01", "I05"],
-      "acceptance": "Refine five existing types, add Return Home and Self Check, preserve continuous flow and shared audio engine; Imagegen art for new path icons"
+      "acceptance": "Refine five existing types and add Return Home; strengthen game presentations and per-phrase Self Check while preserving the shared audio engine; Imagegen art for new path icons"
     },
     {
       "id": "I07",
@@ -78,16 +83,24 @@
     },
     {
       "id": "Q01",
-      "status": "todo",
+      "status": "done",
       "title": "Test scoring, planvalg, historik, offline og lyd",
       "dependsOn": ["I01"],
-      "acceptance": "Automated checks alongside each change; physical iPhone/Bluetooth checks remain separate evidence"
+      "acceptance": "Automated checks alongside each change; physical iPhone/Bluetooth checks remain separate evidence",
+      "evidence": "235 unit tests and 41 browser scenarios, including shared daily credit, chapter unlock, offline resume, safe updates and continuous capture; physical hardware review remains Q03"
+    },
+    {
+      "id": "Q03",
+      "status": "todo",
+      "title": "Review medhør og Bluetooth-synk på fysisk udstyr",
+      "dependsOn": ["I05"],
+      "acceptance": "Review wired and wireless monitoring separately; compare app audio onset against the piano-roll playhead and the recorded pitch trace. Test listening versus capture audio routes, input/output latency, reconnect, calibration persistence and iPhone behavior; record measured evidence and limitations."
     },
     {
       "id": "Q02",
       "status": "todo",
       "title": "Afslut med Taste, Impeccable og visuel oprydning",
-      "dependsOn": ["I04", "I06", "I07", "Q01"],
+      "dependsOn": ["I04", "I06", "I07", "Q01", "Q03"],
       "acceptance": "Final design audit after flow is stable; requested skills currently unavailable, not yet used"
     }
   ]

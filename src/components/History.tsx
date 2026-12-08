@@ -1,3 +1,4 @@
+import { lessonLabel, type SkillStep } from "../core/curriculum";
 import { useState } from "react";
 import { ArrowUpRight, ChartNoAxesCombined, ArrowDownRight } from "./Icons";
 import { variedHistoryKey } from "../core/practice";
@@ -16,9 +17,11 @@ export const fmt = (n: number | null) =>
 export function History({
   history,
   initialExercise = "match",
+  lesson,
 }: {
   history: Attempt[];
   initialExercise?: string;
+  lesson?: SkillStep;
 }) {
   const [exercise, setExercise] = useState(initialExercise),
     [key, setKey] = useState(""),
@@ -71,27 +74,29 @@ export function History({
     <section className="history-page">
       <div className="section-heading">
         <div>
-          <h1>Your progress</h1>
+          <h1>{lesson ? lessonLabel(lesson) : "Your progress"}</h1>
           <p>Scores and measurements over time.</p>
         </div>
       </div>
       <div className="history-controls">
-        <label>
-          Exercise
-          <select
-            value={exercise}
-            onChange={(e) => {
-              setExercise(e.target.value);
-              setKey("");
-            }}
-          >
-            {EXERCISES.map((e) => (
-              <option key={e.id} value={e.id}>
-                {e.title}
-              </option>
-            ))}
-          </select>
-        </label>
+        {!lesson && (
+          <label>
+            Exercise
+            <select
+              value={exercise}
+              onChange={(e) => {
+                setExercise(e.target.value);
+                setKey("");
+              }}
+            >
+              {EXERCISES.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {e.title}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label>
           Sequence
           <select

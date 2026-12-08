@@ -6,6 +6,11 @@ import {
   stepExercise,
   qualifiesForStep,
   CURRICULUM_VERSION,
+  lessonProtocol,
+  lessonLabel,
+  skillProgress,
+  CHAPTERS,
+  chapterUnlocked,
 } from "../core/curriculum";
 import { completedTasks, planCues, planSeconds } from "../core/plans";
 import type { SessionPlan } from "../core/plans";
@@ -33,13 +38,15 @@ export function SessionPlayer({
 }) {
   const [engine] = useState(() => new AudioEngine());
   const [history, setHistory] = useState(() => loadHistory().attempts);
-  const [hidePitch, setHidePitch] = useState(
-    () =>
-      loadHistory().attempts.find(
-        (a) => a.practice?.curriculum?.session === plan.id,
-      )?.visualFeedback === "after",
-  );
-  const [reflect, setReflect] = useState(hidePitch);
+  const legacyHide =
+    plan.version < 3 &&
+    history.some(
+      (a) =>
+        a.practice?.curriculum?.session === plan.id &&
+        a.visualFeedback === "after",
+    );
+  const reflect =
+    legacyHide || plan.tasks.some((t) => stepById(t.step)!.aids.selfCheck);
   const [revealed, setRevealed] = useState(false);
   const [estimate, setEstimate] = useState<number | null>(null);
   const [status, setStatus] = useState<
@@ -66,6 +73,7 @@ export function SessionPlayer({
     (t) => stepExercise(stepById(t.step)!).accompanied,
   );
   const step = stepById(activeTask.step)!;
+  const hidePitch = legacyHide || step.aids.visual === "after";
   const active = status === "running" || status === "loading";
   function pause(message = "") {
     epoch.current++;
@@ -102,7 +110,6 @@ export function SessionPlayer({
       setStatus("done");
       return;
     }
-    if (supported && !monitor.headphones) return;
     const run = ++epoch.current;
     const frameLists = new Map<number, PitchFrame[]>();
     const usedSync = effectiveSync(sync),
@@ -131,7 +138,9 @@ export function SessionPlayer({
             if (run !== epoch.current) return;
             const task = tasks[i],
               s = stepById(task.step)!,
-              ex = stepExercise(s);
+              ex = stepExercise(s),
+              taskHidden = legacyHide || s.aids.visual === "after",
+              curriculumVersion = plan.curriculumVersion ?? 1;
             const existing = loadHistory();
             if (completedTasks(plan, existing.attempts).has(task.id)) return;
             try {
@@ -139,11 +148,11 @@ export function SessionPlayer({
                 id: crypto.randomUUID(),
                 date: new Date().toISOString(),
                 exerciseId: ex.id,
-                key: `${comparisonKey(ex, task.targets, usedMonitor, usedSync)}:skill${CURRICULUM_VERSION}:${s.id}${hidePitch ? ":no-visual" : ""}`,
+                key: `${comparisonKey(ex, task.targets, usedMonitor, usedSync)}:skill${curriculumVersion}:${s.id}${taskHidden ? ":no-visual" : ""}`,
                 notes: sequenceName(task.targets),
                 version: SCORING_VERSION,
                 monitoring: usedMonitor,
-                visualFeedback: hidePitch ? "after" : undefined,
+                visualFeedback: taskHidden ? "after" : undefined,
                 sync: usedSync.enabled ? usedSync : undefined,
                 practice: {
                   mode: "varied",
@@ -152,7 +161,10 @@ export function SessionPlayer({
                   curriculum: {
                     step: s.id,
                     tier: s.tier,
-                    version: CURRICULUM_VERSION,
+                    version: curriculumVersion,
+                    ...(curriculumVersion === CURRICULUM_VERSION
+                      ? { protocol: lessonProtocol(s), aids: { ...s.aids } }
+                      : {}),
                     session: plan.id,
                     task: task.id,
                     source: plan.kind,
@@ -187,7 +199,7 @@ export function SessionPlayer({
   const title =
     plan.kind === "daily"
       ? "Today’s practice"
-      : `${stepById(plan.tasks[0].step)!.title} · level ${stepById(plan.tasks[0].step)!.tier}`;
+      : lessonLabel(stepById(plan.tasks[0].step)!);
   const results = history.filter(
     (a) => a.practice?.curriculum?.session === plan.id,
   );
@@ -196,7 +208,30 @@ export function SessionPlayer({
         results.reduce((sum, a) => sum + a.metrics.score, 0) / results.length,
       )
     : 0;
-  const precision = measuredPrecision(results.map((a) => a.metrics));
+  const precision = measuredPrecision(
+    results
+      .filter(
+        (a) =>
+          legacyHide || stepById(a.practice!.curriculum!.step)?.aids.selfCheck,
+      )
+      .map((a) => a.metrics),
+  );
+  const before = history.filter(
+    (a) => a.practice?.curriculum?.session !== plan.id,
+  );
+  const gains = [
+    ...new Set(results.map((a) => a.practice!.curriculum!.step)),
+  ].flatMap((id) => {
+    const s = stepById(id)!,
+      old = skillProgress(s, before, plan.range),
+      now = skillProgress(s, history, plan.range);
+    return old.medal !== now.medal ? [{ step: s, medal: now.medal }] : [];
+  });
+  const opened = CHAPTERS.filter(
+    (c) =>
+      !chapterUnlocked(c.id, before, plan.range) &&
+      chapterUnlocked(c.id, history, plan.range),
+  );
   const phase = position?.phase;
   const phaseTitle =
     status === "loading"
@@ -284,7 +319,9 @@ export function SessionPlayer({
               {phase === "singing"
                 ? stepExercise(step).accompanied
                   ? "Follow the piano with your voice"
-                  : "Follow the notes with your voice"
+                  : hidePitch
+                    ? "Trust your ears — pitch feedback comes afterwards"
+                    : "Follow the notes with your voice"
                 : phase === "rest"
                   ? "The next reference starts automatically"
                   : "Notes reach the line from the right"}
@@ -297,7 +334,7 @@ export function SessionPlayer({
           >
             <PitchLane
               tall={window.innerWidth < 761 && window.innerHeight > 650}
-              rhythmOnly={hidePitch}
+              rhythmOnly={hidePitch && phase !== "reference"}
               targets={activeTask.targets}
               frames={phase === "singing" || phase === "rest" ? frames : []}
               time={position?.time ?? -2}
@@ -322,8 +359,8 @@ export function SessionPlayer({
           <span className="eyebrow">TRUST YOUR OWN EARS</span>
           <h1>How close were you to the notes?</h1>
           <p>
-            Think about the whole session. Make your assessment before seeing
-            the measurement.
+            Think about the Self Check rounds. Make your assessment before
+            seeing the measurement.
           </p>
           <div
             className="reflection-choices"
@@ -368,6 +405,21 @@ export function SessionPlayer({
             {results.length} attempts saved. Your results also count on the
             path.
           </p>
+          {(gains.length > 0 || opened.length > 0) && (
+            <div className="path-gains" aria-live="polite">
+              {gains.map((g) => (
+                <p key={g.step.id}>
+                  <strong className={`medal-text ${g.medal}`}>{g.medal}</strong>{" "}
+                  earned · {lessonLabel(g.step)}
+                </p>
+              ))}
+              {opened.map((c) => (
+                <p key={c.id}>
+                  <strong>Chapter {c.id + 1} unlocked</strong> · {c.title}
+                </p>
+              ))}
+            </div>
+          )}
           <div className="session-score">
             <strong>{avg}</strong>
             <span>average / 100</span>
@@ -438,12 +490,7 @@ export function SessionPlayer({
             and measurements are saved on your device.
           </p>
           <button className="primary" onClick={onExit}>
-            Back to{" "}
-            {plan.kind === "daily"
-              ? "today"
-              : plan.kind === "path"
-                ? "the path"
-                : "exercises"}
+            Back to the path
           </button>
         </section>
       ) : (
@@ -473,65 +520,22 @@ export function SessionPlayer({
           </div>
           {plan.kind !== "daily" && <p>{stepExercise(step).instruction}</p>}
           {supported && (
-            <label className="headphones-check">
-              <input
-                type="checkbox"
-                checked={monitor.headphones}
-                onChange={(e) => monitor.setHeadphones(e.target.checked)}
-              />{" "}
-              I’m wearing headphones for piano support
-            </label>
+            <p className="headphones-requirement">
+              Headphones required · This session includes piano support.
+            </p>
           )}
-          <button
-            className="primary"
-            onClick={() => void start()}
-            disabled={supported && !monitor.headphones}
-          >
+          {reflect && (
+            <p className="small">
+              Self Check: sing without the live pitch guide, then judge your
+              accuracy before seeing the result.
+            </p>
+          )}
+          <button className="primary" onClick={() => void start()}>
             <Play size={19} fill="currentColor" />
             {done.size || status === "paused"
               ? "Resume session"
               : "Start session"}
           </button>
-          <details className="help-details session-options">
-            <summary>Train your own ear</summary>
-            <label className="practice-choice">
-              <input
-                type="checkbox"
-                checked={hidePitch}
-                disabled={done.size > 0}
-                onChange={(e) => {
-                  setHidePitch(e.target.checked);
-                  if (e.target.checked) setReflect(true);
-                }}
-              />
-              <span>
-                Hide pitch display
-                <small>
-                  See only the rhythm. Use your ears to find the note.
-                </small>
-              </span>
-            </label>
-            <label className="practice-choice">
-              <input
-                type="checkbox"
-                checked={reflect}
-                onChange={(e) => setReflect(e.target.checked)}
-              />
-              <span>
-                Reflect before results
-                <small>
-                  Assess your accuracy after the session, before seeing your
-                  score.
-                </small>
-              </span>
-            </label>
-            {done.size > 0 && (
-              <p className="small muted">
-                The display mode is locked for the rest of this session to keep
-                attempts comparable.
-              </p>
-            )}
-          </details>
           <details className="help-details session-options">
             <summary>Audio and monitoring</summary>
             <MonitoringControls compact />

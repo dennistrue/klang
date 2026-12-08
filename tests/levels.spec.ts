@@ -46,31 +46,27 @@ async function sing(page: Page) {
   await expect(page.locator(".result")).toBeVisible({ timeout: 12000 });
 }
 
-test("new trail gates steps while free practice stays open", async ({
+test("chapter batches open together and optional lessons do not block progress", async ({
   page,
 }) => {
   await page.goto("./#sti");
-  await expect(page.locator(".trail-node")).toHaveCount(18);
-  await page
-    .getByRole("button", {
-      name: "Hold steady, level 1, 0 of 3 passed, locked",
-      exact: true,
-    })
-    .click();
+  await expect(page.locator(".trail-node")).toHaveCount(21);
+  await page.locator("#trin-hold-1 .trail-node").click();
+  await expect(
+    page.getByRole("button", { name: "Start five sequences" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Close step" }).click();
+  await page.locator("#trin-match-2 .trail-node").click();
   await expect(page.getByRole("dialog")).toContainText(
-    "Complete the earlier steps",
+    "Earn bronze on all required steps",
   );
   await expect(
     page.getByRole("button", { name: "Start five sequences" }),
   ).toHaveCount(0);
   await page.getByRole("button", { name: "Close step" }).click();
-  await page.getByRole("link", { name: "Exercises", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Choose A little melody", exact: true })
-    .click();
   await expect(
-    page.getByRole("button", { name: "Start session", exact: true }),
-  ).toBeVisible();
+    page.getByRole("navigation", { name: "Main navigation" }),
+  ).toHaveCount(0);
 });
 
 test("only a fresh passing performance unlocks the next level; retries, reload and offline retain honest progress", async ({
@@ -183,7 +179,7 @@ test("only a fresh passing performance unlocks the next level; retries, reload a
   ).toBeVisible();
   await expect(
     page.getByRole("button", {
-      name: "Match pitch, level 1, 0 of 3 passed",
+      name: "Match pitch · level 1, 0 of 3 towards bronze",
       exact: true,
     }),
   ).toBeVisible();

@@ -102,7 +102,7 @@ test("a five-sequence round works offline, stores distinct histories and starts 
   await expect(page.locator(".lesson-meta")).toContainText("Sequence 1 of 5");
   expect(await history(page)).toHaveLength(5);
   await page.getByRole("button", { name: "Exit exercise" }).click();
-  await page.getByRole("link", { name: "Progress", exact: true }).click();
+  await page.goto("./#udvikling");
   await expect(
     page.getByRole("combobox", { name: "Sequence" }).locator("option"),
   ).toHaveCount(5);

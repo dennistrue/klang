@@ -21,7 +21,7 @@ export function BrandMark({
 }
 export function Brand() {
   return (
-    <a className="brand" href="#traening" aria-label={`${BRAND_NAME} – today`}>
+    <a className="brand" href="#sti" aria-label={`${BRAND_NAME} – your path`}>
       <BrandMark />
       <span className="pitch-story-wordmark" aria-hidden="true">
         Pitch Story

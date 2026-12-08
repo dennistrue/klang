@@ -1,6 +1,11 @@
 # Pitch Story — one path, varied practice
 
-Product specification · 8 December 2026 · proposal, not yet implemented.
+Product specification · updated 8 December 2026.
+
+First implementation milestone: shared lesson/aid protocols, bronze/silver/gold,
+chapter batches, 5/10/15/20 minute automatic practice, No headphones, a unified
+path home and per-node history. Distinct game renderers, Return Home and Songs
+remain planned. Self Check is a reusable assessment layer, not a core family.
 
 This document supersedes the navigation and curriculum proposals in
 `next-direction.md`. The implementation baseline is `cad9050`. Work is tracked
@@ -12,7 +17,9 @@ in [roadmap.md](roadmap.md) and [roadmap.json](roadmap.json). App copy remains E
 completed attempt updates the same lesson, regardless of how it was started.**
 
 - Remove the Today / Path / Exercises / Progress navigation.
-- Keep one winding path with chapters and a prominent **Start practice** action.
+- Keep one winding path with chapters and a compact **Daily practice** card.
+  Tapping the card opens a dedicated setup screen with duration, No headphones
+  and the Start practice button. Keep configuration off the path itself.
 - Offer **5 / 10 / 15 / 20 minutes**, with 10 minutes selected initially.
 - Tapping an available node starts that particular lesson. Older nodes remain
   available for practice. Settings, range test and audio calibration stay behind
@@ -27,15 +34,15 @@ completed attempt updates the same lesson, regardless of how it was started.**
 ### What already exists
 
 The current daily and path sessions already share locally stored attempts and
-curriculum metadata. They are not independent databases. The current problems
-are multiple navigation destinations, different entry rules and a curriculum
-whose chapters are primarily visual groupings.
+curriculum metadata. They are not independent databases. At the audit baseline the problems were multiple navigation destinations,
+different entry rules and chapters that were primarily visual groupings.
+The first implementation milestone now resolves those navigation/gating issues.
 
 The app already has randomized bounded sequences, a continuous session runner,
 recording playback, optional hidden pitch feedback and a post-session
 self-assessment. These are foundations to extend, not reasons to build another
-audio engine. Current supported lessons are incorrectly modeled as a separate
-`support` family; the next model separates skill from assistance.
+audio engine. The implementation separates skill from assistance; old `support-*` IDs remain
+for history compatibility but now belong to match, interval or melody families.
 
 ## Core exercise types
 
@@ -51,12 +58,16 @@ never force the user to extend their selected comfortable vocal range.
 | **Step & Leap**  | Move accurately between two notes, up and down. Both destination pitches matter.                                                     | 1–3 semitones → 4–7 → mixed sizes and faster transitions within the available range.                               | Two connected note platforms, with the transition clearly visible.                                          |
 | **Echo Phrases** | Hear and reproduce a short musical sequence.                                                                                         | 3 → 5 → 8 notes; introduce direction changes, rhythm variation and tempo separately.                               | The existing right-to-left full-screen note lane, with clear phrase boundaries.                             |
 | **Return Home**  | Remember a pitch and sing it again after a delay or an intervening phrase.                                                           | Short silent gap → longer gap → leave the home pitch and return.                                                   | A home marker, a quiet memory interval, then a return target. No hidden live correction leaking the answer. |
-| **Self Check**   | Sing, judge how close the attempt was, then reveal the measurement, listen and retry. This is active singing and self-assessment.    | Single notes → phrases; broad closeness judgment → flat/on-pitch/sharp where that judgment is meaningful.          | A quiet singing screen, a brief prediction, then the pitch trace revealed against the target.               |
 | **Songs**        | Apply several skills to an actual song or recognizable passage. This is a content category using the same singing engine.            | A short phrase → linked phrases → section → whole arrangement; slower practice and reduced support as appropriate. | A song-specific stage with phrase markers and section progress, using the note lane during singing.         |
 
 The first five types refine existing capabilities. Return Home needs an explicit
-memory task. Self Check builds on the current reflection screen but needs a
-defined task and metric. Songs needs an arrangement/phrase data model.
+memory task. Songs needs an arrangement/phrase data model.
+
+**Self Check is an assessment layer across these types.** It can accompany a
+single note, an interval or a phrase. The current implementation includes three
+optional path variants using the existing hidden-pitch and reflection flow.
+It does not add a separate skill family. Richer per-phrase judgment and signed
+flat/sharp measurements remain future refinements.
 
 ### Assistance belongs to the lesson
 
@@ -73,7 +84,10 @@ different presets of the same skill, with separate progress requirements.
 
 Show **“Headphones required”** on piano-supported lessons and before starting a
 session containing them. Remove the piano-support headphone confirmation checkbox
-and the global daily headphone selector. The app must not claim to detect the
+for supported lessons. Automatic practice has a **No headphones** choice before
+starting: it excludes all simultaneous-piano lessons and fills the time budget
+with other unlocked lessons. Duration and this choice persist; they do not enable
+voice monitoring. Selecting No headphones also turns existing monitoring off. The app must not claim to detect the
 headphone route reliably in iPhone Safari. Microphone capture of a speaker's
 reference would not prove the user sang it.
 
@@ -113,9 +127,9 @@ Example progression, not a final content catalog:
 1. **Find your voice**: Match Pitch 1, Hold Steady 1, Clean Start 1, Step & Leap 1;
    optional piano-supported Match Pitch introduction.
 2. **Make it move**: Match Pitch 2, Step & Leap 2, Hold Steady 2, Echo Phrases 1,
-   Self Check 1; optional first song phrase.
+   an optional Self Check version of Step & Leap; optional first song phrase.
 3. **Trust your voice**: Clean Start 2, Echo Phrases 2, Return Home 1,
-   Self Check 2, Step & Leap 3; optional linked song phrases.
+   a Self Check version of Echo Phrases, Step & Leap 3; optional linked song phrases.
 
 The names and node ordering are illustrative. Difficulty must be verified before
 making the new order authoritative. The same illustrated family icon recurs at
@@ -138,9 +152,11 @@ Additional rules:
 - Each qualifying attempt must pass the skill's essential pitch/coverage gates.
   A stable wrong note cannot pass Hold Steady. Strong later notes cannot conceal
   a missed opening in Clean Start or a missed target in a phrase.
-- Start from the current 90% expected voiced coverage floor for bronze; assess
-  stricter coverage and family-specific thresholds with recorded samples before
-  locking silver/gold rules. Expected voiced windows exclude deliberate rests.
+- Use 90% expected voiced coverage for bronze and 95% for silver/gold.
+  Accuracy limits remain 35/25/15 cents by level; Hold Steady also needs
+  stability within 30/20/15 cents, and Clean Start needs onset within the
+  level’s accuracy limit. These remain product thresholds to calibrate on
+  recordings. Expected voiced windows exclude deliberate rests.
 - Use one best earned medal per comparable node protocol. Earned medals do not
   disappear after a bad day; recent performance can still trigger review.
 - Repeating an identical sequence replaces its recent evidence, rather than
@@ -266,6 +282,11 @@ its working rules, not merely remove menus from the existing inconsistent model.
 - Final design pass: Taste and Impeccable if available, then spacing, hierarchy,
   contrast, safe areas and exercise identity. Neither requested skill was found
   in the current session's skill catalogs or filesystem; neither has been used.
+- A separate **Q03 audio review** must compare wired and wireless monitoring,
+  direct app sound versus piano-roll playhead placement, and live pitch timing.
+  Check playback/capture routes separately, latency compensation, reconnects and
+  calibration persistence on a physical iPhone. Automated checks cannot close
+  that task by themselves.
 - Keep the current Imagegen identity. Generate any new path-family illustrations
   with Imagegen when implementing them; do not substitute stock icons for new
   families.

@@ -1,3 +1,4 @@
+import type { LessonAids } from "./curriculum";
 import { makeTargets, noteName } from "./exercises";
 import type { Exercise, Target, VoiceRange } from "./exercises";
 import { ROUND_LENGTH } from "./rounds";
@@ -17,6 +18,8 @@ export type PracticeContext = {
     session: string;
     task: string;
     source: "daily" | "path" | "free";
+    protocol?: string;
+    aids?: LessonAids;
   };
 };
 export const GENERATOR_VERSION = 1;
@@ -47,6 +50,13 @@ export function isPracticeContext(value: unknown): value is PracticeContext {
         typeof p.curriculum.step === "string" &&
         typeof p.curriculum.session === "string" &&
         typeof p.curriculum.task === "string" &&
+        (p.curriculum.protocol === undefined ||
+          typeof p.curriculum.protocol === "string") &&
+        (p.curriculum.aids === undefined ||
+          (!!p.curriculum.aids &&
+            ["none", "throughout"].includes(p.curriculum.aids.piano) &&
+            ["full", "after"].includes(p.curriculum.aids.visual) &&
+            typeof p.curriculum.aids.selfCheck === "boolean")) &&
         Number.isInteger(p.curriculum.tier) &&
         p.curriculum.tier > 0 &&
         Number.isInteger(p.curriculum.version) &&

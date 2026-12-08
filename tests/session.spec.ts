@@ -1,3 +1,7 @@
+import {
+  attempt as fixtureAttempt,
+  passedThrough,
+} from "../src/core/learning.test-helper";
 import { test, expect, type Page } from "@playwright/test";
 import { stepById, stepRound } from "../src/core/curriculum";
 const screens = process.env.KLANG_SCREENSHOTS || "test-results/screens";
@@ -71,45 +75,30 @@ async function sessionMic(page: Page, stepId: string) {
   return targets;
 }
 
-test("today, trail and exercise details fit iPhone screens", async ({
+test("unified path, duration choices and node details fit iPhone screens", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./");
-  await expect(page.getByRole("heading", { name: /Your voice/ })).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
+  await expect(
+    page.getByRole("heading", { name: "Your pitch story." }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "Main navigation" }),
+  ).toHaveCount(0);
+  await expect(page.locator(".trail-node")).toHaveCount(21);
   await page.screenshot({
-    path: `${screens}/01-i-dag.png`,
+    path: `${screens}/01-home.png`,
     animations: "disabled",
   });
-  await page.getByRole("link", { name: "Path", exact: true }).click();
-  await expect(page.locator(".trail-node")).toHaveCount(18);
-  await page.screenshot({
-    path: `${screens}/02-sti.png`,
-    animations: "disabled",
-  });
-  await page
-    .getByRole("button", {
-      name: "Match pitch, level 1, 0 of 3 passed",
-      exact: true,
-    })
-    .click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.locator("#trin-match-1 .trail-node").click();
+  await expect(page.getByRole("dialog")).toContainText("Your first bronze");
   await page.screenshot({
     path: `${screens}/03-trin.png`,
     animations: "disabled",
   });
   await page.getByRole("button", { name: "Close step" }).click();
-  await page.getByRole("link", { name: "Exercises", exact: true }).click();
-  await expect(page.locator(".exercise-option")).toHaveCount(12);
-  await expect(
-    page.getByRole("combobox", { name: "Practice mode" }),
-  ).toHaveCount(0);
-  await page.screenshot({
-    path: `${screens}/04-oevelser.png`,
-    animations: "disabled",
-  });
-  for (const width of [320, 390, 1440]) {
+  for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     expect(
       await page.evaluate(
@@ -119,76 +108,75 @@ test("today, trail and exercise details fit iPhone screens", async ({
   }
 });
 
-test("headphone daily plans include scored piano rounds and piano tiers have their own prerequisites", async ({
+test("No headphones replaces supported rounds and duration choice persists", async ({
   page,
 }) => {
   await page.goto("./");
-  await page
-    .getByRole("checkbox", { name: "Include piano support with headphones" })
-    .check();
-  await expect(page.locator(".daily-skills")).toContainText(
-    "Sing with piano 1",
-  );
-  const plan = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem("klang.daily.v1.55-67.true")!),
-  );
-  expect(
-    plan.tasks.filter((t: any) => t.step === "support-1").length,
-  ).toBeGreaterThanOrEqual(10);
-  await page.getByRole("link", { name: "Path", exact: true }).click();
-  await expect(page.locator(".trail-node").first()).toHaveAccessibleName(
-    "Sing with piano, level 1, 0 of 3 passed",
-  );
-  await page
-    .getByRole("button", {
-      name: "Sing with piano, level 2, 0 of 3 passed, locked",
-      exact: true,
-    })
-    .click();
-  await expect(page.getByRole("dialog")).toContainText(
-    "Pass the earlier piano levels",
-  );
-  await page.getByRole("button", { name: "Close step" }).click();
-  await page.getByRole("link", { name: "Exercises", exact: true }).click();
-  const piano = page.locator(".exercise-group").filter({
-    has: page.getByRole("heading", { name: "With piano", exact: true }),
-  });
-  await expect(piano.locator(".exercise-option")).toHaveCount(4);
-  await expect(piano).toContainText("Level 4 · five scored sequences");
   await expect(
-    page.getByRole("heading", { name: "Free warm-up" }),
+    page.getByRole("checkbox", { name: /No headphones/ }),
+  ).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Daily practice", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Make a little time." }),
   ).toBeVisible();
+  await expect(page.locator(".trail-node")).toHaveCount(0);
+  await expect(
+    page.getByText("Headphones required for the piano rounds."),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "5 min", exact: true }).click();
+  await page.getByRole("checkbox", { name: /No headphones/ }).check();
+  await expect(
+    page.getByText("Headphones required for the piano rounds."),
+  ).toHaveCount(0);
+  const plan = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("pitch-story.daily.v3.55-67.false.5")!),
+  );
+  expect(plan.minutes).toBe(5);
+  expect(plan.headphones).toBe(false);
+  expect(plan.tasks.every((t: any) => !t.step.startsWith("support-"))).toBe(
+    true,
+  );
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "5 min", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("checkbox", { name: /No headphones/ }),
+  ).toBeChecked();
+  await page
+    .getByRole("button", { name: "Start practice", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Start session", exact: true }),
+  ).toBeEnabled();
+  expect(
+    await page.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem("pitch-story.daily.v3.55-67.false.5")!)
+          .id,
+    ),
+  ).toBe(plan.id);
 });
 
-test("piano training without visual cues keeps real scoring, asks for reflection, and unlocks the next piano tier", async ({
+test("Self Check uses single notes, keeps real scoring and earns its own path medal", async ({
   page,
 }) => {
   test.setTimeout(100000);
-  await sessionMic(page, "support-1");
+  await sessionMic(page, "self-match-1");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./#sti");
-  await page
-    .getByRole("button", {
-      name: "Sing with piano, level 1, 0 of 3 passed",
-      exact: true,
-    })
-    .click();
+  await page.locator("#trin-self-match-1 .trail-node").click();
   await page.getByRole("button", { name: "Start five sequences" }).click();
   const start = page.getByRole("button", {
     name: "Start session",
     exact: true,
   });
-  await expect(start).toBeDisabled();
-  await page
-    .getByRole("checkbox", {
-      name: "I’m wearing headphones for piano support",
-    })
-    .check();
-  await page.getByText("Train your own ear", { exact: true }).click();
-  await page.getByRole("checkbox", { name: /^Hide pitch display/ }).check();
+  await expect(start).toBeEnabled();
   await expect(
-    page.getByRole("checkbox", { name: /^Reflect before results/ }),
-  ).toBeChecked();
+    page.getByRole("checkbox", { name: /Hide pitch display/ }),
+  ).toHaveCount(0);
   await start.click();
   await expect(page.locator("[data-phase=singing]")).toBeVisible({
     timeout: 15000,
@@ -228,40 +216,28 @@ test("piano training without visual cues keeps real scoring, asks for reflection
     expect(a.metrics.coverage).toBeGreaterThanOrEqual(0.95);
     expect(a.visualFeedback).toBe("after");
     expect(a.key).toContain(":no-visual");
-    expect(a.exerciseId).toBe("guided-hold");
-    expect(a.practice.curriculum.step).toBe("support-1");
+    expect(a.exerciseId).toBe("match");
+    expect(a.practice.curriculum.step).toBe("self-match-1");
   }
   expect(await page.evaluate(() => (window as any).micCalls)).toBe(1);
   await page
     .getByRole("button", { name: "Back to the path", exact: true })
     .click();
   await expect(
-    page.getByRole("button", {
-      name: "Sing with piano, level 1, 3 of 3 passed",
-      exact: true,
-    }),
-  ).toBeVisible();
+    page.locator("#trin-self-match-1 .trail-node"),
+  ).toHaveAccessibleName(/gold medal/);
+  await expect(page.locator("#trin-match-1 .trail-node")).toHaveAccessibleName(
+    /0 of 3 towards bronze/,
+  );
+  await page.locator("#trin-self-match-1 .trail-node").click();
+  await page.getByRole("button", { name: "Scores & measurements" }).click();
   await expect(
-    page.getByRole("button", {
-      name: "Sing with piano, level 2, 0 of 3 passed",
-      exact: true,
-    }),
-  ).toBeVisible();
+    page.getByRole("combobox", { name: "Exercise", exact: true }),
+  ).toHaveCount(0);
+  await expect(page.locator("tbody tr")).toHaveCount(5);
   await expect(
-    page.getByRole("button", {
-      name: "Hold steady, level 1, 0 of 3 passed, locked",
-      exact: true,
-    }),
-  ).toBeVisible();
-  await page.getByRole("link", { name: "Progress", exact: true }).click();
-  await page
-    .getByRole("combobox", { name: "Exercise", exact: true })
-    .selectOption("guided-hold");
-  await expect(
-    page.locator("select").filter({
-      has: page.locator("option", { hasText: "without pitch display" }),
-    }),
-  ).toHaveCount(1);
+    page.getByRole("combobox", { name: "Sequence", exact: true }),
+  ).toContainText("without pitch display");
 });
 
 test("one start runs five real captures, saves each, shares path credit and replays singing only", async ({
@@ -350,7 +326,7 @@ test("one start runs five real captures, saves each, shares path credit and repl
   await page.goto("./#sti");
   await expect(
     page.getByRole("button", {
-      name: "Match pitch, level 1, 3 of 3 passed",
+      name: /Match pitch · level 1, gold medal/,
       exact: true,
     }),
   ).toBeVisible();
@@ -376,11 +352,7 @@ test("melody, interval and supported screens use the full lane; pause never save
       stepRound(stepById(stepId)!, range, [], () => 0.999999),
     );
     if (id.startsWith("guided"))
-      await page
-        .getByRole("checkbox", {
-          name: "I’m wearing headphones for piano support",
-        })
-        .check();
+      await expect(page.getByText(/Headphones required/)).toBeVisible();
     await page
       .getByRole("button", { name: "Start session", exact: true })
       .click();
@@ -476,4 +448,88 @@ test("continuous session uses capture-route Bluetooth output delay and separate 
     page.getByRole("button", { name: "Resume session", exact: true }),
   ).toBeVisible();
   expect(await page.evaluate(() => (window as any).stops)).toBe(1);
+});
+
+test("daily credit opens the next chapter and the same plan resumes offline", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(40000);
+  await sessionMic(page, "match-1");
+  await page.goto("./");
+  const history = passedThrough(0, 80).filter(
+    (a) => a.practice!.curriculum!.step !== "match-1",
+  );
+  history.push(
+    fixtureAttempt("match-1", "C4", 80),
+    fixtureAttempt("match-1", "D4", 80),
+  );
+  await page.evaluate(
+    (h) => localStorage.setItem("klang.history.v1", JSON.stringify(h)),
+    history,
+  );
+  await page.reload();
+  await page
+    .getByRole("button", { name: "Daily practice", exact: true })
+    .click();
+  await page.getByRole("button", { name: "5 min", exact: true }).click();
+  await page.getByRole("checkbox", { name: /No headphones/ }).check();
+  const plan = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("pitch-story.daily.v3.55-67.false.5")!),
+  );
+  expect(plan.tasks[0].step).toBe("match-1");
+  await page.evaluate(
+    (targets) => {
+      (window as any).targetSequences = targets;
+    },
+    plan.tasks.map((t: any) => t.targets),
+  );
+  await page
+    .getByRole("button", { name: "Start practice", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Start session", exact: true })
+    .click();
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          () => JSON.parse(localStorage.getItem("klang.history.v1")!).length,
+        ),
+      { timeout: 15000 },
+    )
+    .toBe(history.length + 1);
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await page.getByRole("button", { name: "Exit session" }).click();
+  await expect(page.locator("#trin-match-1 .trail-node")).toHaveAccessibleName(
+    /bronze medal/,
+  );
+  await expect(
+    page.locator("#trin-match-2 .trail-node"),
+  ).not.toHaveAccessibleName(/locked/);
+  await page
+    .getByRole("button", { name: "Daily practice", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Continue practice", exact: true }),
+  ).toBeVisible();
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await context.setOffline(true);
+  await page.reload();
+  const resumed = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("pitch-story.daily.v3.55-67.false.5")!),
+  );
+  expect(resumed).toEqual(plan);
+  await page
+    .getByRole("button", { name: "Continue practice", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Resume session", exact: true }),
+  ).toBeVisible();
+  const saved = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("klang.history.v1")!).at(-1),
+  );
+  expect(saved.practice.curriculum.source).toBe("daily");
+  expect(saved.practice.curriculum.task).toBe(plan.tasks[0].id);
 });

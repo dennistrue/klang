@@ -152,7 +152,7 @@ test("an installed app offers a safe update, preserves history and works offline
       page.getByRole("button", { name: "Update app", exact: true }),
     ).toHaveCount(0);
     await expect(
-      page.getByRole("heading", { name: "Make it your own." }),
+      page.getByRole("heading", { name: "Your pitch story." }),
     ).toBeVisible();
     expect(
       await page.evaluate(
@@ -177,7 +177,7 @@ test("an installed app offers a safe update, preserves history and works offline
     await context.setOffline(true);
     await page.reload();
     await expect(
-      page.getByRole("heading", { name: "Make it your own." }),
+      page.getByRole("heading", { name: "Your pitch story." }),
     ).toBeVisible();
     expect(
       await page.evaluate(

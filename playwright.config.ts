@@ -3,6 +3,8 @@ const base = process.env.TEST_BASE_PATH || "/";
 export default defineConfig({
   testDir: "tests",
   fullyParallel: true,
+  // These tests schedule real Web Audio clocks; avoid competing audio workloads in CI.
+  workers: process.env.CI ? 1 : undefined,
   timeout: 30000,
   use: { baseURL: `http://localhost:3000${base}`, trace: "retain-on-failure" },
   projects: [

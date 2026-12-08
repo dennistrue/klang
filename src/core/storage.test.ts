@@ -1,3 +1,4 @@
+import { attempt as lessonAttempt } from "./learning.test-helper";
 import { beforeEach, it, expect, vi } from "vitest";
 import { loadHistory, saveAttempt, loadRange, saveRange } from "./storage";
 import type { Attempt } from "./storage";
@@ -151,4 +152,14 @@ it("preserves old history and validates optional practice context", () => {
     );
     expect(loadHistory().warning).not.toBe("");
   }
+});
+
+it("saving a completed task twice cannot award another result, while a new task can", () => {
+  const a = lessonAttempt();
+  saveAttempt(a);
+  expect(saveAttempt({ ...a, id: "duplicate-delivery" })).toHaveLength(1);
+  const next = structuredClone(a);
+  next.id = "next";
+  next.practice!.curriculum!.task = "next-task";
+  expect(saveAttempt(next)).toHaveLength(2);
 });

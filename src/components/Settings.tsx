@@ -379,6 +379,9 @@ export function Settings({
         >
           <Download size={18} /> Export history
         </button>
+        <p>
+          <a href="#udvikling">All saved results, including earlier versions</a>
+        </p>
         {confirm ? (
           <div
             className="clear-confirm"

@@ -76,6 +76,17 @@ export function saveAttempt(attempt: Attempt): Attempt[] {
     );
   const existing = loadHistory();
   if (existing.warning) throw new Error(existing.warning);
+  const c = attempt.practice?.curriculum;
+  if (
+    existing.attempts.some(
+      (a) =>
+        a.id === attempt.id ||
+        (c &&
+          a.practice?.curriculum?.session === c.session &&
+          a.practice.curriculum.task === c.task),
+    )
+  )
+    return existing.attempts;
   const attempts = [...existing.attempts, attempt];
   try {
     localStorage.setItem(HISTORY_KEY, JSON.stringify(attempts));

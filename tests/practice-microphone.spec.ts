@@ -81,7 +81,7 @@ test("legacy varied lesson URLs keep notes and both history views offline", asyn
     .getByRole("combobox", { name: "Sequence", exact: true })
     .selectOption(saved[0].key);
   await expect(page.locator("tbody tr")).toHaveCount(2);
-  await page.getByRole("link", { name: "Exercises", exact: true }).click();
+  await page.goto("./#oevelser");
   await expect(
     page.getByRole("combobox", { name: "Practice mode", exact: true }),
   ).toHaveCount(0);
@@ -123,7 +123,7 @@ test("microphone check shows actual input and stops automatically, on exit and w
   await expect(
     page.getByRole("button", { name: "Stop microphone test", exact: true }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Exercises", exact: true }).click();
+  await page.goto("./#oevelser");
   await expect(
     page.getByRole("heading", { name: "Make it your own.", exact: true }),
   ).toBeVisible();
