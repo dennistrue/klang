@@ -88,7 +88,7 @@
       "title": "Test scoring, planvalg, historik, offline og lyd",
       "dependsOn": ["I01"],
       "acceptance": "Automated checks alongside each change; physical iPhone/Bluetooth checks remain separate evidence",
-      "evidence": "251 unit tests; browser regression expanded to 50 scenarios. New checks cover all seven game pipelines, hidden-answer markup, interruption and offline resume. Physical review remains Q03."
+      "evidence": "253 unit tests and 51 browser scenarios, including new games, by-ear results, icon sizing and monitoring discoverability. CI gates release; physical review remains Q03."
     },
     {
       "id": "Q03",
@@ -103,6 +103,79 @@
       "title": "Afslut med Taste, Impeccable og visuel oprydning",
       "dependsOn": ["I04", "I06", "I07", "Q01", "Q03"],
       "acceptance": "Final design audit after flow is stable; requested skills currently unavailable, not yet used"
+    },
+    {
+      "id": "F01",
+      "status": "done",
+      "title": "Ret resultatlistens strakte ikoner",
+      "acceptance": "Fixed 28px illustrations; browser geometry assertion."
+    },
+    {
+      "id": "F02",
+      "status": "done",
+      "title": "Fjern egenvurdering efter et helt pas",
+      "acceptance": "Results appear directly. By-ear practice remains; per-recording Detective judgments remain."
+    },
+    {
+      "id": "F03",
+      "status": "done",
+      "title": "Kort pauserne mellem øvelsestyper ned",
+      "acceptance": "6 → 3 seconds, also for resumed plans; trial pause stays 2 seconds."
+    },
+    {
+      "id": "F04",
+      "status": "done",
+      "title": "Gør Audio Monitoring let at finde",
+      "acceptance": "Visible pre-session control plus Settings shortcut; headphone safety retained."
+    },
+    {
+      "id": "Q04",
+      "status": "todo",
+      "title": "Gennemgå rangefinder",
+      "acceptance": "Comfort, octave errors, stable low/high notes, retry, confirmation and onboarding."
+    },
+    {
+      "id": "I08",
+      "status": "todo",
+      "title": "Træn vokaler, stavelser og ord",
+      "acceptance": "Varied vocal prompts with comparable saved conditions; no pronunciation claims."
+    },
+    {
+      "id": "I09",
+      "status": "todo",
+      "title": "Tilføj harmonisk backing på tværs af øvelser",
+      "acceptance": "Chord context for notes, intervals and melodies; separate from piano doubling."
+    },
+    {
+      "id": "I10",
+      "status": "todo",
+      "title": "Undersøg freestyle over backing",
+      "acceptance": "Establish key before judging; separate pitch centering, scale notes and passing notes."
+    },
+    {
+      "id": "I11",
+      "status": "todo",
+      "title": "Giv Piano Roll mere Pitch Story og hit-effekter",
+      "acceptance": "Glow/sparkle, completion pop and restrained miss feedback; no clues in hidden mode."
+    },
+    {
+      "id": "I12",
+      "status": "todo",
+      "title": "Gør Pitch Story levende ved opstart",
+      "acceptance": "Brief playful animation; quick offline launch and reduced-motion support."
+    },
+    {
+      "id": "D01",
+      "status": "done",
+      "title": "Lav PDF med appens skærme til visuelt review",
+      "acceptance": "Actual mobile screens, numbered pages and annotation space; test data labelled.",
+      "evidence": "68 actual mobile captures in a 71-page PDF, with index, bookmarks and annotation space; synthetic input/data labelled."
+    },
+    {
+      "id": "R05",
+      "status": "done",
+      "title": "Vurdér mulighederne i en iOS-app",
+      "acceptance": "ios-options.md: PWA/hybrid/native, audio opportunities and validation needs; stay PWA."
     }
   ]
 }

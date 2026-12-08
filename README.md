@@ -70,7 +70,7 @@ Faste øvelsesbanker findes kun til gamle direkte links. Nye pas randomiseres al
 
 Daily Practice er en automatisk playliste fra den samme sti. Kortet på forsiden åbner valg af 5/10/15/20 minutter og **No headphones**. Planen fordeler omtrent 40 % på nyt indhold i det seneste åbne kapitel, 40 % på bronze/sølv der kan forbedres og 20 % på vedligeholdelse. Tomme puljer omfordeles. Svaghed beregnes fra op til ti nyere sammenlignelige forsøg; mindst tre med 60 % tonedækning kræves. Hvert pas randomiseres og gemmes med stabile opgave-ID'er, så færdige forsøg ikke genoptages eller krediteres dobbelt efter reload. Version 4 bevarer allerede påbegyndte ældre planer. Tidsangivelser er omtrentlige, især når brugeren vurderer og genafspiller i Pitch Detective.
 
-Stien har 42 trin i seks kapitler: de oprindelige 21 samt tre niveauer af hver af syv nye spil. Hvert kapitel åbnes, når alle dets obligatoriske trin har bronze. Klaverstøtte, Hold Your Ground, Harmony Builder og Self Check er valgfrie; No headphones udelukker samtidig klaverstøtte og de to akkompagnerede spil. Hovedtelefonvalg styrer ikke mikrofonruten og aktiverer ikke medhør.
+Stien har 42 trin i seks kapitler: de oprindelige 21 samt tre niveauer af hver af syv nye spil. Hvert kapitel åbnes, når alle dets obligatoriske trin har bronze. Klaverstøtte, Hold Your Ground, Harmony Builder og By ear er valgfrie; No headphones udelukker samtidig klaverstøtte og de to akkompagnerede spil. Hovedtelefonvalg styrer ikke mikrofonruten og aktiverer ikke medhør.
 
 Bronze kræver 3 forskellige vellykkede forløb blandt de seneste 5, sølv 4 og guld 5. Pointgrænserne er 80/90/95; tonedækningen mindst 90/95/95 %. Niveauet stiller også krav til centafvigelse og relevant stabilitet/ansats. Spil kan tilføje en færdighedsregel: fx skal et glid være gennemgående sunget, og Detective kræver korrekt vurdering samt præcis korrektion. Optjente medaljer er permanente. Curriculum v3 bevarer v2-medaljer og adgang til tidligere åbne gamle trin; gamle data opfinder ikke kredit i nye spil. Resultater fra forskellige registre og hjælpeprotokoller holdes adskilt.
 
@@ -86,7 +86,7 @@ Mikrofonruten er aktiv under både reference og sang i et sammenhængende pas. D
 
 ## Træn dit eget øre
 
-Den aktuelle sti har tre faste Self Check-trin (enkelttoner, intervaller og melodier). Pitch Detective vurderer hver frase før korrektionen; første optagelse vises ikke som pitchkurve eller score før valget. Memory og transposition har skjult pitchvisning. Hjælp er en fast egenskab ved trinnet og følger med den gemte protokol.
+Den aktuelle sti har tre faste By ear-trin (tidligere Self Check) (enkelttoner, intervaller og melodier). Egenvurderingen efter et helt pas er fjernet. Pitch Detective vurderer hver optagelse før korrektionen; første optagelse vises ikke som pitchkurve eller score før valget. Memory og transposition har skjult pitchvisning. Hjælp er en fast egenskab ved trinnet og følger med den gemte protokol.
 
 Nedenstående beskriver de fortsat understøttede ældre direkte øvelseslinks og pas:
 

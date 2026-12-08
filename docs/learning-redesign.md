@@ -10,6 +10,8 @@ rules in [games-v1.md](games-v1.md) supersede earlier renderer/Return Home
 proposals below. Songs remains planned. Self Check is a reusable assessment
 layer; Pitch Detective adds a separate judge-and-correct game.
 
+Latest feedback: whole-session self-assessment is removed; its hidden-pitch lessons are now labelled **By ear**. Their existing IDs and protocol fields are retained for history compatibility. Pitch Detective keeps its per-recording judgment. See [feedback-2026-12-08.md](feedback-2026-12-08.md).
+
 This document supersedes the navigation and curriculum proposals in
 `next-direction.md`. The implementation baseline is `cad9050`. Work is tracked
 in [roadmap.md](roadmap.md) and [roadmap.json](roadmap.json). App copy remains English.

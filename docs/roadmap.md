@@ -1,44 +1,48 @@
 # Pitch Story — task board
 
-Updated 8 December 2026. **10 tasks complete; seven games in final validation; 3 later tasks remain.**
+Updated 8 December 2026. **16 complete; 1 in release validation; 9 planned.**
 
-Current specification: [learning-redesign.md](learning-redesign.md).
-Machine-readable status: [roadmap.json](roadmap.json). Codex maintains this list.
+Specifications: [learning-redesign.md](learning-redesign.md), [games-v1.md](games-v1.md) and [latest feedback](feedback-2026-12-08.md). Machine-readable status: [roadmap.json](roadmap.json). Codex maintains this list.
+
+[Review PDF: 68 actual screens](review/pitch-story-screens-2026-12-08.pdf). [iOS options](ios-options.md).
+
+## In progress
+
+- [ ] **I06** Syv nye spilformater med hver sin progression.
+
+## Planned
+
+- [ ] **I07** Byg Songs fra små fraser til sammenhængende sang.
+- [ ] **Q03** Review medhør og Bluetooth-synk på fysisk udstyr.
+- [ ] **Q02** Afslut med Taste, Impeccable og visuel oprydning.
+- [ ] **Q04** Gennemgå rangefinder.
+- [ ] **I08** Træn vokaler, stavelser og ord.
+- [ ] **I09** Tilføj harmonisk backing på tværs af øvelser.
+- [ ] **I10** Undersøg freestyle over backing.
+- [ ] **I11** Giv Piano Roll mere Pitch Story og hit-effekter.
+- [ ] **I12** Gør Pitch Story levende ved opstart.
 
 ## Completed
 
-- [x] **R01** Audit current behavior and research Duolingo/Melodics.
-- [x] **R02** Capture actual game screens and check Pitch Story identity.
-- [x] **R03** Specify exercise families, variation, difficulty and aid presets.
-- [x] **R04** Define medal thresholds, chapter gates and automatic practice rules.
-- [x] **I01** Shared versioned exercise/progress model; preserve historical data.
-- [x] **I02** Bronze/silver/gold, chapter batches and tested legacy migration.
-- [x] **I03** Automatic 5/10/15/20 minute plans, variation and stable resume.
-- [x] **I04** Path home with a Daily practice card; dedicated choices screen; node history.
-- [x] **I05** Per-lesson aids, cross-exercise Self Check, headphone labels and No headphones replacement.
-- [x] **Q01** Automated scoring/planning/history/offline/audio regression for this milestone.
-
-## In progress and remaining
-
-- [ ] **I06** Seven implemented game formats × 3 levels, Imagegen art and 42-step path; final release validation. See [games-v1.md](games-v1.md).
-- [ ] **I07** Songs: concept → phrase → linked sections.
-- [ ] **Q03** Review wired/wireless monitoring and Bluetooth sync on physical equipment: app audio vs piano-roll playhead vs captured pitch; listening/capture routes, reconnects and saved calibration.
-- [ ] **Q02** Taste/Impeccable review and final visual cleanup after the flow is stable.
-
-Self Check is an assessment layer, not a separate exercise family. It currently
-has optional single-note, interval and melody nodes. Piano assistance remains a
-lesson property. Daily setup's No headphones choice replaces supported lessons;
-it never enables monitoring and turns existing monitoring off when selected.
+- [x] **R01** Undersøg nuværende flow, Duolingo og Melodics.
+- [x] **R02** Vis de faktiske game screens og kontrollér identiteten.
+- [x] **R03** Beskriv kerneøvelser, variation og hjælpemidler.
+- [x] **R04** Foreslå medaljer, kapitler og automatisk træning.
+- [x] **I01** Byg den fælles model for øvelser og fremdrift.
+- [x] **I02** Implementér bronze, sølv, guld og kapiteloplåsning.
+- [x] **I03** Tilpas automatisk træning til 5, 10, 15 eller 20 minutter.
+- [x] **I04** Gør stien til hjem og fjern de overflødige menuer.
+- [x] **I05** Gør klaver og visuel guide til faste øvelsesegenskaber.
+- [x] **Q01** Test scoring, planvalg, historik, offline og lyd.
+- [x] **F01** Ret resultatlistens strakte ikoner.
+- [x] **F02** Fjern egenvurdering efter et helt pas.
+- [x] **F03** Kort pauserne mellem øvelsestyper ned.
+- [x] **F04** Gør Audio Monitoring let at finde.
+- [x] **D01** Lav PDF med appens skærme til visuelt review.
+- [x] **R05** Vurdér mulighederne i en iOS-app.
 
 ## Validation
 
-The milestone has 251 unit tests and 50 browser scenarios. New checks cover medal
-boundaries, windowed distinct evidence, duplicate delivery, chapter gates,
-legacy migration, duration budgets, assistance isolation, shared daily credit,
-offline resume and PWA updates. Browser audio checks use synthetic microphone
-input; they do not establish physical iPhone/Bluetooth performance. Q03 remains
-open until that evidence is collected.
+253 unit tests and 51 browser scenarios cover detection, scoring, generated game challenges, shared path credit, migration, interruptions, offline resume, update safety, hidden feedback, summary icon geometry and monitoring discoverability. The release is gated on the complete CI run. Synthetic microphone input does not establish physical iPhone or Bluetooth performance; Q03 remains separate.
 
-Taste and Impeccable are not available in the current environment. Recheck before
-Q02; neither review has been claimed. Keep the existing Imagegen identity when
-building the later game formats and generate any new path art with Imagegen.
+Taste and Impeccable are unavailable in the current skill catalog. Manual mobile review has been performed; their final audits have not been claimed.
