@@ -102,7 +102,7 @@ export const planCues = (tasks: SessionTask[]) =>
   tasks.map((t) => ({
     targets: t.targets,
     accompanied: stepExercise(stepById(t.step)!).accompanied,
-    restAfter: t.restAfter,
+    restAfter: Math.min(t.restAfter, 3),
     ...(t.game
       ? {
           referenceTargets: t.game.reference,
@@ -124,7 +124,7 @@ export const planSeconds = (tasks: SessionTask[]) =>
           // and a new batch lead-in in place of the ordinary inter-round rest.
           sessionTimeline(planCues([t]))[0].next +
           14 +
-          (i < tasks.length - 1 ? SESSION_LEAD - t.restAfter : 0)
+          (i < tasks.length - 1 ? SESSION_LEAD - Math.min(t.restAfter, 3) : 0)
         : 0),
     0,
   );
@@ -177,7 +177,7 @@ function addBlock(
       ...(trial.game ? { game: trial.game } : {}),
       reason,
       purpose,
-      restAfter: i === 4 ? 6 : 2,
+      restAfter: i === 4 ? 3 : 2,
     });
   }
 }
@@ -380,7 +380,7 @@ function validPlan(
         !step ||
         typeof t.id !== "string" ||
         typeof t.reason !== "string" ||
-        ![2, 6].includes(t.restAfter) ||
+        ![2, 3, 6].includes(t.restAfter) ||
         !Array.isArray(t.targets)
       )
         return false;

@@ -137,6 +137,16 @@ export function Settings({
         </span>
         <span className="range-test-entry-action">Start test</span>
       </a>
+      <button
+        className="secondary"
+        onClick={() =>
+          document
+            .getElementById("voice-monitoring-settings")
+            ?.scrollIntoView({ behavior: "smooth", block: "start" })
+        }
+      >
+        Voice monitoring · Hear yourself in headphones
+      </button>
       <section className="settings-card">
         <h2>Your vocal range</h2>
         <p>
@@ -298,7 +308,7 @@ export function Settings({
         </div>
         <MicrophoneGuide />
       </section>
-      <section className="settings-card">
+      <section className="settings-card" id="voice-monitoring-settings">
         <MonitoringControls />
       </section>
       <section className="settings-card">

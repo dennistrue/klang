@@ -6,8 +6,8 @@ import { test, expect, type Page } from "@playwright/test";
 import { stepById, stepRound } from "../src/core/curriculum";
 const screens = process.env.KLANG_SCREENSHOTS || "test-results/screens";
 const range = { low: 55, high: 67 };
-async function sessionMic(page: Page, stepId: string) {
-  const targets = stepRound(stepById(stepId)!, range, [], () => 0.999999);
+async function sessionMic(page: Page, stepId: string, recent: string[] = []) {
+  const targets = stepRound(stepById(stepId)!, range, recent, () => 0.999999);
   await page.addInitScript(
     ({ targets }) => {
       Math.random = () => 0.999999;
@@ -160,11 +160,18 @@ test("No headphones replaces supported rounds and duration choice persists", asy
   ).toBe(plan.id);
 });
 
-test("Self Check uses single notes, keeps real scoring and earns its own path medal", async ({
+test("By-ear practice shows results directly, keeps real scoring and earns its own path medal", async ({
   page,
 }) => {
   test.setTimeout(100000);
-  await sessionMic(page, "self-match-1");
+  await sessionMic(
+    page,
+    "self-match-1",
+    passedThrough(0)
+      .filter((a) => a.exerciseId === "match")
+      .slice(-20)
+      .map((a) => a.notes),
+  );
   await page.addInitScript(
     (h) => localStorage.setItem("klang.history.v1", JSON.stringify(h)),
     passedThrough(0),
@@ -193,24 +200,22 @@ test("Self Check uses single notes, keeps real scoring and earns its own path me
   ).toHaveCount(0);
   await expect(page.locator(".pitch-lane.on-pitch")).toHaveCount(0);
   await page.screenshot({ path: `${screens}/12-uden-pitchvisning.png` });
+  await expect(page.getByRole("heading", { name: "Nicely sung." })).toBeVisible(
+    { timeout: 75000 },
+  );
   await expect(
     page.getByRole("heading", { name: "How close were you to the notes?" }),
-  ).toBeVisible({ timeout: 75000 });
-  await expect(page.locator(".session-score, .session-results")).toHaveCount(0);
+  ).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "See my result", exact: true }),
-  ).toBeDisabled();
-  await page.getByRole("button", { name: "Very close", exact: true }).click();
-  await page.screenshot({ path: `${screens}/13-egen-vurdering.png` });
-  await page
-    .getByRole("button", { name: "See my result", exact: true })
-    .click();
+    page.locator(".session-results > div > [data-art-source]").first(),
+  ).toHaveCSS("width", "28px");
   await expect(
-    page.getByRole("heading", { name: "Nicely sung." }),
-  ).toBeVisible();
-  await expect(page.locator(".reflection-result")).toContainText(
-    "Measured accuracy: Very close",
-  );
+    page.locator(".session-results > div > [data-art-source]").first(),
+  ).toHaveCSS("height", "28px");
+  await page.screenshot({
+    path: `${screens}/by-ear-result.png`,
+    animations: "disabled",
+  });
   const history = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("klang.history.v1")!).filter(
       (a: any) => a.practice?.curriculum?.step === "self-match-1",
@@ -355,7 +360,7 @@ test("melody, interval and supported screens use the full lane; pause never save
       (targets) => {
         (window as any).targetSequences = targets;
       },
-      stepRound(stepById(stepId)!, range, [], () => 0.999999),
+      stepRound(stepById(stepId)!, range, recent, () => 0.999999),
     );
     if (id.startsWith("guided"))
       await expect(page.getByText(/Headphones required/)).toBeVisible();
@@ -538,4 +543,35 @@ test("daily credit opens the next chapter and the same plan resumes offline", as
   );
   expect(saved.practice.curriculum.source).toBe("daily");
   expect(saved.practice.curriculum.task).toBe(plan.tasks[0].id);
+});
+
+test("voice monitoring is discoverable before practice and from the Settings shortcut", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./#pas/free/match");
+  const entry = page.getByText("Voice monitoring · Off", { exact: true });
+  await expect(entry).toBeVisible();
+  await entry.click();
+  const toggle = page.getByRole("button", {
+    name: "Voice monitoring",
+    exact: true,
+  });
+  await expect(toggle).toBeDisabled();
+  await page.getByRole("checkbox", { name: "I’m wearing headphones" }).check();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByText("Voice monitoring · On", { exact: true }),
+  ).toBeVisible();
+  await page.goto("./#indstillinger");
+  await page
+    .getByRole("button", {
+      name: "Voice monitoring · Hear yourself in headphones",
+      exact: true,
+    })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Hear your own voice" }),
+  ).toBeInViewport();
 });

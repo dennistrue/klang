@@ -240,3 +240,10 @@ it("includes both Detective takes and the next batch lead in daily duration", ()
   expect(planSeconds([detective])).toBeCloseTo(first * 2 + 14);
   expect(planSeconds([detective, next])).toBeCloseTo(first * 2 + 14 + second);
 });
+
+it("uses a three-second block pause, including when resuming an old six-second plan", () => {
+  const tasks = makeStepPlan(stepById("match-1")!, range, []).tasks.slice(0, 2);
+  tasks[0].restAfter = 6;
+  const timeline = sessionTimeline(planCues(tasks));
+  expect(timeline[1].reference - timeline[0].end).toBe(3);
+});

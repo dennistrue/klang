@@ -215,7 +215,7 @@ export function Trail({
                 {s.aids.piano !== "none"
                   ? "Piano · Optional"
                   : s.aids.selfCheck
-                    ? "Self Check · Optional"
+                    ? "By ear · Optional"
                     : s.format
                       ? "New game · Required"
                       : "Required"}
@@ -240,7 +240,7 @@ export function Trail({
         </p>
         <p>
           Bronze on every required step opens the whole next chapter. Piano and
-          Self Check steps are optional. Earned medals stay earned. Automatic
+          By-ear steps are optional. Earned medals stay earned. Automatic
           practice and lessons started here count equally.
         </p>
         <p>
@@ -305,7 +305,7 @@ export function Trail({
             )}
             {selected.aids.selfCheck && (
               <p className="aid-description">
-                Self Check · Pitch feedback appears after singing.
+                By ear · Pitch feedback appears after singing.
               </p>
             )}
             <div className="step-stats">

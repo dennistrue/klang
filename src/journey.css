@@ -669,7 +669,7 @@ h3 {
   border-bottom: 1px solid var(--line);
   font-size: 14px;
 }
-.session-results > div > span {
+.session-results > div > .session-result-copy {
   flex: 1;
   min-width: 0;
   display: grid;
@@ -917,4 +917,18 @@ h3 {
   border-block: 1px solid var(--line);
   padding: 12px 0;
   margin: 12px 0 24px;
+}
+
+.session-results > div > [data-art-source] {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  background-repeat: no-repeat;
+}
+.session-options > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14px;
 }

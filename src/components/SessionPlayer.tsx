@@ -25,7 +25,6 @@ import { useMonitoring } from "../hooks/useMonitoring";
 import { MonitoringControls } from "./MonitoringControls";
 import { PitchLane } from "./PitchLane";
 import { SkillIcon, skillColors, skillLaneColors } from "./SkillIcon";
-import { measuredPrecision, PRECISION_BANDS } from "../core/reflection";
 import { scoreGame, GAME_INFO } from "../core/games";
 import type { PitchJudgment } from "../core/games";
 import {
@@ -54,10 +53,6 @@ export function SessionPlayer({
         a.practice?.curriculum?.session === plan.id &&
         a.visualFeedback === "after",
     );
-  const reflect =
-    legacyHide || plan.tasks.some((t) => stepById(t.step)!.aids.selfCheck);
-  const [revealed, setRevealed] = useState(false);
-  const [estimate, setEstimate] = useState<number | null>(null);
   const [status, setStatus] = useState<
     "ready" | "loading" | "running" | "judging" | "paused" | "done"
   >(() =>
@@ -323,14 +318,6 @@ export function SessionPlayer({
         results.reduce((sum, a) => sum + a.metrics.score, 0) / results.length,
       )
     : 0;
-  const precision = measuredPrecision(
-    results
-      .filter(
-        (a) =>
-          legacyHide || stepById(a.practice!.curriculum!.step)?.aids.selfCheck,
-      )
-      .map((a) => a.metrics),
-  );
   const before = history.filter(
     (a) => a.practice?.curriculum?.session !== plan.id,
   );
@@ -497,47 +484,6 @@ export function SessionPlayer({
           onRepair={repair}
           onRetry={() => void start()}
         />
-      ) : status === "done" && reflect && !revealed ? (
-        <section className="session-summary page-enter reflection-screen">
-          <span className="eyebrow">TRUST YOUR OWN EARS</span>
-          <h1>How close were you to the notes?</h1>
-          <p>
-            Think about the Self Check rounds. Make your assessment before
-            seeing the measurement.
-          </p>
-          <div
-            className="reflection-choices"
-            role="group"
-            aria-label="Your assessment of accuracy"
-          >
-            {PRECISION_BANDS.map((label, i) => (
-              <button
-                key={label}
-                className="secondary"
-                aria-pressed={estimate === i}
-                onClick={() => setEstimate(i)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <button
-            className="primary"
-            disabled={estimate === null}
-            onClick={() => setRevealed(true)}
-          >
-            See my result
-          </button>
-          <button
-            className="text-button"
-            onClick={() => {
-              setEstimate(null);
-              setRevealed(true);
-            }}
-          >
-            I’m not sure — show my result
-          </button>
-        </section>
       ) : status === "done" ? (
         <section className="session-summary page-enter">
           <span className="completion-seal">
@@ -567,32 +513,6 @@ export function SessionPlayer({
             <strong>{avg}</strong>
             <span>average / 100</span>
           </div>
-          {reflect && revealed && (
-            <div className="reflection-result">
-              <p>
-                Your assessment:{" "}
-                <strong>
-                  {estimate === null ? "Not sure" : PRECISION_BANDS[estimate]}
-                </strong>
-              </p>
-              <p>
-                {precision ? (
-                  <>
-                    Measured accuracy:{" "}
-                    <strong>{PRECISION_BANDS[precision.band]}</strong> ·{" "}
-                    {Math.round(precision.cents)} cents on average.
-                  </>
-                ) : (
-                  "Too little voice was measured to compare your assessment with your accuracy."
-                )}
-              </p>
-              <p className="small muted">
-                Very close: at most 25 cents. Fairly close: at most 75 cents.
-                Your assessment does not change your singing score. Listen to
-                your recordings below.
-              </p>
-            </div>
-          )}
           <div className="session-results">
             {results.map((a, i) => {
               const s = stepById(a.practice!.curriculum!.step)!;
@@ -604,7 +524,7 @@ export function SessionPlayer({
                     exerciseId={s.exerciseId}
                     size={28}
                   />
-                  <span>
+                  <span className="session-result-copy">
                     <strong>
                       {s.title} {s.tier}
                     </strong>
@@ -677,26 +597,24 @@ export function SessionPlayer({
               Headphones required · This session includes piano support.
             </p>
           )}
-          {reflect && (
-            <p className="small">
-              Self Check: sing without the live pitch guide, then judge your
-              accuracy before seeing the result.
-            </p>
-          )}
-          <button className="primary" onClick={() => void start()}>
-            <Play size={19} fill="currentColor" />
-            {done.size || status === "paused"
-              ? "Resume session"
-              : "Start session"}
-          </button>
           <details className="help-details session-options">
-            <summary>Audio and monitoring</summary>
+            <summary>
+              <Volume2 size={17} /> Voice monitoring ·{" "}
+              {monitor.enabled ? "On" : "Off"}
+            </summary>
             <MonitoringControls compact />
             <p className="small">
               Bluetooth? Adjust <a href="#synk">audio sync in Settings</a>{" "}
               before the session. Wireless monitoring may still sound delayed.
             </p>
           </details>
+          <button className="primary" onClick={() => void start()}>
+            <Play size={19} fill="currentColor" />
+            {done.size || status === "paused"
+              ? "Resume session"
+              : "Start session"}
+          </button>
+
           <button className="text-button" onClick={onExit}>
             <ArrowLeft size={16} /> Back
           </button>

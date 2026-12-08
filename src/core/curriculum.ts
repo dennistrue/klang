@@ -222,7 +222,7 @@ export const LEGACY_STEPS: SkillStep[] = OLD_CHAPTERS.flatMap((chapter) => {
       id: `self-${base.id}`,
       chapter: chapter.id,
       optional: true,
-      description: `${base.description} Sing without a pitch guide, then judge your accuracy before the result.`,
+      description: `${base.description} Sing without a pitch guide. Review your measurements after singing.`,
       aids: { piano: "none", visual: "after", selfCheck: true } as LessonAids,
     },
   ];
@@ -328,7 +328,7 @@ export const SKILL_STEPS: SkillStep[] = ordered.flatMap((ids, chapter) =>
   }),
 );
 export const lessonLabel = (s: SkillStep) =>
-  `${s.title} · level ${s.tier}${s.aids.piano !== "none" ? " · Piano" : ""}${s.aids.selfCheck ? " · Self Check" : ""}`;
+  `${s.title} · level ${s.tier}${s.aids.piano !== "none" ? " · Piano" : ""}${s.aids.selfCheck ? " · By ear" : ""}`;
 export const lessonProtocol = (s: SkillStep) =>
   `lesson1:${s.id}:${s.tier}:${stepExercise(s).seconds}:${!!s.central}:${s.aids.piano}:${s.aids.visual}:${s.aids.selfCheck}:g${GENERATOR_VERSION}:s${SCORING_VERSION}${s.format ? `:game1:${s.format}` : ""}`;
 export function stepById(id: string) {
