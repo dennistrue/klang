@@ -1,0 +1,94 @@
+{
+  "title": "Pitch Story — learning redesign",
+  "updated": "2026-12-08",
+  "baseline": "cad90503063d210cba63700253ea65f3cb91b1b1",
+  "implementationStatus": "specification-ready",
+  "tasks": [
+    {
+      "id": "R01",
+      "status": "done",
+      "title": "Undersøg nuværende flow, Duolingo og Melodics",
+      "evidence": "learning-redesign.md: current behavior and linked official sources"
+    },
+    {
+      "id": "R02",
+      "status": "done",
+      "title": "Vis de faktiske game screens og kontrollér identiteten",
+      "evidence": "Fresh 390 × 844 captures; 3 relevant browser tests passed"
+    },
+    {
+      "id": "R03",
+      "status": "done",
+      "title": "Beskriv kerneøvelser, variation og hjælpemidler",
+      "evidence": "learning-redesign.md: proposed 7 exercise types plus Songs; specification complete, features pending"
+    },
+    {
+      "id": "R04",
+      "status": "done",
+      "title": "Foreslå medaljer, kapitler og automatisk træning",
+      "evidence": "learning-redesign.md: proposed thresholds, chapter gates and 40/40/20 selection; implementation pending"
+    },
+    {
+      "id": "I01",
+      "status": "next",
+      "title": "Byg den fælles model for øvelser og fremdrift",
+      "acceptance": "Family, level, aids and versions are explicit; both entry routes credit the same node; retain existing history"
+    },
+    {
+      "id": "I02",
+      "status": "todo",
+      "title": "Implementér bronze, sølv, guld og kapiteloplåsning",
+      "dependsOn": ["I01"],
+      "acceptance": "Repeated distinct evidence, permanent earned medals, next batch opens at required bronze; migration tested"
+    },
+    {
+      "id": "I03",
+      "status": "todo",
+      "title": "Tilpas automatisk træning til 5, 10, 15 eller 20 minutter",
+      "dependsOn": ["I02"],
+      "acceptance": "Mix new, improve and review; respect gates and range; stable offline resume and immediate shared credit"
+    },
+    {
+      "id": "I04",
+      "status": "todo",
+      "title": "Gør stien til hjem og fjern de overflødige menuer",
+      "dependsOn": ["I02", "I03"],
+      "acceptance": "One home, duration/start action, node history and accessible settings; no Today/Exercises/Progress tabs"
+    },
+    {
+      "id": "I05",
+      "status": "todo",
+      "title": "Gør klaver og visuel guide til faste øvelsesegenskaber",
+      "dependsOn": ["I01"],
+      "acceptance": "Headphones required label, no piano checkbox, explicit aid-specific credit and no false headset detection claim"
+    },
+    {
+      "id": "I06",
+      "status": "todo",
+      "title": "Giv øvelserne forskellige spilformater og progression",
+      "dependsOn": ["I01", "I05"],
+      "acceptance": "Refine five existing types, add Return Home and Self Check, preserve continuous flow and shared audio engine; Imagegen art for new path icons"
+    },
+    {
+      "id": "I07",
+      "status": "todo",
+      "title": "Byg Songs fra små fraser til sammenhængende sang",
+      "dependsOn": ["I06"],
+      "acceptance": "Two sourced original/public-domain arrangements, concept-linked phrases, loops and section progression"
+    },
+    {
+      "id": "Q01",
+      "status": "todo",
+      "title": "Test scoring, planvalg, historik, offline og lyd",
+      "dependsOn": ["I01"],
+      "acceptance": "Automated checks alongside each change; physical iPhone/Bluetooth checks remain separate evidence"
+    },
+    {
+      "id": "Q02",
+      "status": "todo",
+      "title": "Afslut med Taste, Impeccable og visuel oprydning",
+      "dependsOn": ["I04", "I06", "I07", "Q01"],
+      "acceptance": "Final design audit after flow is stable; requested skills currently unavailable, not yet used"
+    }
+  ]
+}

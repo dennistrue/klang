@@ -1,5 +1,10 @@
 # Klang — dagens træning, læringssti og sammenhængende sang
 
+> Arkiveret brief. Den aktuelle retning og opgavestatus fra 8. december 2026 findes i
+> [learning-redesign.md](learning-redesign.md) og [roadmap.md](roadmap.md).
+> Beskrivelserne af, hvad der endnu ikke er implementeret nedenfor, gælder kun
+> tidspunktet for dette oprindelige brief.
+
 Arbejdsbrief fra brugerens feedback, 7. december 2026. Dette er et forslag til næste version; daglig tilpasning og det nye træningsflow er ikke implementeret i produktionsappen endnu.
 
 ## Det brugeren beder om

@@ -2,7 +2,9 @@
 
 A playful singing practice PWA with an English interface, an original note-explorer identity and Imagegen artwork throughout its learning path. The app keeps the same GitHub Pages address and local history. See the [design system](DESIGN.md) and [artwork provenance](docs/pitch-story-artwork.md).
 
-En dansk PWA til intonationstræning i sang. Dagens adaptive træning på cirka ti minutter, en læringssti med 18 trin og tilbagevendende færdigheder på stigende niveauer, fri træning, registertest, valgfrit medhør, Bluetooth-kalibrering og lokal historik. Ét tryk starter et sammenhængende lyt/syng-pas. Ingen konto, backend eller analysetjenester. Optagelser kan genafspilles lokalt efter passet og gemmes kun midlertidigt i hukommelsen.
+Current product work: [exercise and learning-flow specification](docs/learning-redesign.md) and the [maintained task board](docs/roadmap.md). These describe the next iteration; completed research is distinguished from features that have shipped.
+
+En PWA med engelsk brugerflade til intonationstræning i sang. Dagens adaptive træning på cirka ti minutter, en læringssti med 18 trin og tilbagevendende færdigheder på stigende niveauer, fri træning, registertest, valgfrit medhør, Bluetooth-kalibrering og lokal historik. Ét tryk starter et sammenhængende lyt/syng-pas. Ingen konto, backend eller analysetjenester. Optagelser kan genafspilles lokalt efter passet og gemmes kun midlertidigt i hukommelsen.
 
 ## Kør lokalt
 
@@ -26,7 +28,7 @@ Versioner fra før denne rettelse havde ingen opdateringsknap. Ved første opgra
 
 ## Visuel retning
 
-Se [DESIGN.md](DESIGN.md). Mørk indigo, lavendel til handlinger og en fast farve/ikonfamilie pr. færdighed. Fire navigationer: I dag, Sti, Øvelser og Udvikling. Indstillinger åbnes via registerknappen på telefonen. Spillet bruger hele skærmen og samme tonebane under reference og sang. Demoen og det synlige valg mellem faste/nye forløb er fjernet. Den aktuelle palette og de nye skærme ligger i `src/journey.css`.
+Se [DESIGN.md](DESIGN.md). Pitch Story bruger en illustreret læringssti, varme lyse flader, mørk blommefarve under sang og abrikosfarvede handlinger. Imagegen-illustrationer giver færdighederne hver sin identitet. Den aktuelle version har fire navigationer: Today, Path, Exercises og Progress; deres planlagte samling er beskrevet i den nye specifikation. Spillet bruger hele skærmen og samme tonebane under reference og sang. Demoen og det synlige valg mellem faste/nye forløb er fjernet. Den aktuelle identitet ligger i `src/story.css`, oven på de eksisterende layoutstile.
 
 ## Arkitektur
 
