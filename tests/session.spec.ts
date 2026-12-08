@@ -360,7 +360,7 @@ test("melody, interval and supported screens use the full lane; pause never save
       (targets) => {
         (window as any).targetSequences = targets;
       },
-      stepRound(stepById(stepId)!, range, recent, () => 0.999999),
+      stepRound(stepById(stepId)!, range, [], () => 0.999999),
     );
     if (id.startsWith("guided"))
       await expect(page.getByText(/Headphones required/)).toBeVisible();
