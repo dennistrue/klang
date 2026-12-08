@@ -15,7 +15,7 @@ import type { SkillStep } from "./curriculum";
 import type { Target, VoiceRange } from "./exercises";
 import type { Attempt } from "./storage";
 import { sequenceName } from "./practice";
-import { sessionTimeline } from "./session";
+import { sessionTimeline, SESSION_LEAD } from "./session";
 import { makeGameRound, validGameTrial } from "./games";
 import type { GameChallenge } from "./games";
 
@@ -117,8 +117,15 @@ export const planCues = (tasks: SessionTask[]) =>
 export const planSeconds = (tasks: SessionTask[]) =>
   (sessionTimeline(planCues(tasks)).at(-1)?.next || 0) +
   tasks.reduce(
-    (n, t) =>
-      n + (t.game?.format === "detective" ? t.game.responseSeconds + 14 : 0),
+    (n, t, i) =>
+      n +
+      (t.game?.format === "detective"
+        ? // A full second reference/capture, an estimated 14s listening/judgment,
+          // and a new batch lead-in in place of the ordinary inter-round rest.
+          sessionTimeline(planCues([t]))[0].next +
+          14 +
+          (i < tasks.length - 1 ? SESSION_LEAD - t.restAfter : 0)
+        : 0),
     0,
   );
 export function completedTasks(plan: SessionPlan, history: Attempt[]) {

@@ -1,3 +1,4 @@
+import { sessionTimeline } from "./session";
 import { describe, it, expect, vi } from "vitest";
 import {
   type SessionPlan,
@@ -5,6 +6,7 @@ import {
   makeStepPlan,
   dailyPlan,
   planSeconds,
+  planCues,
   completedTasks,
   PRACTICE_MINUTES,
   loadPracticePreferences,
@@ -152,7 +154,7 @@ describe("automatic practice from the path", () => {
   it("preserves a started legacy daily plan but does not restore completed old sessions", () =>
     withStorage((store) => {
       const old: SessionPlan = makeDailyPlan(range, [], true, seeded());
-      old.tasks = old.tasks.filter(t => !t.game);
+      old.tasks = old.tasks.filter((t) => !t.game);
       old.version = 2;
       delete old.curriculumVersion;
       delete old.minutes;
@@ -179,15 +181,28 @@ describe("automatic practice from the path", () => {
         true,
       );
     }));
-  it("preserves a partially completed pre-game V3 plan with its original protocol and task IDs", () => withStorage(store => {
-    const old = makeStepPlan(stepById("match-1")!, range, [], "path", seeded());
-    old.kind = "daily"; old.version = 3; old.curriculumVersion = 2; old.minutes = 5; old.headphones = false;
-    const a = attempt("match-1");
-    a.practice!.curriculum!.version = 2; a.practice!.curriculum!.session = old.id; a.practice!.curriculum!.task = old.tasks[0].id;
-    store.set("pitch-story.daily.v3.55-67.false.5", JSON.stringify(old));
-    expect(dailyPlan(range, [a], false, 5)).toEqual(old);
-    expect(dailyPlan(range, [a], true, 5).id).not.toBe(old.id);
-  }));
+  it("preserves a partially completed pre-game V3 plan with its original protocol and task IDs", () =>
+    withStorage((store) => {
+      const old = makeStepPlan(
+        stepById("match-1")!,
+        range,
+        [],
+        "path",
+        seeded(),
+      );
+      old.kind = "daily";
+      old.version = 3;
+      old.curriculumVersion = 2;
+      old.minutes = 5;
+      old.headphones = false;
+      const a = attempt("match-1");
+      a.practice!.curriculum!.version = 2;
+      a.practice!.curriculum!.session = old.id;
+      a.practice!.curriculum!.task = old.tasks[0].id;
+      store.set("pitch-story.daily.v3.55-67.false.5", JSON.stringify(old));
+      expect(dailyPlan(range, [a], false, 5)).toEqual(old);
+      expect(dailyPlan(range, [a], true, 5).id).not.toBe(old.id);
+    }));
   it("uses five randomized trials for a chosen node and validates preferences", () =>
     withStorage((store) => {
       expect(
@@ -207,4 +222,21 @@ describe("automatic practice from the path", () => {
         noHeadphones: true,
       });
     }));
+});
+
+// The first take is not the whole Detective round: budget the full correction.
+it("includes both Detective takes and the next batch lead in daily duration", () => {
+  const detective = makeStepPlan(
+    stepById("detective-1")!,
+    range,
+    [],
+    "path",
+    seeded(),
+  ).tasks[0];
+  const next = makeStepPlan(stepById("memory-1")!, range, [], "path", seeded())
+    .tasks[0];
+  const first = sessionTimeline(planCues([detective]))[0].next;
+  const second = sessionTimeline(planCues([next]))[0].next;
+  expect(planSeconds([detective])).toBeCloseTo(first * 2 + 14);
+  expect(planSeconds([detective, next])).toBeCloseTo(first * 2 + 14 + second);
 });
