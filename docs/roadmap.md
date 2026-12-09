@@ -25,8 +25,40 @@ Produktønske, ikke implementeret: Brugeren skal kunne åbne en oversigt over si
 udvikling i en lille håndfuld færdigheder, som spillene træner. Udled hver
 færdighedsscore fra relevante øvelser på tværs af forskellige spil, og vis hvordan
 selve færdigheden udvikler sig over tid. Det er ikke en highscore eller en
-statistikside med resultater pr. spil. De konkrete færdigheder, måleparametre,
-beregningsregler og placering i appen er endnu ikke valgt.
+statistikside med resultater pr. spil.
+
+**Første oplæg, 9. december: fem færdigheder til drøftelse.** Forslaget bygger på
+de eksisterende øvelser og alle syv nye spil. Det er ikke et endeligt valg af
+færdigheder, en scoreformel, et skærmdesign eller en implementering.
+
+| Foreslået færdighed | Hvad den betyder | Evidens fra eksisterende spil og øvelser |
+| --- | --- | --- |
+| **Tonetræfsikkerhed — ramme tonen** | Omsætte en hørt måltone til den rigtige tone med stemmen. At ramme fra første lyd og at finde tonen efter lidt søgen er to forskellige aspekter her. | **Match pitch**, **Start on pitch** og de sungne forsøg i **Pitch Detective**; de enkelte måltoner i **Missing Notes** giver også evidens. |
+| **Tonestabilitet — holde tonen** | Holde en fundet tone jævnt uden uønsket vandring eller udsving. En stabil tone kan stadig være forkert, så stabilitet og træfsikkerhed beskriver forskellige ting. | **Hold steady**, **Hold Your Ground** og de holdte start-/sluttoner i **Glide & Land**. Selve det tilsigtede glid er ikke ustabilitet. |
+| **Melodisk kontrol — bevæge sig mellem toner** | Styre retning og afstand mellem toner og bevare et toneforløbs form, også fra en ny starttone. Både præcise spring og kontrollerede glid indgår som forskellige opgaver. | **Intervals**, **Melodies**, **Transpose It**, **Missing Notes** og **Glide & Land**. Transpose It undersøger især, om intervallerne bevares fra et nyt udgangspunkt. |
+| **Tonehukommelse — huske det hørte** | Fastholde en tone eller et kort forløb og gengive det, når referencen ikke længere lyder. | **Pitch Memory** giver den mest direkte evidens med pauser og distraktioner. **Melodies** og **By ear**-varianter giver supplerende evidens; **Missing Notes** undersøger genkaldelse med delvis støtte fra klaveret. Disse opgaver kræver også stemmekontrol og isolerer ikke hukommelsen alene. |
+| **Harmonisk selvstændighed — synge sin egen tone** | Finde og holde sin stemme, mens andre toner lyder, uden blot at kopiere akkompagnementet. | **Hold Your Ground** undersøger, om man bliver på sin tone gennem skiftende backing. **Harmony Builder** undersøger, om man kan tilføje den manglende terts. Evidensen er foreløbig begrænset til disse konkrete opgaver, ikke fri improvisation eller alle harmonier. |
+
+**Mulig sjette færdighed: selvhøring og korrektion.** At høre, om ens egen
+optagelse ligger for højt, lavt eller tæt på målet, og derefter forbedre forsøget.
+**Pitch Detective** giver direkte evidens gennem bedømmelse af første optagelse
+og det efterfølgende forsøg. Det er foreløbig det eneste spil, der direkte
+undersøger selvbedømmelsen. En forbedring med synlig pitchguide i andre spil er
+ikke i sig selv evidens for selvhøring. Kandidaten står derfor særskilt, indtil
+vi vælger, om den skal med fra starten.
+
+Klaverstøtte, synlig pitchguide, sværhedsgrad og stemmeleje er betingelser for
+evidensen, ikke ekstra færdigheder. Et støttet forsøg dokumenterer ikke automatisk
+samme selvstændighed som et forsøg uden støtte. Ét spil kan bidrage til flere
+færdigheder; spillets samlede score er ikke en færdighedsscore.
+
+Næste skridt i I13 er at vælge færdighederne ud fra dette oplæg, herunder om
+toneansats skal stå separat. Måleparametre, beregningsregler og placering i appen
+er fortsat åbne og uden for dette oplæg.
+
+Gennemgået: [aktuelle path-øvelser](../src/core/curriculum.ts),
+[grundøvelser](../src/core/exercises.ts), [spil og deres observationer](../src/core/games.ts)
+og [spillenes regler](games-v1.md).
 
 ## Completed
 

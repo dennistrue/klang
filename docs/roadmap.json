@@ -168,7 +168,8 @@
       "id": "I13",
       "status": "todo",
       "title": "Vis udvikling i færdigheder på tværs af spil",
-      "acceptance": "Product wish only, not implemented. Let the user view longitudinal development in a small handful of underlying skills, with scores derived from relevant exercises across multiple games. Show skill development, not per-game highscores or a per-game statistics list. Concrete skills, measurement parameters, aggregation rules and placement in the app remain undecided."
+      "acceptance": "Product wish only, not implemented. Let the user view longitudinal development in a small handful of underlying skills, with scores derived from relevant exercises across multiple games. Show skill development, not per-game highscores or a per-game statistics list. First choose skills from the initial proposal in roadmap.md; final selection, measurement parameters, aggregation rules and placement in the app remain undecided.",
+      "proposal": "9 December 2026: pitch matching, pitch stability, melodic control, tonal memory and harmonic independence. Optional sixth candidate: self-listening and correction, currently directly evidenced only by Pitch Detective. Definitions, evidence from existing games and limitations are documented under I13 in roadmap.md. No scoring formula, UI design or implementation in this proposal."
     },
     {
       "id": "D01",
