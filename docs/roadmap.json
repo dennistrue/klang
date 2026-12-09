@@ -104,7 +104,7 @@
         "I01"
       ],
       "acceptance": "Automated checks alongside each change; physical iPhone/Bluetooth checks remain separate evidence",
-      "evidence": "259 unit tests and 51 browser scenarios in release 6daef86, including new games, timing, by-ear results, icon sizing and monitoring discoverability. CI gates release. Q03 is separately closed for now by the user, with Bluetooth monitoring accepted as a known limitation."
+      "evidence": "271 unit tests and 55 browser scenarios pass in release 4d21fb2, including guided range exploration, narrow-range planning, preserved medals, timing, new games and offline. CI gates release. Q03 remains separately closed by user acceptance; Bluetooth monitoring is unchanged."
     },
     {
       "id": "Q03",
@@ -166,7 +166,7 @@
       "title": "Byg guidet komforttest og et adaptivt træningsområde",
       "acceptance": "Guide small steps down/up with live visual direction and voice detection, including motion. Measure actual sung pitch without requiring reference accuracy or a pitch score. Ask whether each candidate limit feels and sounds comfortable; let the user retry, stop or confirm. Keep a confirmed comfortable range distinct from a slightly inset training range. Occasionally explore small extensions with explicit comfort confirmation before changing limits, and offer dismissible periodic retest reminders. Preserve history and handle octave errors and narrow ranges without forcing wider singing.",
       "specification": "range-comfort-plan.md; implemented 9 December 2026. One-semitone inset where space allows, optional extension after 7 days and 3 practice days, 30-day full retest, 7-day snooze.",
-      "evidence": "271 unit tests and 8 targeted browser scenarios pass. Offline full flow, explicit comfort/apply, rejection, narrow range bounds, interruption cleanup, reminders and preserved history/medals checked. Mobile screens reviewed; release CI pending."
+      "evidence": "Released from 4d21fb2: 271 unit tests and all 55 browser scenarios passed in run 48392586503. Mobile screens reviewed. Public Pages verified with synthetic microphone: optional extension, live pitch, explicit comfort/apply, inset range, retained history, full-test entry and offline reload; no runtime errors."
     },
     {
       "id": "I08",
@@ -221,10 +221,10 @@
     }
   ],
   "release": {
-    "commit": "6daef863811ac044050f7713239ac67cde01859f",
-    "workflow": "https://github.com/dennistrue/klang/actions/runs/48240241996",
-    "unitTests": 259,
-    "browserTests": 51,
+    "commit": "4d21fb239d31f6e71f37d99fb1db2018d46fd999",
+    "workflow": "https://github.com/dennistrue/klang/actions/runs/48392586503",
+    "unitTests": 271,
+    "browserTests": 55,
     "publicVerified": true
   }
 }

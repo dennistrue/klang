@@ -102,15 +102,17 @@ Disse forhold skal afklares før færdighedsscorer; ingen rettelser implementere
 
 ## Validation
 
-Q04 er implementeret: 271 enhedstests passerer; de otte målrettede browserscenarier
-for rangetest, offline, historik, smalle områder, afbrydelser og forslag passerer.
-Mobilskærme er gennemgået. Fuld releasevalidering og offentlig kontrol afventer CI.
+Q04 er frigivet fra `4d21fb2`: **271 enhedstests og 55 browserscenarier passerer**
+i [releasekørsel 48392586503](https://github.com/dennistrue/klang/actions/runs/48392586503). Mobilskærme er gennemgået. Den offentlige app
+er kontrolleret med syntetisk mikrofon: valgfri udvidelse, levende stemmevisning,
+komfortbekræftelse før anvendelse, indvendigt træningsområde, bevaret historik,
+adgang til fuld test og genåbning offline. Ingen runtimefejl.
 
 
 F05 is released from `6daef86`: actual mobile screens reviewed; the timing guide
 follows the existing audio clock and reveals no hidden pitch feedback. The public
 build's countdown, GO, pause and offline reload were verified.
 
-259 unit tests and 51 browser scenarios cover detection, scoring, generated game challenges, shared path credit, migration, interruptions, offline resume, update safety, hidden feedback, timing cues, summary icon geometry and monitoring discoverability. All checks passed in [release run 48240241996](https://github.com/dennistrue/klang/actions/runs/48240241996). Synthetic microphone input does not establish physical iPhone or Bluetooth performance. Q03 is closed for now at Dennis' request based on his feedback; poor Bluetooth monitoring is accepted without changes.
+The previous F05 release’s 259 unit tests and 51 browser scenarios covered detection, scoring, generated game challenges, shared path credit, migration, interruptions, offline resume, update safety, hidden feedback, timing cues, summary icon geometry and monitoring discoverability. All checks passed in [release run 48240241996](https://github.com/dennistrue/klang/actions/runs/48240241996). Synthetic microphone input does not establish physical iPhone or Bluetooth performance. Q03 is closed for now at Dennis' request based on his feedback; poor Bluetooth monitoring is accepted without changes.
 
 Taste and Impeccable are unavailable in the current skill catalog. Manual mobile review has been performed; their final audits have not been claimed.
