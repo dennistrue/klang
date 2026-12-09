@@ -92,7 +92,7 @@ export const GAME_INFO: Record<
     color: "#a4d5cc",
     subtitle: "Let your voice find its landing.",
     instructions:
-      "Hear the two notes. Begin on the first, slide smoothly to the second, then hold your landing. Keep singing through the glide.",
+      "Hear the two notes, then follow Hold · Glide · Land. Start on the first note, keep your voice connected as you slide, and hold the second note. There is no exact curve to copy; stay comfortable and do not force your voice.",
   },
   ground: {
     title: "Hold Your Ground",

@@ -48,6 +48,26 @@ function framesFor(trial: GameTrial, offset = 0, glide = true): PitchFrame[] {
   );
 }
 describe("seven distinct game protocols", () => {
+  it("accepts different connected glide shapes without requiring a drawn curve", () => {
+    for (const trial of makeGameRound("glide", 3, range, [], seeded())) {
+      for (const power of [0.5, 1, 2]) {
+        const frames = framesFor(trial).map((f) => {
+          if (f.time < 0.8 || f.time >= 3) return f;
+          const progress = ((f.time - 0.8) / 2.2) ** power;
+          return {
+            ...f,
+            hz: midiToHz(
+              trial.targets[0].midi +
+                progress * (trial.targets[1].midi - trial.targets[0].midi),
+            ),
+          };
+        });
+        const result = scoreGame(trial, frames);
+        expect(result.metrics.score).toBeGreaterThanOrEqual(95);
+        expect(result.game.movementCoverage).toBe(1);
+      }
+    }
+  });
   it("generates five different bounded challenges at all 21 levels, even with a constant RNG and a narrow range", () => {
     for (const voice of [{ low: 36, high: 43 }, range, { low: 77, high: 84 }])
       for (const format of GAME_IDS)

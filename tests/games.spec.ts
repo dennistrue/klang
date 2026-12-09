@@ -174,10 +174,26 @@ for (const [format, tier] of [
     test.setTimeout(50000);
     const plan = planFor([`${format}-${tier}`]);
     await setup(page, plan);
+    if (format === "memory" || format === "glide") {
+      await expect(
+        page.locator('.game-timing[data-phase="prepare"]'),
+      ).toBeVisible({ timeout: 18000 });
+      await expect(page.locator(".timing-clock b")).toHaveText(/^[1-6]$/);
+      await page.screenshot({
+        path: `${screens}/timing-${format}-countdown.png`,
+        animations: "disabled",
+      });
+    }
     await expect(
       page.locator(`.phase-singing [data-game=${format}]`),
     ).toBeVisible({ timeout: 22000 });
     const live = tier === 1 && ["glide", "ground", "harmony"].includes(format);
+    if (format === "memory" || format === "glide") {
+      await expect(
+        page.locator('.game-timing[data-phase="singing"]'),
+      ).toBeVisible();
+      await expect(page.locator(".timing-clock b")).toHaveText("GO");
+    }
     await expect(page.locator(".game-playfield")).toHaveAttribute(
       "data-feedback",
       live ? "live" : "hidden",
@@ -235,6 +251,22 @@ test("Detective records a first take, withholds results, plays it back and saves
   test.setTimeout(60000);
   const plan = planFor(["detective-1"]);
   await setup(page, plan, [plan.tasks, plan.tasks], 100);
+  await expect(page.locator('.game-timing[data-phase="prepare"]')).toBeVisible({
+    timeout: 15000,
+  });
+  await expect(page.locator(".timing-clock b")).toHaveText(/^[12]$/);
+  await page.screenshot({
+    path: `${screens}/timing-detective-countdown.png`,
+    animations: "disabled",
+  });
+  await expect(
+    page.locator('.game-timing[data-phase="singing"]'),
+  ).toBeVisible();
+  await expect(page.locator(".timing-clock b")).toHaveText("GO");
+  await page.screenshot({
+    path: `${screens}/timing-detective-sing.png`,
+    animations: "disabled",
+  });
   await expect(
     page.getByRole("heading", { name: "What did you hear?" }),
   ).toBeVisible({ timeout: 22000 });
@@ -262,6 +294,12 @@ test("Detective records a first take, withholds results, plays it back and saves
   await expect(page.getByRole("alert")).toHaveCount(0);
   await page.getByRole("button", { name: "Too high", exact: true }).click();
   await page.getByRole("button", { name: /Sing my correction/ }).click();
+  await expect(page.locator('.game-timing[data-phase="prepare"]')).toBeVisible({
+    timeout: 15000,
+  });
+  await expect(
+    page.locator('.game-timing[data-phase="singing"]'),
+  ).toBeVisible();
   const [result] = await saved(page, plan.id);
   expect(result.metrics.score).toBeGreaterThanOrEqual(95);
   expect(result.game.judgmentAccuracy).toBe(100);

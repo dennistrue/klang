@@ -6,6 +6,7 @@ import { centsBetween } from "../core/exercises";
 import { GAME_INFO, scoreGame } from "../core/games";
 import type { GameResult, PitchJudgment } from "../core/games";
 import { GameArt } from "./SkillIcon";
+import { GameTiming } from "./GameTiming";
 import { Play, ArrowRight, RefreshCw, Volume2 } from "./Icons";
 
 export function gameCue(
@@ -86,9 +87,9 @@ export function gameCue(
     missing: "Fill the space",
     transpose: "Give it a new beginning",
     glide:
-      time < 0.8
+      time < task.targets[0].duration
         ? "Begin on the first note"
-        : time < 3
+        : time < task.targets[1].start
           ? "Glide towards your landing"
           : "Land and hold",
     ground: "Keep your own note",
@@ -100,8 +101,8 @@ export function gameCue(
     detail:
       g.format === "glide"
         ? g.tier === 1
-          ? "Your voice moves the glider"
-          : "Trust your ears — the voice marker is hidden"
+          ? "Connect the two notes, then hold your landing"
+          : "Follow Hold · Glide · Land; use your ears for pitch"
         : g.format === "ground"
           ? "Let the piano move. Stay on your note."
           : g.format === "harmony"
@@ -123,6 +124,7 @@ export function GameStage({
 }) {
   const g = task.game!,
     phase = position?.phase || "ready";
+  const timingGuide = ["detective", "glide", "memory"].includes(g.format);
   const singing = phase === "singing",
     listening = phase === "reference";
   const time = position?.time ?? -1;
@@ -159,11 +161,12 @@ export function GameStage({
       : 0;
   return (
     <section
-      className={`game-playfield playfield-${g.format} ${singing ? "is-singing" : ""} ${live ? "has-live-guide" : ""}`}
+      className={`game-playfield playfield-${g.format} ${singing ? "is-singing" : ""} ${live ? "has-live-guide" : ""} ${timingGuide ? "has-timing-guide" : ""}`}
       aria-label={`${GAME_INFO[g.format].title} game`}
       data-game={g.format}
       data-feedback={live ? "live" : revealed ? "revealed" : "hidden"}
     >
+      {timingGuide && <GameTiming task={task} position={position} />}
       {g.format === "missing" && (
         <div className="puzzle-scene">
           <div className="puzzle-thread" aria-hidden="true" />
@@ -264,18 +267,28 @@ export function GameStage({
         >
           <div className="landing-cloud cloud-one" />
           <div className="landing-cloud cloud-two" />
-          <svg
-            className="landing-route"
-            viewBox="0 0 360 300"
-            aria-hidden="true"
-          >
-            <path d="M45 225 C110 225 180 65 295 65" />
-            <circle cx="45" cy="225" r="8" />
-            <ellipse cx="295" cy="78" rx="33" ry="10" />
-          </svg>
+          <div className="landing-endpoints" aria-hidden="true">
+            <span
+              style={{
+                top:
+                  task.targets[1].midi > task.targets[0].midi ? "65%" : "22%",
+              }}
+            >
+              Start
+            </span>
+            <span
+              style={{
+                top:
+                  task.targets[1].midi > task.targets[0].midi ? "22%" : "65%",
+              }}
+            >
+              Land
+            </span>
+          </div>
           {(() => {
             const from = task.targets[0].midi,
               to = task.targets[1].midi;
+            const ascending = to > from;
             const pitchProgress =
               live && hz
                 ? Math.max(
@@ -285,13 +298,13 @@ export function GameStage({
                       (69 + 12 * Math.log2(hz / 440) - from) / (to - from),
                     ),
                   )
-                : Math.max(0, Math.min(1, (heardTime - 0.8) / 2.2));
+                : 0.5;
             return (
               <div
                 className="voice-glider"
                 style={{
                   left: `${live ? 14 + Math.max(0, Math.min(1, heardTime / 3)) * 67 : 46}%`,
-                  top: `${live ? 70 - pitchProgress * 48 : 46}%`,
+                  top: `${live ? (ascending ? 65 - pitchProgress * 43 : 22 + pitchProgress * 43) : 43}%`,
                 }}
               >
                 <GameArt game="glide" size={112} />
@@ -300,10 +313,8 @@ export function GameStage({
           })()}
           <span className="landing-label">
             {live
-              ? "Your voice is the glider"
-              : singing
-                ? "Listen for your landing"
-                : "Start · Glide · Hold"}
+              ? "Your voice moves the glider · there is no curve to follow"
+              : "Connect the notes comfortably, then hold the landing"}
           </span>
           {live && (
             <div className="live-readout" aria-live="off">
@@ -403,33 +414,9 @@ export function GameStage({
           <div className="memory-lantern">
             <GameArt game="memory" size={210} />
           </div>
-          <div className="memory-caption">
-            <span>
-              {listening
-                ? "KEEP THIS LITTLE LIGHT"
-                : phase === "prepare"
-                  ? "THE NOTE IS STILL WITH YOU"
-                  : singing
-                    ? "LET IT FIND YOUR VOICE"
-                    : "A NOTE TO REMEMBER"}
-            </span>
-            <strong>
-              {listening
-                ? "Listen"
-                : phase === "prepare"
-                  ? "Remember"
-                  : singing
-                    ? "Return"
-                    : "Breathe"}
-            </strong>
-          </div>
-          {phase === "prepare" && (
-            <div className="memory-dots" aria-label="Remember the first note">
-              {[0, 1, 2].map((n) => (
-                <i key={n} style={{ animationDelay: `${n * 0.3}s` }} />
-              ))}
-            </div>
-          )}
+          <p className="timed-game-purpose">
+            Keep the first note in mind, then sing it from memory.
+          </p>
         </div>
       )}
       {g.format === "detective" && (
@@ -438,17 +425,9 @@ export function GameStage({
             <span>♪</span>
             <i />
           </div>
-          <div className="take-caption">
-            <span>LISTEN WITH CURIOSITY</span>
-            <strong>
-              {listening
-                ? "The reference"
-                : singing
-                  ? "Your voice, your take"
-                  : "Keep the sound in mind"}
-            </strong>
-            <p>No pitch clues yet. Your ears go first.</p>
-          </div>
+          <p className="timed-game-purpose">
+            Sing first. Then listen back, judge and try again.
+          </p>
         </div>
       )}
       {result ? (
@@ -473,11 +452,11 @@ export function GameStage({
             </small>
           </span>
         </div>
-      ) : (
+      ) : !timingGuide ? (
         <div className="game-time-track" aria-hidden="true">
           <i style={{ width: `${progress * 100}%` }} />
         </div>
-      )}
+      ) : null}
     </section>
   );
 }

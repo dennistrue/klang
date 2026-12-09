@@ -83,6 +83,207 @@
   transition: width 0.1s linear;
   border-radius: inherit;
 }
+/* A shared timing language for games that deliberately hide pitch feedback. */
+.game-playfield.has-timing-guide {
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 0;
+}
+.game-timing {
+  width: min(540px, calc(100% - 36px));
+  flex: none;
+  padding: 5px 0 10px;
+  z-index: 2;
+}
+.timing-stages {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  font-size: 11px;
+  color: #b6aabb;
+}
+.timing-stages span {
+  padding-bottom: 5px;
+  border-bottom: 2px solid transparent;
+}
+.timing-stages [aria-current="step"] {
+  color: var(--game-paper);
+  border-color: var(--skill-color);
+}
+.timing-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 88px;
+  gap: 12px;
+}
+.timing-action strong {
+  display: block;
+  font-family: "Fraunces Story", Georgia, serif;
+  font-size: clamp(26px, 7vw, 36px);
+  font-weight: 600;
+  line-height: 1.15;
+}
+.timing-action small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.5;
+  margin-top: 5px;
+  color: var(--game-muted);
+  max-width: 29ch;
+}
+.timing-clock {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.timing-clock svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke-width: 3;
+}
+.clock-base {
+  stroke: #ffffff19;
+}
+.clock-fill {
+  stroke: var(--skill-color);
+}
+.timing-clock b {
+  font-size: 33px;
+  font-variant-numeric: tabular-nums;
+}
+.is-your-turn .timing-clock b {
+  color: var(--skill-color);
+  font-size: 21px;
+  animation: game-appear 0.25s ease-out;
+}
+.is-your-turn strong {
+  color: var(--skill-color);
+}
+.timing-lane {
+  position: relative;
+  height: 34px;
+  margin: 4px 2px;
+}
+.timing-lane > span {
+  position: absolute;
+  height: 100%;
+  border: 1px solid #ffffff35;
+  border-radius: 7px;
+  color: #d3c8d6;
+  background: #ffffff08;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 600;
+}
+.timing-lane > .current {
+  color: #302435;
+  border-color: var(--skill-color);
+  background: var(--skill-color);
+}
+.timing-playhead {
+  position: absolute;
+  width: 3px;
+  top: -4px;
+  bottom: -4px;
+  border-radius: 3px;
+  background: #fff8ee;
+  box-shadow: 0 0 9px #fff8ee55;
+  transform: translateX(-3px);
+}
+.has-timing-guide .take-scene,
+.has-timing-guide .memory-scene,
+.has-timing-guide .landing-scene {
+  flex: 1;
+  min-height: 165px;
+  max-height: 300px;
+  height: auto;
+  margin: auto;
+}
+.has-timing-guide .take-scene {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 12px 12px 24px;
+}
+.has-timing-guide .take-disc {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto;
+}
+.has-timing-guide .memory-scene {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-bottom: 24px;
+}
+.has-timing-guide .memory-lantern {
+  width: 150px;
+  height: 150px;
+  margin: 0 auto;
+}
+.has-timing-guide .memory-lantern .game-art {
+  width: 150px !important;
+  height: 150px !important;
+}
+.timed-game-purpose {
+  text-align: center;
+  color: var(--game-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 16px 0 0;
+}
+.has-timing-guide .landing-scene {
+  margin-bottom: 26px;
+  width: min(100%, 440px);
+}
+.has-timing-guide .landing-label {
+  bottom: 8px;
+  padding: 0 18px;
+}
+@media (max-height: 740px) and (max-width: 760px) {
+  .game-timing {
+    padding-top: 0;
+  }
+  .timing-action {
+    min-height: 78px;
+  }
+  .timing-action strong {
+    font-size: 26px;
+  }
+  .timing-clock {
+    width: 58px;
+    height: 58px;
+  }
+  .has-timing-guide .memory-lantern,
+  .has-timing-guide .memory-lantern .game-art {
+    width: 115px !important;
+    height: 115px !important;
+  }
+  .has-timing-guide .take-disc {
+    width: 95px;
+    height: 95px;
+  }
+  .has-timing-guide .take-scene,
+  .has-timing-guide .memory-scene,
+  .has-timing-guide .landing-scene {
+    min-height: 130px;
+  }
+  .has-timing-guide .voice-glider .game-art {
+    width: 88px !important;
+    height: 88px !important;
+  }
+  .timed-game-purpose {
+    margin-top: 10px;
+    font-size: 11px;
+  }
+}
 .game-whisper {
   font-family: "Fraunces Story", Georgia, serif;
   font-style: italic;
@@ -325,7 +526,7 @@
   color: #b1aabd;
 }
 
-/* Glide & Land: a voice-controlled glider, not a note lane. */
+/* Glide & Land: two endpoints, deliberately no ideal curve to trace. */
 .landing-scene {
   position: relative;
   width: 100%;
@@ -333,25 +534,27 @@
   max-width: 540px;
   margin-bottom: 30px;
 }
-.landing-route {
+.landing-endpoints {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  fill: none;
-  stroke: #a4d5cc77;
-  stroke-width: 2;
-  stroke-dasharray: 4 7;
 }
-.landing-route ellipse {
-  stroke-dasharray: none;
-  stroke: #a4d5cc;
-  fill: #a4d5cc22;
-  stroke-width: 4;
+.landing-endpoints span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 10px 13px;
+  border: 1px solid #a4d5cc70;
+  background: #a4d5cc10;
+  border-radius: 50%;
+  font-size: 11px;
+  color: #bfe2dc;
 }
-.landing-route circle {
-  fill: #a4d5cc;
-  stroke: 0;
+.landing-endpoints span:first-child {
+  left: 14%;
+}
+.landing-endpoints span:last-child {
+  left: 81%;
 }
 .landing-cloud {
   position: absolute;
@@ -396,7 +599,7 @@
   color: #c5d6d3;
   font-variant-numeric: tabular-nums;
 }
-.landing-hidden .landing-route {
+.landing-hidden .landing-endpoints {
   opacity: 0;
 }
 .landing-hidden .voice-glider {

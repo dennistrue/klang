@@ -129,6 +129,13 @@
       "acceptance": "Visible pre-session control plus Settings shortcut; headphone safety retained."
     },
     {
+      "id": "F05",
+      "status": "done",
+      "title": "Gør start og toneskift tydelige i Detective, Memory og Glide",
+      "acceptance": "Heard-clock countdown, GO and neutral note timing in all three games, including Detective correction. Glide uses Hold/Glide/Land phases and endpoints instead of an ideal curve. No changes to scoring, delay, capture windows or unlock rules.",
+      "evidence": "feedback-2026-12-09.md; 259 unit tests and 9 game browser scenarios pass locally; mobile captures reviewed. Deployment verification pending."
+    },
+    {
       "id": "Q04",
       "status": "todo",
       "title": "Gennemgå rangefinder",

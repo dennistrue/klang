@@ -1,8 +1,8 @@
 # Pitch Story — task board
 
-Updated 9 December 2026. **17 complete; 10 planned.**
+Updated 9 December 2026. **18 complete; 10 planned.**
 
-Specifications: [learning-redesign.md](learning-redesign.md), [games-v1.md](games-v1.md) and [latest feedback](feedback-2026-12-08.md). Machine-readable status: [roadmap.json](roadmap.json). Codex maintains this list.
+Specifications: [learning-redesign.md](learning-redesign.md), [games-v1.md](games-v1.md) and [latest feedback](feedback-2026-12-09.md). Machine-readable status: [roadmap.json](roadmap.json). Codex maintains this list.
 
 [Review PDF: 80 actual screens](review/pitch-story-screens-2026-12-08.pdf). [iOS options](ios-options.md).
 
@@ -90,10 +90,15 @@ Disse forhold skal afklares før færdighedsscorer; ingen rettelser implementere
 - [x] **F02** Fjern egenvurdering efter et helt pas.
 - [x] **F03** Kort pauserne mellem øvelsestyper ned.
 - [x] **F04** Gør Audio Monitoring let at finde.
+- [x] **F05** Gør start og toneskift tydelige i Detective, Memory og Glide.
 - [x] **D01** Lav PDF med appens skærme til visuelt review.
 - [x] **R05** Vurdér mulighederne i en iOS-app.
 
 ## Validation
+
+F05: 259 unit tests and all 9 game browser scenarios pass locally. Actual mobile
+screens reviewed; the timing guide follows the existing audio clock and reveals
+no hidden pitch feedback. Deployment verification pending for this update.
 
 253 unit tests and 51 browser scenarios cover detection, scoring, generated game challenges, shared path credit, migration, interruptions, offline resume, update safety, hidden feedback, summary icon geometry and monitoring discoverability. All checks passed in [release run 48156551747](https://github.com/dennistrue/klang/actions/runs/48156551747); the public build and offline reload were verified. Synthetic microphone input does not establish physical iPhone or Bluetooth performance; Q03 remains separate.
 
