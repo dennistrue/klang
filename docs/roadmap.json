@@ -88,14 +88,15 @@
       "title": "Test scoring, planvalg, historik, offline og lyd",
       "dependsOn": ["I01"],
       "acceptance": "Automated checks alongside each change; physical iPhone/Bluetooth checks remain separate evidence",
-      "evidence": "253 unit tests and 51 browser scenarios, including new games, by-ear results, icon sizing and monitoring discoverability. CI gates release; physical review remains Q03."
+      "evidence": "259 unit tests and 51 browser scenarios in release 6daef86, including new games, timing, by-ear results, icon sizing and monitoring discoverability. CI gates release. Q03 is separately closed for now by the user, with Bluetooth monitoring accepted as a known limitation."
     },
     {
       "id": "Q03",
-      "status": "todo",
+      "status": "done",
       "title": "Review medhør og Bluetooth-synk på fysisk udstyr",
       "dependsOn": ["I05"],
-      "acceptance": "Review wired and wireless monitoring separately; compare app audio onset against the piano-roll playhead and the recorded pitch trace. Test listening versus capture audio routes, input/output latency, reconnect, calibration persistence and iPhone behavior; record measured evidence and limitations."
+      "acceptance": "Closed for now at Dennis' explicit request on 9 December 2026. Bluetooth sync works well in his use; Bluetooth monitoring works poorly but must remain unchanged. No further audio-review work in the current scope.",
+      "evidence": "User feedback and accepted limitation, not comprehensive measured validation of wired/wireless routes, reconnects or every device. No audio code changes."
     },
     {
       "id": "Q02",
@@ -138,8 +139,9 @@
     {
       "id": "Q04",
       "status": "todo",
-      "title": "Gennemgå rangefinder",
-      "acceptance": "Comfort, octave errors, stable low/high notes, retry, confirmation and onboarding."
+      "title": "Byg guidet komforttest og et adaptivt træningsområde",
+      "acceptance": "Guide small steps down/up with live visual direction and voice detection, including motion. Measure actual sung pitch without requiring reference accuracy or a pitch score. Ask whether each candidate limit feels and sounds comfortable; let the user retry, stop or confirm. Keep a confirmed comfortable range distinct from a slightly inset training range. Occasionally explore small extensions with explicit comfort confirmation before changing limits, and offer dismissible periodic retest reminders. Preserve history and handle octave errors and narrow ranges without forcing wider singing.",
+      "specification": "range-comfort-plan.md; product requirements incorporated on 9 December 2026, not implemented. Margin, extension cadence/step size and retest interval remain implementation choices."
     },
     {
       "id": "I08",

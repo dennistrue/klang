@@ -1,6 +1,6 @@
 # Pitch Story — task board
 
-Updated 9 December 2026. **18 complete; 10 planned.**
+Updated 9 December 2026. **19 complete; 9 planned.**
 
 Specifications: [learning-redesign.md](learning-redesign.md), [games-v1.md](games-v1.md) and [latest feedback](feedback-2026-12-09.md). Machine-readable status: [roadmap.json](roadmap.json). Codex maintains this list.
 
@@ -9,15 +9,39 @@ Specifications: [learning-redesign.md](learning-redesign.md), [games-v1.md](game
 ## Planned
 
 - [ ] **I07** Byg Songs fra små fraser til sammenhængende sang.
-- [ ] **Q03** Review medhør og Bluetooth-synk på fysisk udstyr.
 - [ ] **Q02** Afslut med Taste, Impeccable og visuel oprydning.
-- [ ] **Q04** Gennemgå rangefinder.
+- [ ] **Q04** Byg guidet komforttest og et adaptivt træningsområde.
 - [ ] **I08** Træn vokaler, stavelser og ord.
 - [ ] **I09** Tilføj harmonisk backing på tværs af øvelser.
 - [ ] **I10** Undersøg freestyle over backing.
 - [ ] **I11** Giv Piano Roll mere Pitch Story og hit-effekter.
 - [ ] **I12** Gør Pitch Story levende ved opstart.
 - [ ] **I13** Vis udvikling i færdigheder på tværs af spil.
+
+### Q04 — Guidet komforttest og adaptivt træningsområde
+
+Dennis accepterer den nuværende rangefinder som udgangspunkt. Næste version skal
+aktivt hjælpe med at finde de behagelige grænser, ikke bedømme ren intonation:
+
+- Start et behageligt sted, og guid i små skridt ned og op med visuel hjælp.
+  Følg også stemmen under bevægelsen og foreslå forsigtigt at prøve lidt længere.
+- Mål den faktisk sungne tone. Afvigelse fra en reference er helt i orden;
+  testen har ingen pitchscore. Vis, at stemmen registreres, dens retning og den
+  foreløbige grænse. Undgå rød/grøn feedback om at ramme en bestemt tone.
+- Spørg ved nye grænser, om det føltes og lød behageligt. Brugeren kan bekræfte,
+  prøve igen eller stoppe; ved ubehag beholdes den senest bekræftede grænse.
+  Appen må ikke udlede komfort af pitchpræcision eller lydstyrke.
+- Adskil **bekræftet komfortområde** fra et lidt smallere **træningsområde**.
+  Daglige øvelser starter inden for træningsområdet, med lidt plads til begge
+  grænser.
+- Undersøg en mulig udvidelse løbende i små, adskilte forsøg med komforttjek.
+  Flyt kun en grænse efter brugerens bekræftelse; en god øvelsesscore er ikke nok.
+- Mind diskret om en ny rangetest fra tid til anden. Påmindelsen kan udsættes
+  og blokerer ikke træning.
+
+[Detaljer og tekniske hensyn](range-comfort-plan.md). Den indvendige margin,
+størrelsen/hyppigheden af udvidelsesforsøg og intervallet for gentest fastlægges
+ved implementeringen. Dette er indarbejdet i planen; funktionen er ikke bygget.
 
 ### I13 — Færdighedsudvikling over tid
 
@@ -75,6 +99,10 @@ Disse forhold skal afklares før færdighedsscorer; ingen rettelser implementere
 
 ## Completed
 
+- [x] **Q03** Lydreview lukket for nu efter brugerens afprøvning: Bluetooth-synk
+  fungerer godt; Bluetooth-medhør fungerer dårligt, men beholdes urørt efter
+  Dennis' ønske. Det er en accepteret begrænsning, ikke en påstand om bestået
+  fuld test af alle lydruter eller udstyr.
 - [x] **I06** Syv nye spilformater med hver sin progression.
 - [x] **R01** Undersøg nuværende flow, Duolingo og Melodics.
 - [x] **R02** Vis de faktiske game screens og kontrollér identiteten.
@@ -100,6 +128,6 @@ F05 is released from `6daef86`: actual mobile screens reviewed; the timing guide
 follows the existing audio clock and reveals no hidden pitch feedback. The public
 build's countdown, GO, pause and offline reload were verified.
 
-259 unit tests and 51 browser scenarios cover detection, scoring, generated game challenges, shared path credit, migration, interruptions, offline resume, update safety, hidden feedback, timing cues, summary icon geometry and monitoring discoverability. All checks passed in [release run 48240241996](https://github.com/dennistrue/klang/actions/runs/48240241996). Synthetic microphone input does not establish physical iPhone or Bluetooth performance; Q03 remains separate.
+259 unit tests and 51 browser scenarios cover detection, scoring, generated game challenges, shared path credit, migration, interruptions, offline resume, update safety, hidden feedback, timing cues, summary icon geometry and monitoring discoverability. All checks passed in [release run 48240241996](https://github.com/dennistrue/klang/actions/runs/48240241996). Synthetic microphone input does not establish physical iPhone or Bluetooth performance. Q03 is closed for now at Dennis' request based on his feedback; poor Bluetooth monitoring is accepted without changes.
 
 Taste and Impeccable are unavailable in the current skill catalog. Manual mobile review has been performed; their final audits have not been claimed.
