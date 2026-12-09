@@ -60,6 +60,19 @@ Gennemgået: [aktuelle path-øvelser](../src/core/curriculum.ts),
 [grundøvelser](../src/core/exercises.ts), [spil og deres observationer](../src/core/games.ts)
 og [spillenes regler](games-v1.md).
 
+**Opfølgning: faktisk evidens, 9. december.** [Analysen af spil, målinger og
+historik](skill-evidence-review.md) kobler alle formater til primær/sekundær
+færdighed. Missing Notes placeres primært under genkaldelse med musikalsk støtte,
+fordi brugeren kun synger hullerne. Træfsikkerhed og stabilitet har direkte
+målinger; melodisk kontrol måles delvist. Hukommelse og harmonisk selvstændighed
+har opgavespecifik evidens, og selvbedømmelse undersøges kun direkte i Detective.
+
+Fælles totalscorer på tværs af niveauer, hjælp og spil er ikke underbygget.
+Analysen dokumenterer også ufuldstændige opgaveidentiteter i historikken,
+manglende historiske pitchkurver og første-forsøgsdetaljer, samt at Detectives
+`correctionGain` kan vise −2 for identiske optagelser på grund af scorelofter.
+Disse forhold skal afklares før færdighedsscorer; ingen rettelser implementeret.
+
 ## Completed
 
 - [x] **I06** Syv nye spilformater med hver sin progression.
