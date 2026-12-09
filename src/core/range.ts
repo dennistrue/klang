@@ -53,3 +53,98 @@ export function rangeProblem(low: number, high: number): string {
     return "The measured range is too narrow for all exercises. The app needs at least 7 semitones. Measure again or choose a comfortable range manually in Settings.";
   return "";
 }
+
+export type RangeDirection = "anchor" | "low" | "high";
+/** Observe a supported local endpoint, not accuracy against a reference.
+ * Continuous glides are valid; isolated spikes, silence and octave flips are not. */
+export function measureRangeMovement(
+  frames: PitchFrame[],
+  direction: RangeDirection,
+  previous?: number,
+): RangeReading & { pitch: number } {
+  const bins = new Map<number, number>();
+  const outside = new Set<number>();
+  for (const f of frames) {
+    if (
+      !Number.isFinite(f.time) ||
+      f.time < 0.4 ||
+      f.time >= RANGE_CAPTURE_SECONDS ||
+      !f.hz ||
+      !Number.isFinite(f.hz) ||
+      f.hz <= 0
+    )
+      continue;
+    const midi = hzToMidi(f.hz);
+    const bin = Math.floor((f.time + 1e-8) / 0.05);
+    if (midi < 36 || midi > 84) {
+      outside.add(bin);
+      continue;
+    }
+    if (!bins.has(bin)) bins.set(bin, midi);
+  }
+  if (bins.size < 20 && outside.size >= 20)
+    throw new Error(
+      "We heard your voice outside the app’s C2–C6 range. Keep your current limit, or try a comfortable note inside that range.",
+    );
+  if (bins.size < 20)
+    throw new Error(
+      "We heard too little of your voice. Try again with a comfortable sound.",
+    );
+  const readings = [...bins].sort((a, b) => a[0] - b[0]);
+  const runs: number[][] = [];
+  let run: number[] = [];
+  for (let i = 0; i < readings.length; i++) {
+    const [bin, pitch] = readings[i];
+    if (
+      i &&
+      (bin - readings[i - 1][0] > 2 ||
+        Math.abs(pitch - readings[i - 1][1]) > 1.5)
+    ) {
+      runs.push(run);
+      run = [];
+    }
+    run.push(pitch);
+  }
+  runs.push(run);
+  const windows: number[] = [];
+  for (const r of runs)
+    for (let i = 0; i + 10 <= r.length; i++) {
+      const slice = r.slice(i, i + 10).sort((a, b) => a - b);
+      if (slice[9] - slice[0] <= 1.5) windows.push((slice[4] + slice[5]) / 2);
+    }
+  if (!windows.length)
+    throw new Error(
+      "The reading was unclear. Move gently and linger briefly at a comfortable point.",
+    );
+  windows.sort((a, b) => a - b);
+  if (windows.at(-1)! - windows[0] > 6)
+    throw new Error(
+      "We heard a large jump. Try a smaller, connected movement so we can check the reading.",
+    );
+  const pitch =
+    direction === "low"
+      ? windows[0]
+      : direction === "high"
+        ? windows.at(-1)!
+        : windows[Math.floor(windows.length / 2)];
+  if (previous !== undefined) {
+    if (Math.abs(pitch - previous) > 3)
+      throw new Error(
+        "That was a larger step than this check needs. Try a small movement from your last comfortable note.",
+      );
+    if (
+      (direction === "low" && pitch > previous - 0.15) ||
+      (direction === "high" && pitch < previous + 0.15)
+    )
+      throw new Error(
+        `We have not caught a ${direction === "low" ? "lower" : "higher"} note yet. Try again, or keep your current limit.`,
+      );
+  }
+  const midi = Math.round(pitch);
+  return {
+    pitch,
+    midi,
+    cents: (pitch - midi) * 100,
+    voicedSeconds: bins.size * 0.05,
+  };
+}

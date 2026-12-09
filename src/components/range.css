@@ -1,0 +1,123 @@
+.comfort-test .lesson-heading h1 {
+  font-family: "Fraunces Story", Georgia, serif;
+}
+.comfort-test .lesson-footer {
+  gap: 10px;
+}
+.comfort-direction {
+  text-align: center;
+  padding: 14px 0;
+}
+.comfort-direction .mic-orb {
+  margin: 0 auto 18px;
+  width: 100px;
+  height: 100px;
+}
+.comfort-direction p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.comfort-direction .text-button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  margin: 12px auto;
+}
+.comfort-direction small {
+  display: block;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.comfort-live {
+  width: min(100%, 520px);
+  margin: auto;
+  text-align: center;
+}
+.comfort-live > strong {
+  color: #e4c4a6;
+  font-size: 21px;
+}
+.comfort-live svg {
+  display: block;
+  width: 100%;
+  margin: 12px auto;
+}
+.comfort-live svg path {
+  fill: none;
+  stroke: #e4c4a6;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.comfort-live svg circle {
+  fill: #e4c4a6;
+}
+.comfort-live svg text {
+  fill: #bcb0c4;
+  font-size: 10px;
+}
+.comfort-candidate {
+  text-align: center;
+  padding: 28px 0;
+}
+.comfort-candidate > strong {
+  display: block;
+  font-family: "Fraunces Story", Georgia, serif;
+  font-size: 64px;
+  margin: 14px;
+}
+.comfort-training {
+  background: #e4c4a612;
+  border: 1px solid #e4c4a640;
+  border-radius: 20px;
+  text-align: center;
+  padding: 20px;
+  margin-top: 20px;
+}
+.comfort-training strong {
+  display: block;
+  font-size: 29px;
+  margin: 8px;
+}
+.comfort-training p {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.range-suggestion {
+  margin: 18px 0;
+  padding: 18px;
+  border: 1px solid #70505a30;
+  border-radius: 20px;
+  background: #fffaf0;
+}
+.range-suggestion h2 {
+  font-size: 20px;
+  margin: 0 0 8px;
+}
+.range-suggestion p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.range-suggestion > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.range-suggestion a {
+  font-weight: 700;
+  color: #623d53;
+}
+.range-suggestion .text-button {
+  color: #705967;
+  font-size: 13px;
+}
+@media (max-width: 380px) {
+  .comfort-test .lesson-heading h1 {
+    font-size: 27px;
+  }
+  .comfort-test .range-result strong {
+    font-size: 28px;
+  }
+}

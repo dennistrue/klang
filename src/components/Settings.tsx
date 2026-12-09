@@ -1,3 +1,4 @@
+import { loadVoiceSettings } from "../core/voiceRange";
 import { useEffect, useState } from "react";
 import { Check, Download, Smartphone, Trash2, ShieldCheck } from "./Icons";
 import { RANGE_PRESETS, noteName } from "../core/exercises";
@@ -109,8 +110,8 @@ export function Settings({
     }
   }
   function update(low: number, high: number) {
-    if (high - low < 7) {
-      setError("Choose at least 7 semitones so all exercises fit your range.");
+    if (high < low) {
+      setError("Your highest note must not be below your lowest note.");
       return;
     }
     setError("");
@@ -133,7 +134,9 @@ export function Settings({
       <a className="range-test-entry" href="#registertest">
         <span>
           <strong>Find your vocal range</strong>
-          <span>Two short voice checks. A range that fits you.</span>
+          <span>
+            Explore gently up and down. You decide what feels comfortable.
+          </span>
         </span>
         <span className="range-test-entry-action">Start test</span>
       </a>
@@ -148,11 +151,23 @@ export function Settings({
         Voice monitoring · Hear yourself in headphones
       </button>
       <section className="settings-card">
-        <h2>Your vocal range</h2>
+        <h2>Your training range</h2>
         <p>
-          Choose notes you can sing comfortably. We’ll fit every exercise to
-          you.
+          These are your everyday training notes. Lessons that need more room
+          wait until your range fits them. Changing these notes manually pauses
+          automatic range exploration.
         </p>
+        {loadVoiceSettings().profile && (
+          <p className="small">
+            Last full comfort test:{" "}
+            {new Date(loadVoiceSettings().profile!.testedAt).toLocaleDateString(
+              "en-GB",
+            )}
+            . Confirmed limits:{" "}
+            {noteName(loadVoiceSettings().profile!.comfortable.low)}–
+            {noteName(loadVoiceSettings().profile!.comfortable.high)}.
+          </p>
+        )}
         <div className="presets">
           {RANGE_PRESETS.map((r) => (
             <button

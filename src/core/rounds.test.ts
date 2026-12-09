@@ -44,7 +44,7 @@ describe("five-sequence rounds", () => {
   });
   it("rejects unsupported registers instead of placing notes outside them", () => {
     for (const range of [
-      { low: 55, high: 61 },
+      { low: 55, high: 54 },
       { low: 35, high: 55 },
       { low: 70, high: 85 },
       { low: 55.5, high: 67 },

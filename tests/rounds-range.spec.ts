@@ -19,15 +19,14 @@ async function assertFits(page: Page) {
     ),
   ).toBe(true);
 }
-async function measureBoth(page: Page) {
-  await page.getByRole("button", { name: "Measure my low note" }).click();
+async function measureComfort(page: Page, name: string) {
+  await page.getByRole("button", { name, exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "And how high?" }),
+    page.getByRole("heading", { name: "Did that feel and sound comfortable?" }),
   ).toBeVisible({ timeout: 11000 });
-  await page.getByRole("button", { name: "Measure my high note" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Here’s where your voice lives" }),
-  ).toBeVisible({ timeout: 11000 });
+  await page
+    .getByRole("button", { name: "Yes, comfortable", exact: true })
+    .click();
 }
 
 test("a five-sequence round works offline, stores distinct histories and starts a fresh round", async ({
@@ -109,19 +108,17 @@ test("a five-sequence round works offline, stores distinct histories and starts 
   await expect(page.locator("tbody tr")).toHaveCount(1);
 });
 
-test("range test measures real microphone pitches offline and applies only after confirmation", async ({
+test("guided comfort test measures real microphone pitches offline and applies an inset range only after confirmation", async ({
   page,
   context,
 }) => {
-  test.setTimeout(40000);
+  test.setTimeout(75000);
   await page.setViewportSize({ width: 390, height: 844 });
-  await synthesizeMic(page, [48, 67].map(midiToHz));
+  await synthesizeMic(page, [60.2, 57.7, 55.2, 62.8, 65.4].map(midiToHz));
   await page.goto("./#indstillinger");
   await page.getByRole("button", { name: /Middle G3–G4/ }).click();
   const previous = await savedRange(page);
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready;
-  });
+  await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await context.setOffline(true);
   await page.reload();
@@ -129,83 +126,132 @@ test("range test measures real microphone pitches offline and applies only after
   await page.screenshot({
     path: "test-results/range-start-mobile.png",
     fullPage: true,
-    animations: "disabled",
   });
-  await measureBoth(page);
-  await expect(page.locator(".range-result strong")).toHaveText(["C3", "G4"]);
+  await measureComfort(page, "Find my starting note");
+  await measureComfort(page, "Try a little lower");
+  await measureComfort(page, "Try a little lower");
+  await page
+    .getByRole("button", { name: "That’s my low limit", exact: true })
+    .click();
+  await measureComfort(page, "Try a little higher");
+  await measureComfort(page, "Try a little higher");
+  await page
+    .getByRole("button", { name: "That’s my high limit", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Room to sing comfortably" }),
+  ).toBeVisible();
+  await expect(page.locator(".range-result strong")).toHaveText(["G3", "F4"]);
   expect(await savedRange(page)).toBe(previous);
   expect(await history(page)).toEqual([]);
+  await expect(page.locator(".comfort-training strong")).toHaveText("A3–E4");
   await page.screenshot({
     path: "test-results/range-result-mobile.png",
     fullPage: true,
-    animations: "disabled",
   });
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await assertFits(page);
   }
-  await page.getByRole("button", { name: "Hear both notes" }).click();
-  await expect(
-    page.getByRole("button", { name: "Use this range" }),
-  ).toBeDisabled();
-  await expect(
-    page.getByRole("button", { name: "Hear both notes" }),
-  ).toBeVisible({ timeout: 6000 });
-  await page.getByRole("button", { name: "Use this range" }).click();
+  await page.getByRole("button", { name: "Use training range" }).click();
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("combobox", { name: "Lowest note" })).toHaveValue(
-    "48",
+    "57",
   );
   await expect(
     page.getByRole("combobox", { name: "Highest note" }),
-  ).toHaveValue("67");
+  ).toHaveValue("64");
+  const saved = JSON.parse((await savedRange(page))!);
+  expect(saved.profile.comfortable.low).toBeCloseTo(55.2, 1);
+  expect(saved.profile.comfortable.high).toBeCloseTo(65.4, 1);
+  expect(saved.profile.changes).toHaveLength(1);
   expect(await history(page)).toEqual([]);
 });
 
-test("a narrow measured range cannot replace the existing range and can be retried", async ({
+test("a narrow comfortable range is accepted and daily practice stays inside it", async ({
   page,
 }) => {
-  test.setTimeout(30000);
-  await synthesizeMic(page, [57, 59].map(midiToHz));
-  await page.goto("./#indstillinger");
-  await page.getByRole("button", { name: /High C4–C5/ }).click();
-  const previous = await savedRange(page);
-  await page.getByRole("link", { name: /Find your vocal range/ }).click();
-  await measureBoth(page);
-  await expect(page.getByRole("alert")).toContainText("too narrow");
+  test.setTimeout(45000);
+  await synthesizeMic(page, [60.2, 59.4, 61.5].map(midiToHz));
+  await page.goto("./#registertest");
+  await measureComfort(page, "Find my starting note");
+  await measureComfort(page, "Try a little lower");
+  await page
+    .getByRole("button", { name: "That’s my low limit", exact: true })
+    .click();
+  await measureComfort(page, "Try a little higher");
+  await page
+    .getByRole("button", { name: "That’s my high limit", exact: true })
+    .click();
   await expect(
-    page.getByRole("button", { name: "Use this range" }),
-  ).toBeDisabled();
-  expect(await savedRange(page)).toBe(previous);
-  await page.getByRole("button", { name: "Measure again" }).click();
+    page.getByRole("button", { name: "Use training range" }),
+  ).toBeEnabled();
+  await page.getByRole("button", { name: "Use training range" }).click();
+  const range = JSON.parse((await savedRange(page))!);
+  expect([range.low, range.high]).toEqual([60, 61]);
+  await page.goto("./");
+  await page
+    .getByRole("button", { name: "Daily practice", exact: true })
+    .click();
+  await page.getByRole("checkbox", { name: /No headphones/ }).check();
+  const plan = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("pitch-story.daily.v4.60-61.false.10")!),
+  );
+  expect(plan.tasks.length).toBeGreaterThan(0);
+  expect(
+    plan.tasks.every((t: any) =>
+      t.targets.every((n: any) => n.midi >= 60 && n.midi <= 61),
+    ),
+  ).toBe(true);
+  await page.goto("./#pas/free/melody");
   await expect(
-    page.getByRole("heading", { name: "How low can you comfortably sing?" }),
+    page.getByRole("heading", { name: "This lesson needs more room" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Exit range test" }).click();
-  expect(await savedRange(page)).toBe(previous);
+});
+
+test("rejecting an uncomfortable candidate keeps the last confirmed limit", async ({
+  page,
+}) => {
+  test.setTimeout(40000);
+  await synthesizeMic(page, [60.2, 58.2, 62.2].map(midiToHz));
+  await page.goto("./#registertest");
+  await measureComfort(page, "Find my starting note");
+  await page
+    .getByRole("button", { name: "Try a little lower", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Did that feel and sound comfortable?" }),
+  ).toBeVisible({ timeout: 11000 });
+  await page
+    .getByRole("button", { name: "Not comfortable — keep my limit" })
+    .click();
+  await measureComfort(page, "Try a little higher");
+  await page
+    .getByRole("button", { name: "That’s my high limit", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Use training range" }).click();
+  const saved = JSON.parse((await savedRange(page))!);
+  expect(saved.profile.comfortable.low).toBeCloseTo(60.2, 1);
+  expect(saved.profile.comfortable.high).toBeCloseTo(62.2, 1);
 });
 
 test("leaving a range measurement releases the microphone without changing data", async ({
   page,
 }) => {
-  await synthesizeMic(page, midiToHz(48));
+  await synthesizeMic(page, midiToHz(60));
   await page.goto("./#registertest");
-  await page.getByRole("button", { name: "Measure my low note" }).click();
+  await page.getByRole("button", { name: "Find my starting note" }).click();
   await expect(page.locator(".countdown")).toBeVisible();
   await page.getByRole("button", { name: "Stop measurement" }).click();
   await expect(
-    page.getByRole("button", { name: "Measure my low note" }),
+    page.getByRole("button", { name: "Find my starting note" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Measure my low note" }).click();
+  await page.getByRole("button", { name: "Find my starting note" }).click();
   await expect(page.locator(".countdown")).toBeVisible();
   await page.getByRole("button", { name: "Exit range test" }).click();
   await expect
-    .poll(() =>
-      page.evaluate(
-        () => (window as unknown as { stoppedTracks: number }).stoppedTracks,
-      ),
-    )
+    .poll(() => page.evaluate(() => (window as any).stoppedTracks))
     .toBe(2);
   expect(await savedRange(page)).toBeNull();
   expect(await history(page)).toEqual([]);

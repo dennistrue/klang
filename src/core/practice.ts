@@ -73,7 +73,7 @@ export function isPracticeContext(value: unknown): value is PracticeContext {
     Number.isInteger(p.range.high) &&
     p.range.low >= 36 &&
     p.range.high <= 84 &&
-    p.range.high - p.range.low >= 7
+    p.range.high >= p.range.low
   );
 }
 export const sequenceName = (targets: Target[]) =>
@@ -137,8 +137,6 @@ export function makePracticeRound(
   random: () => number = Math.random,
 ): Target[][] {
   makeTargets(exercise, range); // Shared range validation.
-  if (range.high - range.low < 7)
-    throw new Error("Choose at least 7 semitones.");
   const type = exercise.pattern || exercise.id;
   const single = exercise.offsets.length === 1;
   const intervals = type === "small" ? [1, 2, 3] : [4, 5, 6, 7];
@@ -184,7 +182,8 @@ export function makePracticeRound(
   }
   const firstDirection = random() < 0.5 ? "up" : "down";
   for (let i = 0; i < ROUND_LENGTH; i++) {
-    const available = candidates.filter((c) => !selected.includes(c));
+    const unused = candidates.filter((c) => !selected.includes(c));
+    const available = unused.length ? unused : candidates;
     const direction =
       i % 2 === 0 ? firstDirection : firstDirection === "up" ? "down" : "up";
     const preferred = available.filter((c) =>

@@ -172,6 +172,7 @@ describe("shared path progression", () => {
     expect(chapterUnlocked(1, h, range)).toBe(false);
     expect(stepUnlocked(stepById("match-2")!, h, range)).toBe(true);
     expect(stepUnlocked(stepById("melody-1")!, h, range)).toBe(true);
+    expect(stepUnlocked(stepById("melody-1")!, h, { low: 56, high: 66 })).toBe(true);
     expect(stepUnlocked(stepById("glide-2")!, h, range)).toBe(false);
     expect(stepUnlocked(stepById("match-3")!, h, range)).toBe(false);
     const newEvidence = h.map(a => ({ ...a, practice: { ...a.practice!, curriculum: { ...a.practice!.curriculum!, version: 3 } } }));

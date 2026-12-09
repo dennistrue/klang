@@ -97,7 +97,7 @@ describe("varied practice", () => {
   );
   it("rejects unsupported registers and does not mutate prior rounds", () => {
     for (const range of [
-      { low: 55, high: 61 },
+      { low: 55, high: 54 },
       { low: 35, high: 55 },
       { low: 70, high: 85 },
       { low: 55.5, high: 67 },

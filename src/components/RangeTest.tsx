@@ -3,7 +3,6 @@ import {
   ArrowDown,
   ArrowUp,
   Check,
-  Headphones,
   Mic,
   Play,
   RotateCcw,
@@ -13,99 +12,126 @@ import {
 import { AudioEngine, audioError } from "../core/audio";
 import { hzToMidi, noteName } from "../core/exercises";
 import type { VoiceRange } from "../core/exercises";
-import {
-  measureRangeTone,
-  RANGE_CAPTURE_SECONDS,
-  rangeProblem,
-} from "../core/range";
+import { measureRangeMovement, RANGE_CAPTURE_SECONDS } from "../core/range";
+import type { RangeDirection } from "../core/range";
 import type { PitchFrame } from "../core/scoring";
 import { useMonitoring } from "../hooks/useMonitoring";
 import { useMicrophone } from "../hooks/useMicrophone";
 import { MicrophoneStatus, MicrophoneGuide } from "./MicrophoneInfo";
-import { saveRange } from "../core/storage";
-type Phase = "ready" | "permission" | "countdown" | "recording" | "review";
+import {
+  loadVoiceSettings,
+  saveComfortRange,
+  snoozeRangeSuggestion,
+  trainingRange,
+} from "../core/voiceRange";
+import "./range.css";
+
+type Phase =
+  "ready" | "permission" | "countdown" | "recording" | "confirm" | "review";
 export function RangeTest({
   onExit,
   onApply,
+  extension,
 }: {
   onExit: () => void;
   onApply: (range: VoiceRange) => void;
+  extension?: "low" | "high";
 }) {
-  const [engine] = useState(() => new AudioEngine()),
-    [phase, setPhase] = useState<Phase>("ready"),
-    [step, setStep] = useState<"low" | "high">("low");
-  const [low, setLow] = useState<number | null>(null),
-    [high, setHigh] = useState<number | null>(null),
-    [count, setCount] = useState(3),
-    [frame, setFrame] = useState<PitchFrame | null>(null),
-    [error, setError] = useState(""),
-    [playing, setPlaying] = useState(false);
+  const [saved] = useState(loadVoiceSettings);
+  const side = saved.profile?.active ? extension : undefined;
+  const [engine] = useState(() => new AudioEngine());
+  const [phase, setPhase] = useState<Phase>("ready");
+  const [direction, setDirection] = useState<RangeDirection>(side || "anchor");
+  const [low, setLow] = useState<number | null>(
+    side ? saved.profile!.comfortable.low : null,
+  );
+  const [high, setHigh] = useState<number | null>(
+    side ? saved.profile!.comfortable.high : null,
+  );
+  const [candidate, setCandidate] = useState<number | null>(null);
+  const [count, setCount] = useState(3);
+  const [frames, setFrames] = useState<PitchFrame[]>([]);
+  const [error, setError] = useState("");
+  const [playing, setPlaying] = useState(false);
+  const generation = useRef(0);
+  const heading = useRef<HTMLHeadingElement>(null);
   const monitoring = useMonitoring();
   const microphone = useMicrophone(engine);
+  const busy = ["permission", "countdown", "recording"].includes(phase);
+  const previous =
+    direction === "low" ? low : direction === "high" ? high : null;
+  const atEdge =
+    previous !== null &&
+    (direction === "low" ? previous <= 36.15 : previous >= 83.85);
   useEffect(() => {
     engine.setMonitoring(monitoring.enabled ? monitoring.level : 0);
   }, [engine, monitoring.enabled, monitoring.level]);
-  const heading = useRef<HTMLHeadingElement>(null),
-    busy =
-      phase === "permission" || phase === "countdown" || phase === "recording";
-  useEffect(() => () => engine.close(), [engine]);
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    heading.current?.focus({ preventScroll: true });
-  }, [step, phase === "review"]);
+  useEffect(
+    () => () => {
+      generation.current++;
+      engine.close();
+    },
+    [engine],
+  );
+  function stop(message = "") {
+    generation.current++;
+    engine.stop();
+    setPlaying(false);
+    setFrames([]);
+    setError(message);
+    if (busy) setPhase("ready");
+  }
   useEffect(() => {
     const hidden = () => {
-      if (document.hidden && (busy || playing)) {
-        engine.stop();
-        setPlaying(false);
-        if (busy) setPhase("ready");
-        setError(
-          "Measurement stopped because the app went into the background. Try again with the app open.",
+      if (document.hidden && (busy || playing))
+        stop(
+          "Measurement paused. Your confirmed notes are kept; try this step again.",
         );
-      }
     };
     document.addEventListener("visibilitychange", hidden);
     return () => document.removeEventListener("visibilitychange", hidden);
-  }, [busy, playing, engine]);
-  function fail(message: string) {
-    engine.stop();
-    setPlaying(false);
-    setError(message);
-    if (phase !== "review") setPhase("ready");
-  }
-  function stop() {
-    engine.stop();
-    setFrame(null);
-    setPlaying(false);
-    if (phase !== "review") setPhase("ready");
-  }
+  });
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    heading.current?.focus({ preventScroll: true });
+  }, [direction, phase === "confirm", phase === "review"]);
   async function measure() {
+    const run = ++generation.current;
     setError("");
-    setFrame(null);
+    setFrames([]);
+    setCandidate(null);
     setPhase("permission");
+    const fail = (message: string) => {
+      if (run === generation.current) {
+        engine.stop();
+        setPhase("ready");
+        setError(message);
+      }
+    };
     try {
       await engine.sing(
         [{ midi: 60, start: 0, duration: RANGE_CAPTURE_SECONDS }],
         (n) => {
-          setCount(n);
-          setPhase(n ? "countdown" : "recording");
+          if (run === generation.current) {
+            setCount(n);
+            setPhase(n ? "countdown" : "recording");
+          }
         },
-        setFrame,
-        (frames) => {
+        (f) => {
+          if (run === generation.current) setFrames((old) => [...old, f]);
+        },
+        (readings) => {
+          if (run !== generation.current) return;
           try {
-            const reading = measureRangeTone(frames);
-            if (step === "low") {
-              setLow(reading.midi);
-              setStep("high");
-              setPhase("ready");
-            } else {
-              setHigh(reading.midi);
-              setPhase("review");
-            }
-            setFrame(null);
+            const r = measureRangeMovement(
+              readings,
+              direction,
+              previous ?? undefined,
+            );
+            setCandidate(r.pitch);
+            setPhase("confirm");
           } catch (e) {
-            setError((e as Error).message);
-            setPhase("ready");
+            fail((e as Error).message);
           }
         },
         fail,
@@ -116,191 +142,294 @@ export function RangeTest({
       fail(audioError(e));
     }
   }
-  async function preview() {
+  function comfortable() {
+    if (candidate === null) return;
+    if (direction === "anchor") {
+      setLow(candidate);
+      setHigh(candidate);
+      setDirection("low");
+    } else if (direction === "low") setLow(candidate);
+    else setHigh(candidate);
+    setCandidate(null);
     setError("");
+    setFrames([]);
+    setPhase(side ? "review" : "ready");
+  }
+  function finishDirection() {
+    setError("");
+    setCandidate(null);
+    setFrames([]);
+    if (side) {
+      try {
+        snoozeRangeSuggestion();
+        onExit();
+      } catch {
+        setError(
+          "Could not save your reminder preference. Your range is unchanged.",
+        );
+      }
+    } else if (direction === "low") {
+      setDirection("high");
+      setPhase("ready");
+    } else if (direction === "high") setPhase("review");
+    else setPhase("ready");
+  }
+  async function guide() {
+    const midi = Math.round(
+      Math.max(
+        36,
+        Math.min(
+          84,
+          (previous ?? (saved.low + saved.high) / 2) +
+            (direction === "low" ? -1 : direction === "high" ? 1 : 0),
+        ),
+      ),
+    );
     setPlaying(true);
+    setError("");
+    const run = ++generation.current;
+    const done = () => {
+      if (run === generation.current) setPlaying(false);
+    };
     try {
       await engine.reference(
-        [
-          { midi: low!, start: 0, duration: 1.5 },
-          { midi: high!, start: 1.5, duration: 1.5 },
-        ],
+        [{ midi, start: 0, duration: 1.2 }],
         () => {},
-        () => setPlaying(false),
-        fail,
+        done,
+        (m) => {
+          done();
+          setError(m);
+        },
       );
     } catch (e) {
-      fail(audioError(e));
+      done();
+      setError(audioError(e));
     }
   }
-  function retry() {
-    engine.stop();
-    setPlaying(false);
-    setPhase("ready");
-    setStep("low");
-    setLow(null);
-    setHigh(null);
-    setFrame(null);
-    setError("");
+  let training: VoiceRange | null = null,
+    problem = "";
+  if (low !== null && high !== null) {
+    try {
+      training = trainingRange({ low, high });
+    } catch (e) {
+      problem = (e as Error).message;
+    }
   }
   function apply() {
-    const range = { low: low!, high: high! };
+    if (low === null || high === null || !training) return;
     try {
-      saveRange(range);
-      engine.stop();
-      onApply(range);
-    } catch {
-      setError("Your range could not be saved on this device. Try again.");
+      const next = saveComfortRange({ low, high }, side || "test");
+      stop();
+      onApply({ low: next.low, high: next.high });
+    } catch (e) {
+      setError(
+        (e as Error).message || "Your range could not be saved. Try again.",
+      );
     }
   }
-  const problem = low !== null && high !== null ? rangeProblem(low, high) : "";
-  const isLow = step === "low",
-    review = phase === "review",
-    note = frame?.hz ? noteName(hzToMidi(frame.hz)) : "—";
+  function restart() {
+    stop();
+    setLow(side ? saved.profile!.comfortable.low : null);
+    setHigh(side ? saved.profile!.comfortable.high : null);
+    setDirection(side || "anchor");
+    setPhase("ready");
+  }
+  const title =
+    phase === "review"
+      ? "Room to sing comfortably"
+      : phase === "confirm"
+        ? "Did that feel and sound comfortable?"
+        : direction === "anchor"
+          ? "Start somewhere easy"
+          : direction === "low"
+            ? "A little lower?"
+            : "A little higher?";
+  const valid = frames
+    .filter((f) => f.hz !== null && Number.isFinite(f.hz))
+    .map((f) => ({ time: f.time, midi: hzToMidi(f.hz!) }))
+    .filter((f) => f.midi >= 36 && f.midi <= 84);
+  const latest = frames.at(-1);
+  const bottom = Math.min(previous ?? 60, ...valid.map((f) => f.midi)) - 2;
+  const top = Math.max(previous ?? 60, ...valid.map((f) => f.midi)) + 2;
+  const y = (midi: number) => 140 - ((midi - bottom) / (top - bottom)) * 120;
+  let path = "";
+  let lastTime = -1;
+  for (const f of valid) {
+    path += `${lastTime < 0 || f.time - lastTime > 0.15 ? "M" : "L"}${20 + (f.time / 4) * 280},${y(f.midi)} `;
+    lastTime = f.time;
+  }
   return (
-    <div className="lesson range-test">
+    <div className="lesson range-test comfort-test">
       <header className="lesson-header">
         <button
           className="icon-button"
-          onClick={onExit}
+          onClick={() => {
+            stop();
+            onExit();
+          }}
           aria-label="Exit range test"
         >
           <X size={25} />
         </button>
         <div className="lesson-progress">
           <div className="lesson-meta">
-            <span>Find your vocal range</span>
             <span>
-              {review ? "Your result" : `${isLow ? 1 : 2} of 2 notes`}
+              {side ? "A small range check" : "Find your comfortable range"}
             </span>
-          </div>
-          <div className="step-track">
-            <span className="filled" />
-            <span className={!isLow || review ? "filled" : ""} />
+            <span>
+              {phase === "review"
+                ? "Your result"
+                : direction === "anchor"
+                  ? "Start"
+                  : direction === "low"
+                    ? "Explore down"
+                    : "Explore up"}
+            </span>
           </div>
         </div>
       </header>
       <main className="lesson-main">
         <div className="lesson-heading">
-          <span className="eyebrow">
-            {review
-              ? "YOUR MEASURED RANGE"
-              : isLow
-                ? "YOUR LOW NOTE"
-                : "YOUR HIGH NOTE"}
-          </span>
+          <span className="eyebrow">COMFORT, NOT A PITCH SCORE</span>
           <h1 ref={heading} tabIndex={-1}>
-            {review
-              ? "Here’s where your voice lives"
-              : isLow
-                ? "How low can you comfortably sing?"
-                : "And how high?"}
+            {title}
           </h1>
           <p>
-            {review
-              ? "We use the two notes you held steadily. Only choose a range that feels comfortable."
-              : `Find your ${isLow ? "lowest" : "highest"} comfortable note. Hold a relaxed “ah” for four seconds without straining.`}
+            {phase === "review"
+              ? "Your everyday notes sit a little inside your confirmed limits."
+              : phase === "confirm"
+                ? "Only you can judge comfort. It is fine if the note was not perfectly in tune."
+                : direction === "anchor"
+                  ? "Sing any easy “ah”. There is no correct note to match."
+                  : "Move gently about one small step, then linger briefly. Stop whenever you have had enough."}
           </p>
         </div>
-        {phase === "ready" || phase === "permission" ? (
-          <div className="ready-stage">
-            <div className="mic-orb">
-              {isLow ? <ArrowDown size={55} /> : <ArrowUp size={55} />}
-            </div>
-            {low !== null && (
-              <span className="pill">
-                <Check size={15} /> Low note: {noteName(low)}
-              </span>
-            )}
-            <div className="ready-tip">
-              <Headphones size={27} />
-              <div>
-                <strong>Find a quiet spot</strong>
-                <p>
-                  Stay on one note. We count down from three before measuring.
-                </p>
-              </div>
-            </div>
-          </div>
-        ) : null}
         {phase === "countdown" && (
           <div className="countdown-stage">
-            <div className="countdown" role="status" aria-live="assertive">
-              <strong key={count}>{count}</strong>
+            <div className="countdown" role="status">
+              <strong>{count}</strong>
             </div>
-            <span className="pill">
-              <Mic size={15} /> Get your {isLow ? "low" : "high"} note ready
-            </span>
+            <p>Get ready to sing comfortably</p>
           </div>
         )}
         {phase === "recording" && (
-          <div className="range-recording">
-            <div className="live-pitch">
-              <span>YOUR VOICE RIGHT NOW</span>
-              <strong>{note}</strong>
-              <p>
-                {frame?.hz ? "Hold the note steadily …" : "Sing a clear “ah” …"}
-              </p>
-            </div>
-            <div className="range-wave">
-              <Mic size={48} />
-            </div>
+          <div className="comfort-live">
+            <strong role="status">
+              {latest?.hz ? "Voice detected" : "Listening for your voice…"}
+            </strong>
+            <p>
+              {direction === "anchor"
+                ? "An easy sound"
+                : direction === "low"
+                  ? "Explore gently down"
+                  : "Explore gently up"}
+            </p>
+            <svg
+              viewBox="0 0 320 165"
+              role="img"
+              aria-label="Your voice movement, without a target pitch"
+            >
+              <text x="12" y="14">
+                Higher
+              </text>
+              <text x="12" y="160">
+                Lower
+              </text>
+              <path d={path} />
+              {valid.at(-1) && (
+                <circle
+                  cx={20 + (valid.at(-1)!.time / 4) * 280}
+                  cy={y(valid.at(-1)!.midi)}
+                  r="5"
+                />
+              )}
+            </svg>
             <div
               className="time-progress"
               role="progressbar"
               aria-label="Range measurement time"
               aria-valuemin={0}
-              aria-valuemax={RANGE_CAPTURE_SECONDS}
-              aria-valuenow={frame?.time || 0}
+              aria-valuemax={4}
+              aria-valuenow={latest?.time || 0}
             >
-              <span
-                style={{
-                  width: `${((frame?.time || 0) / RANGE_CAPTURE_SECONDS) * 100}%`,
-                }}
-              />
+              <span style={{ width: `${((latest?.time || 0) / 4) * 100}%` }} />
             </div>
-            <p className="metrics-caption">
-              {Math.max(0, RANGE_CAPTURE_SECONDS - (frame?.time || 0)).toFixed(
-                1,
-              )}{" "}
-              seconds left
-            </p>
           </div>
         )}
-        {review && (
+        {phase === "ready" && (
+          <div className="comfort-direction">
+            <div className="mic-orb">
+              {direction === "anchor" ? (
+                <Mic size={45} />
+              ) : direction === "low" ? (
+                <ArrowDown size={45} />
+              ) : (
+                <ArrowUp size={45} />
+              )}
+            </div>
+            {previous !== null && (
+              <p>
+                Last comfortable point: around{" "}
+                <strong>{noteName(previous)}</strong>
+              </p>
+            )}
+            <p>
+              {atEdge
+                ? "You have reached the supported edge of the app. Keep this comfortable limit."
+                : "A small step is enough. You can finish this direction at any time."}
+            </p>
+            {!atEdge && (
+              <button
+                className="text-button"
+                onClick={guide}
+                disabled={playing}
+              >
+                <Play size={16} />{" "}
+                {playing ? "Playing guide…" : "Hear a gentle guide"}
+              </button>
+            )}
+            <small>
+              The guide is optional. Your own sung pitch is what we measure.
+            </small>
+          </div>
+        )}
+        {phase === "confirm" && (
+          <div className="comfort-candidate">
+            <span>We heard your voice around</span>
+            <strong>{noteName(candidate!)}</strong>
+            <p>No score. Tell us how it felt.</p>
+          </div>
+        )}
+        {phase === "review" && (
           <>
             <div className="range-result">
               <div>
-                <ArrowDown size={22} />
-                <span>Your low note</span>
+                <span>Comfortable low</span>
                 <strong>{noteName(low!)}</strong>
               </div>
               <span>–</span>
               <div>
-                <ArrowUp size={22} />
-                <span>Your high note</span>
+                <span>Comfortable high</span>
                 <strong>{noteName(high!)}</strong>
               </div>
             </div>
+            {training && (
+              <div className="comfort-training">
+                <span>Your training range</span>
+                <strong>
+                  {noteName(training.low)}–{noteName(training.high)}
+                </strong>
+                <p>
+                  {high! - low! >= 3
+                    ? "A semitone of space at each edge, rounded inward."
+                    : "A compact range for now. Wider exercises will wait."}
+                </p>
+              </div>
+            )}
             <p className="metrics-caption">
-              Two short measurements of your comfortable range.
-              <br />
-              You can always adjust the notes in Settings.
+              We will occasionally offer a small, optional range check. Nothing
+              expands without your comfort confirmation.
             </p>
-            <button
-              className="secondary full"
-              onClick={playing ? stop : preview}
-            >
-              {playing ? (
-                <>
-                  <Square size={16} /> Stop piano notes
-                </>
-              ) : (
-                <>
-                  <Play size={16} /> Hear both notes
-                </>
-              )}
-            </button>
             {problem && (
               <div className="notice" role="alert">
                 {problem}
@@ -309,7 +438,7 @@ export function RangeTest({
           </>
         )}
         <MicrophoneStatus name={microphone} />
-        {phase === "ready" && <MicrophoneGuide />}
+        {phase === "ready" && direction === "anchor" && <MicrophoneGuide />}
         {error && (
           <div className="notice" role="alert">
             {error}
@@ -317,30 +446,77 @@ export function RangeTest({
         )}
       </main>
       <footer className="lesson-footer">
-        {review ? (
+        {busy ? (
+          <button className="secondary full" onClick={() => stop()}>
+            <Square size={16} /> Stop measurement
+          </button>
+        ) : phase === "confirm" ? (
+          <>
+            <button className="primary full" onClick={comfortable}>
+              <Check size={18} /> Yes, comfortable
+            </button>
+            <button className="secondary full" onClick={finishDirection}>
+              {direction === "anchor"
+                ? "Not comfortable — start again"
+                : "Not comfortable — keep my limit"}
+            </button>
+            <button
+              className="text-button"
+              onClick={() => {
+                setCandidate(null);
+                setPhase("ready");
+              }}
+            >
+              Try this measurement again
+            </button>
+          </>
+        ) : phase === "review" ? (
           <>
             <button
               className="primary full"
-              disabled={!!problem || playing}
+              disabled={!training}
               onClick={apply}
             >
-              <Check size={18} /> Use this range
+              <Check size={18} /> Use training range
             </button>
-            <button className="text-button" onClick={retry}>
+            <button className="text-button" onClick={restart}>
               <RotateCcw size={16} /> Measure again
             </button>
           </>
-        ) : busy ? (
-          <button className="secondary full" onClick={stop}>
-            <Square size={16} /> Stop measurement
-          </button>
         ) : (
-          <button className="primary full" onClick={measure}>
-            <Mic size={18} />{" "}
-            {isLow ? "Measure my low note" : "Measure my high note"}
-          </button>
+          <>
+            {!atEdge && (
+              <button
+                className="primary full"
+                disabled={playing}
+                onClick={measure}
+              >
+                <Mic size={18} />{" "}
+                {direction === "anchor"
+                  ? "Find my starting note"
+                  : direction === "low"
+                    ? "Try a little lower"
+                    : "Try a little higher"}
+              </button>
+            )}
+            {direction !== "anchor" && (
+              <button
+                className="secondary full"
+                disabled={playing}
+                onClick={finishDirection}
+              >
+                {side
+                  ? "Keep my current range"
+                  : direction === "low"
+                    ? "That’s my low limit"
+                    : "That’s my high limit"}
+              </button>
+            )}
+          </>
         )}
-        <p>This test changes your range only when you choose to use it.</p>
+        <p>
+          Your saved range changes only when you choose “Use training range”.
+        </p>
       </footer>
     </div>
   );

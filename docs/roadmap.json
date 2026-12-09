@@ -39,7 +39,9 @@
       "id": "I02",
       "status": "done",
       "title": "Implementér bronze, sølv, guld og kapiteloplåsning",
-      "dependsOn": ["I01"],
+      "dependsOn": [
+        "I01"
+      ],
       "acceptance": "Repeated distinct evidence, permanent earned medals, next batch opens at required bronze; migration tested",
       "evidence": "3/4/5 distinct successful attempts earn bronze/silver/gold; all required bronze nodes open the next batch; old earned nodes stay accessible"
     },
@@ -47,7 +49,9 @@
       "id": "I03",
       "status": "done",
       "title": "Tilpas automatisk træning til 5, 10, 15 eller 20 minutter",
-      "dependsOn": ["I02"],
+      "dependsOn": [
+        "I02"
+      ],
       "acceptance": "Mix new, improve and review; respect gates and range; stable offline resume and immediate shared credit",
       "evidence": "5/10/15/20 minute budgets, adaptive 40/40/20 pools, No headphones replacement, persisted task identities and offline resume"
     },
@@ -55,7 +59,10 @@
       "id": "I04",
       "status": "done",
       "title": "Gør stien til hjem og fjern de overflødige menuer",
-      "dependsOn": ["I02", "I03"],
+      "dependsOn": [
+        "I02",
+        "I03"
+      ],
       "acceptance": "One path home with a Daily practice card; a separate screen owns duration, No headphones and Start. Node history and settings remain accessible; no bottom menu",
       "evidence": "Path home, dedicated practice setup, node-specific metrics/history, earlier results in Settings"
     },
@@ -63,7 +70,9 @@
       "id": "I05",
       "status": "done",
       "title": "Gør klaver og visuel guide til faste øvelsesegenskaber",
-      "dependsOn": ["I01"],
+      "dependsOn": [
+        "I01"
+      ],
       "acceptance": "Headphones required label, no piano checkbox, explicit aid-specific credit and no false headset detection claim",
       "evidence": "Piano/full/hidden/Self Check are lesson properties; 3 Self Check nodes span single notes, intervals and melodies; piano requires only the label"
     },
@@ -71,7 +80,10 @@
       "id": "I06",
       "status": "done",
       "title": "Syv nye spilformater med hver sin progression",
-      "dependsOn": ["I01", "I05"],
+      "dependsOn": [
+        "I01",
+        "I05"
+      ],
       "acceptance": "Pitch Detective, Missing Notes, Transpose It, Glide & Land, Hold Your Ground, Harmony Builder and Pitch Memory; 3 levels each; 42 path nodes across 6 chapters; shared daily credit, safe migration and Imagegen art.",
       "evidence": "Seven games × three levels released; 42-node path; 253 unit and 51 browser checks pass; fresh public build, Imagegen art, monitoring entry and offline reload verified."
     },
@@ -79,14 +91,18 @@
       "id": "I07",
       "status": "todo",
       "title": "Byg Songs fra små fraser til sammenhængende sang",
-      "dependsOn": ["I06"],
+      "dependsOn": [
+        "I06"
+      ],
       "acceptance": "Two sourced original/public-domain arrangements, concept-linked phrases, loops and section progression"
     },
     {
       "id": "Q01",
       "status": "done",
       "title": "Test scoring, planvalg, historik, offline og lyd",
-      "dependsOn": ["I01"],
+      "dependsOn": [
+        "I01"
+      ],
       "acceptance": "Automated checks alongside each change; physical iPhone/Bluetooth checks remain separate evidence",
       "evidence": "259 unit tests and 51 browser scenarios in release 6daef86, including new games, timing, by-ear results, icon sizing and monitoring discoverability. CI gates release. Q03 is separately closed for now by the user, with Bluetooth monitoring accepted as a known limitation."
     },
@@ -94,7 +110,9 @@
       "id": "Q03",
       "status": "done",
       "title": "Review medhør og Bluetooth-synk på fysisk udstyr",
-      "dependsOn": ["I05"],
+      "dependsOn": [
+        "I05"
+      ],
       "acceptance": "Closed for now at Dennis' explicit request on 9 December 2026. Bluetooth sync works well in his use; Bluetooth monitoring works poorly but must remain unchanged. No further audio-review work in the current scope.",
       "evidence": "User feedback and accepted limitation, not comprehensive measured validation of wired/wireless routes, reconnects or every device. No audio code changes."
     },
@@ -102,7 +120,13 @@
       "id": "Q02",
       "status": "todo",
       "title": "Afslut med Taste, Impeccable og visuel oprydning",
-      "dependsOn": ["I04", "I06", "I07", "Q01", "Q03"],
+      "dependsOn": [
+        "I04",
+        "I06",
+        "I07",
+        "Q01",
+        "Q03"
+      ],
       "acceptance": "Final design audit after flow is stable; requested skills currently unavailable, not yet used"
     },
     {
@@ -138,10 +162,11 @@
     },
     {
       "id": "Q04",
-      "status": "todo",
+      "status": "done",
       "title": "Byg guidet komforttest og et adaptivt træningsområde",
       "acceptance": "Guide small steps down/up with live visual direction and voice detection, including motion. Measure actual sung pitch without requiring reference accuracy or a pitch score. Ask whether each candidate limit feels and sounds comfortable; let the user retry, stop or confirm. Keep a confirmed comfortable range distinct from a slightly inset training range. Occasionally explore small extensions with explicit comfort confirmation before changing limits, and offer dismissible periodic retest reminders. Preserve history and handle octave errors and narrow ranges without forcing wider singing.",
-      "specification": "range-comfort-plan.md; product requirements incorporated on 9 December 2026, not implemented. Margin, extension cadence/step size and retest interval remain implementation choices."
+      "specification": "range-comfort-plan.md; implemented 9 December 2026. One-semitone inset where space allows, optional extension after 7 days and 3 practice days, 30-day full retest, 7-day snooze.",
+      "evidence": "271 unit tests and 8 targeted browser scenarios pass. Offline full flow, explicit comfort/apply, rejection, narrow range bounds, interruption cleanup, reminders and preserved history/medals checked. Mobile screens reviewed; release CI pending."
     },
     {
       "id": "I08",

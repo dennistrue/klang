@@ -1,6 +1,6 @@
 import { isPracticeContext } from "./practice";
 import type { PracticeContext } from "./practice";
-import { DEFAULT_RANGE } from "./exercises";
+import { loadVoiceSettings, saveManualRange } from "./voiceRange";
 import type { VoiceRange } from "./exercises";
 import type { Metrics } from "./scoring";
 import type { AudioSync } from "./sync";
@@ -21,8 +21,7 @@ export type Attempt = {
   metrics: Metrics;
   game?: GameResult;
 };
-const HISTORY_KEY = "klang.history.v1",
-  RANGE_KEY = "klang.range.v1";
+const HISTORY_KEY = "klang.history.v1";
 export function loadHistory(): { attempts: Attempt[]; warning: string } {
   try {
     const raw = localStorage.getItem(HISTORY_KEY);
@@ -102,22 +101,11 @@ export function saveAttempt(attempt: Attempt): Attempt[] {
   return attempts;
 }
 export function loadRange(): VoiceRange {
-  try {
-    const r = JSON.parse(localStorage.getItem(RANGE_KEY) || "null");
-    return r &&
-      Number.isInteger(r.low) &&
-      Number.isInteger(r.high) &&
-      r.low >= 36 &&
-      r.high <= 84 &&
-      r.high - r.low >= 7
-      ? r
-      : DEFAULT_RANGE;
-  } catch {
-    return DEFAULT_RANGE;
-  }
+  const { low, high } = loadVoiceSettings();
+  return { low, high };
 }
 export function saveRange(range: VoiceRange) {
-  localStorage.setItem(RANGE_KEY, JSON.stringify(range));
+  saveManualRange(range);
 }
 export function clearHistory() {
   localStorage.removeItem(HISTORY_KEY);

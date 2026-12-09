@@ -1,6 +1,7 @@
+import { RangeSuggestion } from "./components/RangeSuggestion";
 import { useEffect, useState } from "react";
 import { SlidersHorizontal, ArrowLeft } from "./components/Icons";
-import { EXERCISES, noteName } from "./core/exercises";
+import { EXERCISES, noteName, exerciseFitsRange } from "./core/exercises";
 import type { VoiceRange } from "./core/exercises";
 import { loadHistory, loadRange } from "./core/storage";
 import { Brand } from "./components/Brand";
@@ -15,7 +16,12 @@ import {
   loadPracticePreferences,
   savePracticePreferences,
 } from "./core/plans";
-import { SKILL_STEPS, stepById, stepUnlocked } from "./core/curriculum";
+import {
+  SKILL_STEPS,
+  stepById,
+  stepUnlocked,
+  stepFitsRange,
+} from "./core/curriculum";
 import type { SessionPlan } from "./core/plans";
 import { LevelSession } from "./components/LevelSession";
 import { LEVELS, levelUnlocked } from "./core/levels";
@@ -106,6 +112,38 @@ export default function App() {
       preferences.minutes,
       fresh,
     );
+  const unavailable =
+    (exercise && !exerciseFitsRange(exercise, range)) ||
+    (section === "niveau" &&
+      levelIndex >= 0 &&
+      LEVELS[levelIndex].exercises.some(
+        (id) =>
+          !exerciseFitsRange(
+            EXERCISES.find((e) => e.id === id)!,
+            range,
+          ),
+      )) ||
+    (section === "pas" &&
+      id !== "daily" &&
+      (() => {
+        const key = route.split("/")[2];
+        const s =
+          id === "path"
+            ? stepById(key)
+            : SKILL_STEPS.find((s) => s.exerciseId === key);
+        return s && !stepFitsRange(s, range);
+      })());
+  if (unavailable)
+    return (
+      <main className="session-intro">
+        <h1>This lesson needs more room</h1>
+        <p>
+          Your training range stays comfortable. Choose one of the steps that
+          fits it.
+        </p>
+        <a href="#sti">Back to the path</a>
+      </main>
+    );
   if (section === "pas") {
     const kind = id,
       stepId = route.split("/")[2];
@@ -177,6 +215,8 @@ export default function App() {
   if (section === "registertest")
     return (
       <RangeTest
+        key={route}
+        extension={id === "low" || id === "high" ? id : undefined}
         onExit={() => navigate("indstillinger", true)}
         onApply={(value) => {
           setRange(value);
@@ -226,6 +266,10 @@ export default function App() {
               plan={plan!}
               history={stored.attempts}
               onOpen={() => navigate("practice")}
+            />
+            <RangeSuggestion
+              key={`${range.low}-${range.high}-${route}`}
+              history={stored.attempts}
             />
             <Trail
               history={stored.attempts}

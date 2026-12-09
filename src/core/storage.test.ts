@@ -144,7 +144,7 @@ it("preserves old history and validates optional practice context", () => {
   for (const invalid of [
     { ...practice, mode: "anything" },
     { ...practice, generator: 0 },
-    { ...practice, range: { low: 60, high: 62 } },
+    { ...practice, range: { low: 62, high: 60 } },
   ]) {
     store.set(
       "klang.history.v1",

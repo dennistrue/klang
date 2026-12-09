@@ -1,3 +1,4 @@
+import { exerciseFitsRange } from "./exercises";
 import { EXERCISES } from "./exercises";
 import type { Exercise, Target, VoiceRange } from "./exercises";
 import { makePracticeRound, sequenceName, GENERATOR_VERSION } from "./practice";
@@ -343,6 +344,11 @@ export function stepExercise(s: SkillStep): Exercise {
     accompanied: s.aids.piano !== "none",
   };
 }
+export function stepFitsRange(s: SkillStep, range: VoiceRange) {
+  return s.format
+    ? range.high - range.low >= 7
+    : exerciseFitsRange(stepExercise(s), range);
+}
 export function stepRange(s: SkillStep, range: VoiceRange): VoiceRange {
   if (!s.central || range.high - range.low <= 7) return range;
   const low = Math.floor((range.low + range.high - 7) / 2);
@@ -437,17 +443,22 @@ export function skillProgress(
   history: Attempt[],
   range: VoiceRange,
 ) {
-  let recent: Attempt[] = [],
-    medal: Medal = "none";
+  // Earned medals survive a range change, but evidence from different ranges
+  // never combines to earn one. Recent metrics stay in the current range.
+  const groups = new Map<string, { recent: Attempt[]; medal: Medal }>();
+  const rangeKey = (r: VoiceRange) => `${r.low}:${r.high}`;
   const seen = new Set<string>();
   const all = history
-    .filter((a) => comparableAttempt(s, a, range))
+    .filter((a) => a.practice && comparableAttempt(s, a, a.practice.range))
     .sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
   for (const a of all) {
     const c = a.practice!.curriculum!;
     const identity = `${c.session}:${c.task}`;
     if (seen.has(identity)) continue;
     seen.add(identity);
+    const key = rangeKey(a.practice!.range);
+    const group = groups.get(key) || { recent: [], medal: "none" as Medal };
+    let { recent, medal } = group;
     recent = [
       ...recent.filter(
         (old) =>
@@ -473,7 +484,15 @@ export function skillProgress(
       )
         medal = name;
     }
+    groups.set(key, { recent, medal });
   }
+  const recent = groups.get(rangeKey(range))?.recent || [];
+  const medals: Medal[] = ["none", "bronze", "silver", "gold"];
+  const medal = [...groups.values()].reduce<Medal>(
+    (best, g) =>
+      medals.indexOf(g.medal) > medals.indexOf(best) ? g.medal : best,
+    "none",
+  );
   const nextMedal: Exclude<Medal, "none"> =
     medal === "none" ? "bronze" : medal === "bronze" ? "silver" : "gold";
   const count = recent.filter(
@@ -507,7 +526,7 @@ export function chapterProgress(
   range: VoiceRange,
 ) {
   const required = SKILL_STEPS.filter(
-    (s) => s.chapter === chapter && !s.optional,
+    (s) => s.chapter === chapter && !s.optional && stepFitsRange(s, range),
   );
   const completed = required.filter(
     (s) => skillProgress(s, history, range).passed,
@@ -535,6 +554,7 @@ export function stepUnlocked(
   // Previously earned lessons remain accessible, including the old piano chain.
   return (
     SKILL_STEPS.some((step) => step.id === s.id) &&
+    stepFitsRange(s, range) &&
     (skillProgress(s, history, range).passed ||
       chapterUnlocked(s.chapter, history, range) ||
       legacyStepOpen(s, history, range))
@@ -544,11 +564,7 @@ function legacyStepOpen(s: SkillStep, history: Attempt[], range: VoiceRange) {
   const old = LEGACY_STEPS.find((step) => step.id === s.id);
   if (!old) return false;
   const before = history.filter(
-    (a) =>
-      a.practice?.curriculum &&
-      a.practice.curriculum.version <= 2 &&
-      a.practice.range.low === range.low &&
-      a.practice.range.high === range.high,
+    (a) => a.practice?.curriculum && a.practice.curriculum.version <= 2,
   );
   if (!before.length) return false;
   // Only pre-migration evidence can establish an earlier open chapter. New
@@ -575,7 +591,7 @@ export function currentStep(
         !skillProgress(s, history, range).passed &&
         stepUnlocked(s, history, range),
     ) ||
-    SKILL_STEPS.find((s) => s.id === "melody-3")!
+    SKILL_STEPS.filter((s) => !s.optional && stepFitsRange(s, range)).at(-1)!
   );
 }
 export const stepSequence = sequenceName;

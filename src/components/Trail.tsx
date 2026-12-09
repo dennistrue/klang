@@ -7,6 +7,7 @@ import {
   currentStep,
   skillProgress,
   stepUnlocked,
+  stepFitsRange,
   stepRequirement,
   chapterProgress,
   chapterUnlocked,
@@ -239,9 +240,10 @@ export function Trail({
           and the accuracy required by that level.
         </p>
         <p>
-          Bronze on every required step opens the whole next chapter. Piano and
-          By-ear steps are optional. Earned medals stay earned. Automatic
-          practice and lessons started here count equally.
+          Bronze on each required step that fits your training range opens the
+          next chapter. Wider lessons wait. Piano and By-ear steps are optional.
+          Earned medals stay earned. Automatic practice and lessons started here
+          count equally.
         </p>
         <p>
           Results are compared within the same lesson, aids and vocal range.
@@ -300,6 +302,13 @@ export function Trail({
             </span>
             <h2>{selected.title}</h2>
             <p>{selected.description}</p>
+            {!stepFitsRange(selected, range) && (
+              <p className="notice">
+                This lesson needs a wider training range. Keep singing
+                comfortably in your available steps; there is no need to extend
+                your range to continue.
+              </p>
+            )}
             {selected.aids.piano !== "none" && (
               <p className="headphones-requirement">Headphones required</p>
             )}

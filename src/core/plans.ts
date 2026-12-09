@@ -10,6 +10,7 @@ import {
   stepRound,
   stepRange,
   stepUnlocked,
+  stepFitsRange,
 } from "./curriculum";
 import type { SkillStep } from "./curriculum";
 import type { Target, VoiceRange } from "./exercises";
@@ -203,6 +204,10 @@ export function makeStepPlan(
   kind: "path" | "free" = "path",
   random = Math.random,
 ) {
+  if (!stepFitsRange(step, range))
+    throw new Error(
+      "This lesson needs a wider training range. Choose one of your available steps.",
+    );
   const plan = newPlan(kind, range);
   addBlock(plan, step, history, step.description, random);
   return plan;

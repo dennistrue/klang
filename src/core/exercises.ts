@@ -187,3 +187,17 @@ export const durationOf = (targets: Target[]) =>
   targets.at(-1)!.start + targets.at(-1)!.duration;
 export const targetAt = (targets: Target[], time: number) =>
   targets.find((t) => time >= t.start && time < t.start + t.duration);
+
+export function exerciseFitsRange(
+  exercise: Exercise,
+  range: VoiceRange,
+): boolean {
+  const span = Math.max(...exercise.offsets) - Math.min(...exercise.offsets);
+  return (
+    Number.isInteger(range.low) &&
+    Number.isInteger(range.high) &&
+    range.low >= 36 &&
+    range.high <= 84 &&
+    range.high - range.low >= span
+  );
+}

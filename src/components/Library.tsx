@@ -1,5 +1,5 @@
 import { ChevronRight } from "./Icons";
-import { EXERCISES, noteName } from "../core/exercises";
+import { EXERCISES, noteName, exerciseFitsRange } from "../core/exercises";
 import type { VoiceRange } from "../core/exercises";
 import { SKILL_STEPS } from "../core/curriculum";
 import { SkillIcon, skillColors } from "./SkillIcon";
@@ -49,6 +49,7 @@ export function Library({
                   <button
                     className="exercise-option"
                     key={id}
+                    disabled={!!exercise && !exerciseFitsRange(exercise, range)}
                     onClick={() => onSelect(id)}
                     aria-label={`Choose ${title}`}
                   >

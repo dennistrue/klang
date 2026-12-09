@@ -39,8 +39,6 @@ export function makeVariants(
   range: VoiceRange,
 ): Target[][] {
   const original = makeTargets(exercise, range);
-  if (range.high - range.low < 7)
-    throw new Error("Choose a range of at least 7 semitones.");
   if (exercise.offsets.length === 1) {
     return [0.5, 0.15, 0.325, 0.675, 0.85].map((position) => [
       {
@@ -51,8 +49,14 @@ export function makeVariants(
   }
   const patterns = PATTERNS[exercise.pattern || exercise.id];
   if (!patterns) throw new Error("This exercise has no note sequences.");
-  return patterns.map((offsets) =>
-    makeTargets({ ...exercise, offsets }, range),
+  const fitting = patterns.filter(
+    (offsets) =>
+      Math.max(...offsets) - Math.min(...offsets) <= range.high - range.low,
+  );
+  if (!fitting.length)
+    throw new Error("This exercise needs a wider training range.");
+  return Array.from({ length: ROUND_LENGTH }, (_, i) =>
+    makeTargets({ ...exercise, offsets: fitting[i % fitting.length] }, range),
   );
 }
 export function makeRound(
