@@ -133,7 +133,7 @@
       "status": "done",
       "title": "Gør start og toneskift tydelige i Detective, Memory og Glide",
       "acceptance": "Heard-clock countdown, GO and neutral note timing in all three games, including Detective correction. Glide uses Hold/Glide/Land phases and endpoints instead of an ideal curve. No changes to scoring, delay, capture windows or unlock rules.",
-      "evidence": "feedback-2026-12-09.md; 259 unit tests and 9 game browser scenarios pass locally; mobile captures reviewed. Deployment verification pending."
+      "evidence": "Released from 6daef86; 259 unit tests and 51 browser scenarios passed in run 48240241996. Mobile captures reviewed; countdown, GO, pause and offline reload verified on the public build. See feedback-2026-12-09.md."
     },
     {
       "id": "Q04",
@@ -194,9 +194,9 @@
     }
   ],
   "release": {
-    "commit": "816c193e2873e138e89c250d56e408d258f779c3",
-    "workflow": "https://github.com/dennistrue/klang/actions/runs/48156551747",
-    "unitTests": 253,
+    "commit": "6daef863811ac044050f7713239ac67cde01859f",
+    "workflow": "https://github.com/dennistrue/klang/actions/runs/48240241996",
+    "unitTests": 259,
     "browserTests": 51,
     "publicVerified": true
   }

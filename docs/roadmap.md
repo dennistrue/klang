@@ -96,10 +96,10 @@ Disse forhold skal afklares før færdighedsscorer; ingen rettelser implementere
 
 ## Validation
 
-F05: 259 unit tests and all 9 game browser scenarios pass locally. Actual mobile
-screens reviewed; the timing guide follows the existing audio clock and reveals
-no hidden pitch feedback. Deployment verification pending for this update.
+F05 is released from `6daef86`: actual mobile screens reviewed; the timing guide
+follows the existing audio clock and reveals no hidden pitch feedback. The public
+build's countdown, GO, pause and offline reload were verified.
 
-253 unit tests and 51 browser scenarios cover detection, scoring, generated game challenges, shared path credit, migration, interruptions, offline resume, update safety, hidden feedback, summary icon geometry and monitoring discoverability. All checks passed in [release run 48156551747](https://github.com/dennistrue/klang/actions/runs/48156551747); the public build and offline reload were verified. Synthetic microphone input does not establish physical iPhone or Bluetooth performance; Q03 remains separate.
+259 unit tests and 51 browser scenarios cover detection, scoring, generated game challenges, shared path credit, migration, interruptions, offline resume, update safety, hidden feedback, timing cues, summary icon geometry and monitoring discoverability. All checks passed in [release run 48240241996](https://github.com/dennistrue/klang/actions/runs/48240241996). Synthetic microphone input does not establish physical iPhone or Bluetooth performance; Q03 remains separate.
 
 Taste and Impeccable are unavailable in the current skill catalog. Manual mobile review has been performed; their final audits have not been claimed.
