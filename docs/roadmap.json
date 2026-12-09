@@ -1,6 +1,6 @@
 {
   "title": "Pitch Story — learning redesign",
-  "updated": "2026-12-08",
+  "updated": "2026-12-09",
   "baseline": "cad90503063d210cba63700253ea65f3cb91b1b1",
   "implementationStatus": "seven-games-released",
   "tasks": [
@@ -163,6 +163,12 @@
       "status": "todo",
       "title": "Gør Pitch Story levende ved opstart",
       "acceptance": "Brief playful animation; quick offline launch and reduced-motion support."
+    },
+    {
+      "id": "I13",
+      "status": "todo",
+      "title": "Vis udvikling i færdigheder på tværs af spil",
+      "acceptance": "Product wish only, not implemented. Let the user view longitudinal development in a small handful of underlying skills, with scores derived from relevant exercises across multiple games. Show skill development, not per-game highscores or a per-game statistics list. Concrete skills, measurement parameters, aggregation rules and placement in the app remain undecided."
     },
     {
       "id": "D01",

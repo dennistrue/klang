@@ -1,6 +1,6 @@
 # Pitch Story — task board
 
-Updated 8 December 2026. **17 complete; 9 planned.**
+Updated 9 December 2026. **17 complete; 10 planned.**
 
 Specifications: [learning-redesign.md](learning-redesign.md), [games-v1.md](games-v1.md) and [latest feedback](feedback-2026-12-08.md). Machine-readable status: [roadmap.json](roadmap.json). Codex maintains this list.
 
@@ -17,6 +17,16 @@ Specifications: [learning-redesign.md](learning-redesign.md), [games-v1.md](game
 - [ ] **I10** Undersøg freestyle over backing.
 - [ ] **I11** Giv Piano Roll mere Pitch Story og hit-effekter.
 - [ ] **I12** Gør Pitch Story levende ved opstart.
+- [ ] **I13** Vis udvikling i færdigheder på tværs af spil.
+
+### I13 — Færdighedsudvikling over tid
+
+Produktønske, ikke implementeret: Brugeren skal kunne åbne en oversigt over sin
+udvikling i en lille håndfuld færdigheder, som spillene træner. Udled hver
+færdighedsscore fra relevante øvelser på tværs af forskellige spil, og vis hvordan
+selve færdigheden udvikler sig over tid. Det er ikke en highscore eller en
+statistikside med resultater pr. spil. De konkrete færdigheder, måleparametre,
+beregningsregler og placering i appen er endnu ikke valgt.
 
 ## Completed
 
