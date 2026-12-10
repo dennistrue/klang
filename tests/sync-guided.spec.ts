@@ -265,7 +265,12 @@ async function delayedSinger(page: Page, enabled: boolean) {
               at = when + state.clockOffset + 0.62;
             state.oscillator!.frequency.setValueAtTime(note.hz, at);
             state.gain!.gain.setValueAtTime(0.2, at);
-            state.gain!.gain.setValueAtTime(0, at + note.duration);
+            // These notes form one continuous phrase. A stop at every note's
+            // end can land one floating-point ULP after the next note's start
+            // and mute that entire note. Gate only the end of the phrase;
+            // frequency changes still follow the scheduled piano clock.
+            if (state.note === notes.length)
+              state.gain!.gain.setValueAtTime(0, at + note.duration);
           }
         };
         return source;
@@ -327,6 +332,9 @@ test("guided singing uses simultaneous piano and compensation recovers a delayed
     if (enabled) {
       expect(attempt.metrics.coverage).toBeGreaterThan(0.97);
       expect(attempt.metrics.accuracyCents).toBeLessThan(3);
+      expect(attempt.evidence.take.notes).toHaveLength(2);
+      for (const note of attempt.evidence.take.notes)
+        expect(note.metrics.coverage).toBeGreaterThan(0.95);
     }
     await context.close();
   }

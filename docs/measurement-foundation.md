@@ -100,3 +100,12 @@ conditions, invalid evidence, preserved legacy data/medals and duplicate deliver
 Browser checks assert actual stored evidence for all seven games and standalone
 practice, first/corrected Detective measurements, legacy/new history grouping,
 offline reload and unchanged old history. Full release CI gates publication.
+
+The initial release run caught a synthetic-input fixture error in the existing
+Bluetooth-sync regression: an individual note's gain-off event could be ordered
+one floating-point ULP after the next note's gain-on, muting the second note.
+It reproduced locally with 100%/2% per-note coverage. The fixture now gates the
+continuous phrase only at its end; pitch changes and simulated latency are
+unchanged. Both original score/accuracy thresholds remain, and each note now
+also needs >95% coverage. Two consecutive focused runs passed. No app audio,
+Bluetooth or monitoring code changed as part of this test repair.
