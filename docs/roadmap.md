@@ -1,16 +1,10 @@
 # Pitch Story — task board
 
-Updated 10 December 2026. **20 complete; 1 in progress; 8 planned.**
+Updated 10 December 2026. **21 complete; 8 planned.**
 
 Specifications: [learning-redesign.md](learning-redesign.md), [games-v1.md](games-v1.md) and [latest feedback](feedback-2026-12-09.md). Machine-readable status: [roadmap.json](roadmap.json). Codex maintains this list.
 
 [Review PDF: 80 actual screens](review/pitch-story-screens-2026-12-08.pdf). [iOS options](ios-options.md).
-
-## In progress
-
-- [ ] **I13A** Gør målegrundlag og historiksammenligning solide. Implementering
-  samt 281 enhedstests og 13 målrettede browsertests klar. Fuld releasevalidering afventer CI.
-  [Omfang og måleregler](measurement-foundation.md).
 
 ## Planned
 
@@ -75,12 +69,17 @@ Fælles totalscorer på tværs af niveauer, hjælp og spil er ikke underbygget.
 Analysen dokumenterer også ufuldstændige opgaveidentiteter i historikken,
 manglende historiske pitchkurver og første-forsøgsdetaljer, samt at Detectives
 `correctionGain` kan vise −2 for identiske optagelser på grund af scorelofter.
-De konkrete rettelser til Detective og gemte betingelser implementeres i I13A.
+De konkrete rettelser til Detective og gemte betingelser er frigivet i I13A.
 [I13A: målegrundlag](measurement-foundation.md) beskriver versionering, nye
 målinger og hvilke historiske begrænsninger der fortsat gælder. Selve
 færdighedsvisningen og scoreformlerne er stadig åbne.
 
 ## Completed
+
+- [x] **I13A** Målegrundlag og historiksammenligning: ens beregning af Detective-
+  forbedring, versionerede opgavebetingelser, målinger pr. tone og begge forsøg,
+  adskilte historikgrupper samt bevaret historik og medaljer.
+  [Omfang og måleregler](measurement-foundation.md).
 
 - [x] **Q04** Guidet komforttest med levende stemmevisning, bekræftelse af komfort,
   indvendigt træningsområde, små valgfrie udvidelser og gentestpåmindelser.
@@ -110,6 +109,13 @@ færdighedsvisningen og scoreformlerne er stadig åbne.
 - [x] **R05** Vurdér mulighederne i en iOS-app.
 
 ## Validation
+
+I13A er frigivet fra `2b5ab55`: **281 enhedstests og 56 browserscenarier passerer**
+i [releasekørsel 48516784365](https://github.com/dennistrue/klang/actions/runs/48516784365). Offentlig kontrol med syntetisk mikrofon
+bekræfter begge Detective-målesæt, korrekt forbedringstal, fuldt opgavesnapshot,
+bevaret gammel historik og genåbning offline. Ingen runtimefejl. Mobilhistorik
+visuelt gennemgået. Færdighedsvisningen i I13 er fortsat åben.
+
 
 Q04 er frigivet fra `4d21fb2`: **271 enhedstests og 55 browserscenarier passerer**
 i [releasekørsel 48392586503](https://github.com/dennistrue/klang/actions/runs/48392586503). Mobilskærme er gennemgået. Den offentlige app

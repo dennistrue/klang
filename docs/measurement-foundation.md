@@ -1,6 +1,11 @@
 # I13A — durable measurement foundation
 
-Implemented 10 December 2026; release validation is tracked in roadmap.json.
+Released 10 December 2026 from `2b5ab55`.
+[Release run 48516784365](https://github.com/dennistrue/klang/actions/runs/48516784365) passed 281 unit tests and all 56 browser scenarios.
+The public build was verified with synthetic microphone input: both Detective
+takes, uncapped correction, challenge snapshot, retained legacy data and offline
+reload, with no runtime errors. Mobile history reviewed. Public JS asset:
+`/klang/assets/index-uG-anYPp.js`.
 This is the measurement groundwork for I13. It does not introduce a combined
 skill score or a new progress screen.
 
