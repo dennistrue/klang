@@ -1,3 +1,4 @@
+import { type Evidence, makeEvidence } from "../core/evidence";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Pause, Play, Check, Volume2, X } from "./Icons";
 import { AudioEngine, audioError } from "../core/audio";
@@ -69,6 +70,7 @@ export function SessionPlayer({
     task: SessionTask;
     frames: PitchFrame[];
     blob: Blob;
+    audio: NonNullable<Evidence["firstAudio"]>;
   } | null>(null);
   const [correcting, setCorrecting] = useState(false);
   const recordings = useRef(new Map<string, Blob>()),
@@ -133,6 +135,7 @@ export function SessionPlayer({
       frames: PitchFrame[];
       judgments: PitchJudgment[];
       focus?: number;
+      audio: NonNullable<Evidence["firstAudio"]>;
     },
   ) {
     if (run !== epoch.current) return;
@@ -157,6 +160,7 @@ export function SessionPlayer({
       task: SessionTask;
       frames: PitchFrame[];
       blob: Blob;
+      audio: NonNullable<Evidence["firstAudio"]>;
     } | null = null;
     setError("");
     setStatus("loading");
@@ -185,7 +189,15 @@ export function SessionPlayer({
               s = stepById(task.step)!,
               ex = stepExercise(s);
             if (task.game?.format === "detective" && !correction) {
-              pending = { task, frames, blob };
+              pending = {
+                task,
+                frames,
+                blob,
+                audio: {
+                  monitorLevel: usedMonitor ? monitor.level : 0,
+                  ...(usedSync.enabled ? { sync: usedSync } : {}),
+                },
+              };
               return;
             }
             const taskHidden = legacyHide || s.aids.visual === "after",
@@ -229,6 +241,19 @@ export function SessionPlayer({
                     source: plan.kind,
                   },
                 },
+                evidence: makeEvidence(ex, task.targets, frames, {
+                  challenge: task.game,
+                  presentation: task.game
+                    ? `${task.game.format}:${task.game.tier}:v${task.game.version}`
+                    : taskHidden
+                      ? "after"
+                      : "full",
+                  monitorLevel: usedMonitor ? monitor.level : 0,
+                  reference: "session",
+                  firstFrames: correction?.frames,
+                  firstAudio: correction?.audio,
+                  cue: planCues([task])[0],
+                }),
                 metrics: measured.metrics,
                 ...(measured.game ? { game: measured.game } : {}),
               });
@@ -302,7 +327,12 @@ export function SessionPlayer({
           !completedTasks(plan, loadHistory().attempts).has(t.id),
       ),
     ];
-    const first = { frames: detective.frames, judgments, focus };
+    const first = {
+      frames: detective.frames,
+      judgments,
+      focus,
+      audio: detective.audio,
+    };
     setDetective(null);
     void runTasks(tasks, ++epoch.current, first);
   }

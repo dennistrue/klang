@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { exactHistoryKey, makeEvidence } from "../core/evidence";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AudioEngine, audioError } from "../core/audio";
 import { durationOf, noteName } from "../core/exercises";
 import type { Exercise, Target } from "../core/exercises";
@@ -58,6 +59,39 @@ export function usePractice(
       ? attemptMonitoring
       : monitoring.enabled,
     currentSync,
+  );
+  const usedMonitoring = [
+    "permission",
+    "countdown",
+    "singing",
+    "result",
+  ].includes(phase)
+    ? attemptMonitoring
+    : monitoring.enabled;
+  const historyKey = useMemo(
+    () =>
+      exactHistoryKey({
+        key,
+        exerciseId: exercise.id,
+        version: SCORING_VERSION,
+        practice: context,
+        monitoring: usedMonitoring,
+        sync: currentSync.enabled ? currentSync : undefined,
+        evidence: makeEvidence(exercise, targets, [], {
+          presentation: "full",
+          monitorLevel: usedMonitoring ? monitoring.level : 0,
+          reference: "user-controlled",
+        }),
+      }),
+    [
+      key,
+      exercise,
+      targets,
+      context,
+      usedMonitoring,
+      monitoring.level,
+      currentSync,
+    ],
   );
   useEffect(() => {
     engine.setMonitoring(monitoring.enabled ? monitoring.level : 0);
@@ -181,6 +215,11 @@ export function usePractice(
                     level: { ...context.level, firstAttempt: first },
                   }
                 : context,
+              evidence: makeEvidence(exercise, targets, all, {
+                presentation: "full",
+                monitorLevel: withMonitoring ? monitoring.level : 0,
+                reference: "user-controlled",
+              }),
               metrics,
             });
             onSaved();
@@ -243,6 +282,7 @@ export function usePractice(
     saveWarning,
     targets,
     key,
+    historyKey,
     busy,
     reset,
     listen,

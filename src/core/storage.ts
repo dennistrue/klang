@@ -5,6 +5,9 @@ import type { VoiceRange } from "./exercises";
 import type { Metrics } from "./scoring";
 import type { AudioSync } from "./sync";
 import { isAudioSync } from "./sync";
+import { validEvidence } from "./evidence";
+import type { Evidence } from "./evidence";
+import { validGameTrial } from "./games";
 import { isGameResult } from "./games";
 import type { GameResult } from "./games";
 export type Attempt = {
@@ -20,6 +23,7 @@ export type Attempt = {
   sync?: AudioSync;
   metrics: Metrics;
   game?: GameResult;
+  evidence?: Evidence;
 };
 const HISTORY_KEY = "klang.history.v1";
 export function loadHistory(): { attempts: Attempt[]; warning: string } {
@@ -50,6 +54,31 @@ function isAttempt(v: unknown): v is Attempt {
     (a.sync === undefined || isAudioSync(a.sync)) &&
     (a.practice === undefined || isPracticeContext(a.practice)) &&
     (a.game === undefined || isGameResult(a.game)) &&
+    (a.evidence === undefined ||
+      (validEvidence(a.evidence) &&
+        a.evidence.scoring.version === a.version &&
+        a.evidence.targets.every(
+          (t) =>
+            t.midi >= (a.practice?.range.low ?? 36) &&
+            t.midi <= (a.practice?.range.high ?? 84),
+        ) &&
+        (!a.game ||
+          a.game.measurementVersion !== 2 ||
+          (!!a.evidence.firstTake &&
+            !!a.evidence.firstAudio &&
+            a.evidence.firstTake.metrics.score === a.game.firstScore &&
+            a.evidence.take.metrics.score === a.game.correctedScore)) &&
+        (a.evidence.challenge === undefined
+          ? !a.game
+          : !!a.game &&
+            a.game.format === a.evidence.challenge.format &&
+            a.game.signature === a.evidence.challenge.signature &&
+            validGameTrial(
+              { targets: a.evidence.targets, game: a.evidence.challenge },
+              a.practice?.range || { low: 36, high: 84 },
+              a.evidence.challenge.format,
+              a.evidence.challenge.tier,
+            )))) &&
     Number.isInteger(a.version) &&
     typeof a.date === "string" &&
     Number.isFinite(Date.parse(a.date)) &&

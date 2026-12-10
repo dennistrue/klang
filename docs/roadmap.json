@@ -1,6 +1,6 @@
 {
   "title": "Pitch Story — learning redesign",
-  "updated": "2026-12-09",
+  "updated": "2026-12-10",
   "baseline": "cad90503063d210cba63700253ea65f3cb91b1b1",
   "implementationStatus": "seven-games-released",
   "tasks": [
@@ -199,12 +199,21 @@
       "acceptance": "Brief playful animation; quick offline launch and reduced-motion support."
     },
     {
+      "id": "I13A",
+      "status": "in_progress",
+      "title": "Gør målegrundlag og historiksammenligning solide",
+      "acceptance": "Equal-rule Detective correction; durable versioned task and per-note/two-take evidence; exact vs varied comparison conditions; preserve history and medals. No combined skill score yet.",
+      "specification": "measurement-foundation.md",
+      "evidence": "281 unit tests and 13 targeted browser scenarios pass. All seven games and standalone practice persist evidence; history grouping and offline reload verified. Full 56-scenario release CI pending."
+    },
+    {
       "id": "I13",
       "status": "todo",
       "title": "Vis udvikling i færdigheder på tværs af spil",
       "acceptance": "Product wish only, not implemented. Let the user view longitudinal development in a small handful of underlying skills, with scores derived from relevant exercises across multiple games. Show skill development, not per-game highscores or a per-game statistics list. First choose skills from the initial proposal in roadmap.md; final selection, measurement parameters, aggregation rules and placement in the app remain undecided.",
       "proposal": "9 December 2026: pitch matching, pitch stability, melodic control, tonal memory and harmonic independence. Optional sixth candidate: self-listening and correction, currently directly evidenced only by Pitch Detective. Definitions, evidence from existing games and limitations are documented under I13 in roadmap.md. No scoring formula, UI design or implementation in this proposal.",
-      "analysis": "skill-evidence-review.md maps actual games to primary/secondary skills, stored measurements and limits of longitudinal comparison. Missing Notes primarily tests recall with musical support. Accuracy/stability have direct observations; melodic control is partial; memory/harmonic independence are task-dependent. Existing totals cannot be pooled across aids/tiers. Read-only probes confirmed incomplete challenge grouping and Detective correctionGain of -2 for identical takes. Missing historical traces, first-take detail and full challenge conditions constrain retrospective analysis. Documentation only; no fixes implemented."
+      "analysis": "skill-evidence-review.md maps actual games to primary/secondary skills, stored measurements and limits of longitudinal comparison. Missing Notes primarily tests recall with musical support. Accuracy/stability have direct observations; melodic control is partial; memory/harmonic independence are task-dependent. Existing totals cannot be pooled across aids/tiers. Read-only probes confirmed incomplete challenge grouping and Detective correctionGain of -2 for identical takes. Missing historical traces, first-take detail and full challenge conditions constrain retrospective analysis. Documentation only; no fixes implemented.",
+      "foundation": "I13A implements the measurement foundation; skill selection, aggregation and the user-facing skill overview remain open."
     },
     {
       "id": "D01",

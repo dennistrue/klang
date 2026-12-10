@@ -1,3 +1,4 @@
+import { exactHistoryKey } from "../core/evidence";
 import { lessonLabel, type SkillStep } from "../core/curriculum";
 import { useState } from "react";
 import { ArrowUpRight, ChartNoAxesCombined, ArrowDownRight } from "./Icons";
@@ -32,8 +33,14 @@ export function History({
   const [exercise, setExercise] = useState(initialExercise),
     [key, setKey] = useState(""),
     [metric, setMetric] = useState<Metric>("score");
-  const all = history.filter((a) => a.exerciseId === exercise),
-    groups = [...new Set(all.map((a) => a.key))],
+  const all = history
+      .filter(
+        (a) =>
+          a.exerciseId === exercise &&
+          (!lesson || a.practice?.curriculum?.step === lesson.id),
+      )
+      .sort((a, b) => Date.parse(a.date) - Date.parse(b.date)),
+    groups = [...new Set(all.map(exactHistoryKey))],
     variedGroups = [
       ...new Set(all.map(variedHistoryKey).filter((k): k is string => !!k)),
     ];
@@ -41,11 +48,13 @@ export function History({
   const selected = [...groups, ...variedGroups].includes(key)
     ? key
     : latest
-      ? variedHistoryKey(latest) || latest.key
+      ? variedHistoryKey(latest) || exactHistoryKey(latest)
       : undefined;
   const overview = !!selected && variedGroups.includes(selected);
   const attempts = all.filter((a) =>
-    overview ? variedHistoryKey(a) === selected : a.key === selected,
+    overview
+      ? variedHistoryKey(a) === selected
+      : exactHistoryKey(a) === selected,
   );
   const info = metricInfo[metric],
     val = (a: Attempt) =>
@@ -115,7 +124,8 @@ export function History({
               const a = all.find((a) => variedHistoryKey(a) === k)!;
               return (
                 <option key={k} value={k}>
-                  Varied practice · {noteName(a.practice!.range.low)}–
+                  {a.evidence ? "Measured" : "Legacy"} · Varied practice ·{" "}
+                  {noteName(a.practice!.range.low)}–
                   {noteName(a.practice!.range.high)} · series{" "}
                   {a.practice!.generator} · scoring method {a.version}
                   {a.practice?.curriculum
@@ -131,11 +141,12 @@ export function History({
                 </option>
               );
             })}
-            {groups.map((k) => {
-              const a = all.find((a) => a.key === k)!;
+            {groups.map((k, index) => {
+              const a = all.find((a) => exactHistoryKey(a) === k)!;
               return (
                 <option key={k} value={k}>
-                  {a.notes} · scoring method {a.version}
+                  {a.evidence ? "Measured" : "Legacy"} · {a.notes} · scoring
+                  method {a.version}
                   {a.practice?.curriculum
                     ? ` · level ${a.practice.curriculum.tier}`
                     : ""}
@@ -152,6 +163,18 @@ export function History({
           </select>
         </label>
       </div>
+      {attempts.some((a) => !a.evidence) && (
+        <p className="chart-note">
+          Legacy measurements: full task conditions and first-take details are
+          unavailable. These results remain separate from new measurements.
+        </p>
+      )}
+      {attempts[0]?.evidence && (
+        <p className="chart-note">
+          Recorded settings match within this group. Actual headphone and
+          microphone routing is not verified by the app.
+        </p>
+      )}
       {attempts[0]?.sync?.enabled && (
         <p className="history-sync-note">
           Audio sync: listening {attempts[0].sync.playbackMs} ms · singing{" "}
@@ -272,8 +295,10 @@ export function History({
                 ? "Lower is better. 100 cents equals one semitone."
                 : "Higher is better."}{" "}
               {overview
-                ? "Different notes and sequences, with the same exercise type, range and measurement settings. The chart shows a trend; tasks vary in difficulty. Use fixed sequences to compare identical tasks."
-                : "The same exercise, notes, duration and scoring method."}{" "}
+                ? "Different notes and sequences, with the same exercise type, range and measurement settings. The chart shows a trend; tasks vary in difficulty. Use an individual sequence to compare the same recorded task."
+                : attempts[0]?.evidence
+                  ? "The same recorded task, timing, support and measurement settings."
+                  : "Older attempts grouped by the conditions that were saved. Full task and audio conditions were not recorded."}{" "}
               {change !== null
                 ? "The change compares your first 5 with your latest 5 attempts."
                 : ""}

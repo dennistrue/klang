@@ -138,3 +138,13 @@ Gennemgået: [grundscoring](../src/core/scoring.ts),
 De to konkrete fund om nøgler og Detective blev kontrolleret ved at kalde de
 eksisterende generator-/scoringsfunktioner med syntetiske input; ingen
 brugerhistorik blev læst eller ændret. Ingen fysisk lydtest eller release indgår.
+
+## Follow-up — 10 December 2026
+
+The analysis above is retained as a description of the earlier release.
+[I13A](measurement-foundation.md) implements equal-rule Detective correction,
+versioned challenge/schedule snapshots, per-note and both-take measurements,
+and complete grouping of recorded comparison conditions. New and legacy data
+are separated, while earned medals and old records remain. Release validation
+is tracked in roadmap.json. Physical route/replay exposure and raw historical
+traces remain unavailable; a combined skill score is still outside this work.

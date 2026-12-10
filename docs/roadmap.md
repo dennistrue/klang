@@ -1,10 +1,16 @@
 # Pitch Story — task board
 
-Updated 9 December 2026. **20 complete; 8 planned.**
+Updated 10 December 2026. **20 complete; 1 in progress; 8 planned.**
 
 Specifications: [learning-redesign.md](learning-redesign.md), [games-v1.md](games-v1.md) and [latest feedback](feedback-2026-12-09.md). Machine-readable status: [roadmap.json](roadmap.json). Codex maintains this list.
 
 [Review PDF: 80 actual screens](review/pitch-story-screens-2026-12-08.pdf). [iOS options](ios-options.md).
+
+## In progress
+
+- [ ] **I13A** Gør målegrundlag og historiksammenligning solide. Implementering
+  samt 281 enhedstests og 13 målrettede browsertests klar. Fuld releasevalidering afventer CI.
+  [Omfang og måleregler](measurement-foundation.md).
 
 ## Planned
 
@@ -69,7 +75,10 @@ Fælles totalscorer på tværs af niveauer, hjælp og spil er ikke underbygget.
 Analysen dokumenterer også ufuldstændige opgaveidentiteter i historikken,
 manglende historiske pitchkurver og første-forsøgsdetaljer, samt at Detectives
 `correctionGain` kan vise −2 for identiske optagelser på grund af scorelofter.
-Disse forhold skal afklares før færdighedsscorer; ingen rettelser implementeret.
+De konkrete rettelser til Detective og gemte betingelser implementeres i I13A.
+[I13A: målegrundlag](measurement-foundation.md) beskriver versionering, nye
+målinger og hvilke historiske begrænsninger der fortsat gælder. Selve
+færdighedsvisningen og scoreformlerne er stadig åbne.
 
 ## Completed
 

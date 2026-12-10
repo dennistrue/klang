@@ -1,3 +1,4 @@
+import { exactHistoryKey } from "../core/evidence";
 import { useEffect, useRef, useState } from "react";
 import {
   ChevronDown,
@@ -102,7 +103,8 @@ export function Lesson({
     listen,
     sing,
   } = practice;
-  const matching = () => history.filter((a) => a.key === practice.key);
+  const matching = () =>
+    history.filter((a) => exactHistoryKey(a) === practice.historyKey);
   const [previous, setPrevious] = useState(matching);
   const heading = useRef<HTMLHeadingElement>(null);
   const screen =
@@ -113,8 +115,10 @@ export function Lesson({
         : phase;
   useEffect(() => {
     if (screen !== "result")
-      setPrevious(history.filter((a) => a.key === practice.key));
-  }, [screen, history, practice.key]);
+      setPrevious(
+        history.filter((a) => exactHistoryKey(a) === practice.historyKey),
+      );
+  }, [screen, history, practice.historyKey]);
   useEffect(() => {
     window.scrollTo(0, 0);
     heading.current?.focus({ preventScroll: true });

@@ -1,7 +1,7 @@
+import { scoreTargets } from "./evidence";
 import { EXERCISES, centsBetween } from "./exercises";
 import type { Exercise, Target, VoiceRange } from "./exercises";
 import { makePracticeRound } from "./practice";
-import { scoreAttempt } from "./scoring";
 import type { Metrics, PitchFrame } from "./scoring";
 
 export const GAME_IDS = [
@@ -144,6 +144,8 @@ export type GameResult = {
   movementCoverage?: number;
   movementSmoothness?: number;
   firstScore?: number;
+  measurementVersion?: 2;
+  correctedScore?: number;
   judgments?: PitchJudgment[];
   judgmentAccuracy?: number | null;
   correctionGain?: number;
@@ -416,28 +418,17 @@ export function scoreGameTargets(
   targets: Target[],
   frames: PitchFrame[],
 ) {
-  let cursor = 0;
-  const compact: Target[] = [],
-    mapped: PitchFrame[] = [];
-  for (const t of targets) {
-    compact.push({ ...t, start: cursor });
-    mapped.push(
-      ...frames
-        .filter(
-          (f) =>
-            f.time + 1e-8 >= t.start && f.time < t.start + t.duration - 1e-8,
-        )
-        .map((f) => ({ ...f, time: Math.max(0, f.time - t.start) + cursor })),
-    );
-    cursor += t.duration;
-  }
-  return scoreAttempt(exercise, compact, mapped);
+  return scoreTargets(exercise, targets, frames);
 }
 export function gameNoteMeasurements(targets: Target[], frames: PitchFrame[]) {
   return targets.map((t) => {
     const bins = new Map<number, number | null>();
     for (const f of frames) {
-      if (f.time + 1e-8 < t.start || f.time >= t.start + t.duration - 1e-8)
+      if (
+        !Number.isFinite(f.time) ||
+        f.time + 1e-8 < t.start ||
+        f.time >= t.start + t.duration - 1e-8
+      )
         continue;
       const bin = Math.floor((f.time - t.start + 1e-8) / 0.05);
       if (!bins.has(bin))
@@ -477,6 +468,7 @@ export function scoreGame(
 ): { metrics: Metrics; game: GameResult } {
   const ex = gameExercise(trial.game.format, trial.game.tier);
   const metrics = scoreGameTargets(ex, trial.targets, frames);
+  const uncappedScore = metrics.score;
   const notes = gameNoteMeasurements(trial.targets, frames);
   const game: GameResult = {
     version: 1,
@@ -567,7 +559,9 @@ export function scoreGame(
             ? 100
             : 0;
     }
-    game.correctionGain = metrics.score - game.firstScore;
+    game.measurementVersion = 2;
+    game.correctedScore = uncappedScore;
+    game.correctionGain = uncappedScore - game.firstScore;
     // Correct singing alone cannot complete a detective challenge whose
     // judgment was missing or incorrect. Both measurements remain visible.
     if (game.judgmentAccuracy !== 100)
@@ -580,9 +574,18 @@ export function scoreGame(
 export function isGameResult(value: unknown): value is GameResult {
   if (!value || typeof value !== "object") return false;
   const g = value as GameResult;
-  const finite = (n: unknown) => typeof n === "number" && Number.isFinite(n);
+  const finite = (n: unknown): n is number =>
+    typeof n === "number" && Number.isFinite(n);
   return (
     g.version === 1 &&
+    (g.measurementVersion === undefined ||
+      (g.measurementVersion === 2 &&
+        g.format === "detective" &&
+        finite(g.correctedScore) &&
+        g.correctedScore >= 0 &&
+        g.correctedScore <= 100 &&
+        finite(g.firstScore) &&
+        g.correctionGain === g.correctedScore - g.firstScore)) &&
     GAME_IDS.includes(g.format) &&
     typeof g.signature === "string" &&
     g.signature.length < 2000 &&

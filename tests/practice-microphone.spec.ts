@@ -1,3 +1,4 @@
+import { exactHistoryKey } from "../src/core/evidence";
 import { test, expect } from "@playwright/test";
 import { synthesizeMic } from "./helpers";
 import { EXERCISES, midiToHz } from "../src/core/exercises";
@@ -65,6 +66,12 @@ test("legacy varied lesson URLs keep notes and both history views offline", asyn
     JSON.parse(localStorage.getItem("klang.history.v1")!),
   );
   expect(saved).toHaveLength(3);
+  expect(
+    saved.every(
+      (a: any) =>
+        a.evidence?.version === 1 && a.evidence.take.notes.length === 1,
+    ),
+  ).toBe(true);
   expect(saved[0].key).toBe(saved[1].key);
   expect(saved[0].key).not.toBe(saved[2].key);
   expect(
@@ -79,7 +86,7 @@ test("legacy varied lesson URLs keep notes and both history views offline", asyn
   await expect(page.getByText(/tasks vary in difficulty/)).toBeVisible();
   await page
     .getByRole("combobox", { name: "Sequence", exact: true })
-    .selectOption(saved[0].key);
+    .selectOption(exactHistoryKey(saved[0]));
   await expect(page.locator("tbody tr")).toHaveCount(2);
   await page.goto("./#oevelser");
   await expect(

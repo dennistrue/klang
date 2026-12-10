@@ -1,9 +1,9 @@
+import { conditionsKey } from "./evidence";
 import type { LessonAids } from "./curriculum";
 import { makeTargets, noteName } from "./exercises";
 import type { Exercise, Target, VoiceRange } from "./exercises";
 import { ROUND_LENGTH } from "./rounds";
 import type { Attempt } from "./storage";
-import { NO_SYNC, syncSuffix } from "./sync";
 
 export type PracticeMode = "varied" | "fixed";
 export type PracticeContext = {
@@ -85,7 +85,7 @@ export const sequenceName = (targets: Target[]) =>
 export function variedHistoryKey(a: Attempt): string | undefined {
   const p = a.practice;
   if (p?.mode !== "varied") return undefined;
-  return `varied:g${p.generator}:${p.range.low}-${p.range.high}:v${a.version}:${a.exerciseId}${p.curriculum ? `:skill${p.curriculum.version}:${p.curriculum.step}` : ""}${a.monitoring ? ":monitor" : ""}${syncSuffix(a.sync || NO_SYNC)}${a.visualFeedback === "after" ? ":no-visual" : ""}`;
+  return `varied:${conditionsKey(a)}`;
 }
 
 // Musical walks through a major/minor five-note scale, spanning at most a fifth.

@@ -234,6 +234,15 @@ for (const [format, tier] of [
     await page.setViewportSize({ width: 390, height: 844 });
     const [result] = await saved(page, plan.id);
     expect(result.game.format).toBe(format);
+    expect(result.evidence.version).toBe(1);
+    expect(result.evidence.targets).toEqual(plan.tasks[0].targets);
+    expect(result.evidence.challenge).toEqual(plan.tasks[0].game);
+    expect(result.evidence.schedule.reference).toEqual(
+      plan.tasks[0].game!.reference,
+    );
+    expect(result.evidence.take.notes).toHaveLength(
+      plan.tasks[0].targets.length,
+    );
     expect(result.metrics.score).toBeGreaterThanOrEqual(90);
     expect(result.metrics.coverage).toBeGreaterThanOrEqual(0.9);
     expect(result.game.noteCoverage.every((n: number) => n >= 0.9)).toBe(true);
@@ -305,6 +314,12 @@ test("Detective records a first take, withholds results, plays it back and saves
   expect(result.game.judgmentAccuracy).toBe(100);
   expect(result.game.firstScore).toBeLessThan(80);
   expect(result.game.correctionGain).toBeGreaterThan(20);
+  expect(result.game.measurementVersion).toBe(2);
+  expect(result.evidence.firstTake.metrics.score).toBe(result.game.firstScore);
+  expect(result.evidence.take.metrics.score).toBe(result.game.correctedScore);
+  expect(result.evidence.firstTake.notes[0].absoluteCents).toBeGreaterThan(80);
+  expect(result.evidence.take.notes[0].absoluteCents).toBeLessThan(10);
+  expect(result.evidence.firstAudio.monitorLevel).toBe(0);
   await expect(page.getByRole("heading", { name: "Nicely sung." })).toBeVisible(
     { timeout: 10000 },
   );

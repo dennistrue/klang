@@ -603,9 +603,17 @@ export function GameMeasurements({ result }: { result: GameResult }) {
           {result.judgmentAccuracy === null
             ? "not enough clear voice"
             : `${result.judgmentAccuracy}%`}{" "}
-          · First take {result.firstScore}/100 · Change{" "}
-          {(result.correctionGain ?? 0) > 0 ? "+" : ""}
-          {result.correctionGain}
+          · First take {result.firstScore}/100
+          {result.measurementVersion === 2 ? (
+            <>
+              {" "}
+              · Pitch change {result.correctionGain! > 0 ? "+" : ""}
+              {result.correctionGain} · Corrected pitch {result.correctedScore}
+              /100
+            </>
+          ) : (
+            " · Legacy change measurement"
+          )}
           {result.judgmentAccuracy !== 100 &&
             " · Bronze needs a correct judgment and an accurate correction"}
         </>
