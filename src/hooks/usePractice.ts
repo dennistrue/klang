@@ -1,3 +1,4 @@
+import { loadSupportSound } from "../core/audioSettings";
 import { exactHistoryKey, makeEvidence } from "../core/evidence";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AudioEngine, audioError } from "../core/audio";
@@ -25,6 +26,8 @@ export function usePractice(
   onSaved: () => void,
   context: PracticeContext,
 ) {
+  const [supportSound, setSupportSound] = useState(loadSupportSound);
+  const sound = exercise.accompanied ? supportSound : "piano";
   const completedAttempts = useRef(0);
   const [firstAttempt, setFirstAttempt] = useState(true);
   const [engine] = useState(() => new AudioEngine());
@@ -81,6 +84,7 @@ export function usePractice(
           presentation: "full",
           monitorLevel: usedMonitoring ? monitoring.level : 0,
           reference: "user-controlled",
+          sound,
         }),
       }),
     [
@@ -89,6 +93,7 @@ export function usePractice(
       targets,
       context,
       usedMonitoring,
+      sound,
       monitoring.level,
       currentSync,
     ],
@@ -158,6 +163,7 @@ export function usePractice(
           setTime(0);
         },
         fail,
+        sound,
       );
     } catch (e) {
       fail(audioError(e));
@@ -166,7 +172,7 @@ export function usePractice(
   async function sing() {
     if (exercise.accompanied && !monitoring.headphones) {
       setError(
-        "Use headphones and confirm this before singing with the piano.",
+        "Use headphones and confirm this before singing with accompaniment.",
       );
       return;
     }
@@ -219,6 +225,7 @@ export function usePractice(
                 presentation: "full",
                 monitorLevel: withMonitoring ? monitoring.level : 0,
                 reference: "user-controlled",
+                sound,
               }),
               metrics,
             });
@@ -230,7 +237,7 @@ export function usePractice(
         fail,
         setTime,
         withMonitoring ? monitoring.level : 0,
-        { accompanied: exercise.accompanied, sync },
+        { accompanied: exercise.accompanied, sync, sound },
       );
     } catch (e) {
       fail(audioError(e));
@@ -264,6 +271,8 @@ export function usePractice(
   }
   return {
     firstAttempt,
+    supportSound,
+    setSupportSound,
     microphone,
     headphones: monitoring.headphones,
     setHeadphones: monitoring.setHeadphones,

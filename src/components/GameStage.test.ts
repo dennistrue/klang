@@ -2,21 +2,22 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { GameStage } from "./GameStage";
-import { GAME_IDS } from "../core/games";
-import { makeStepPlan } from "../core/plans";
-import { stepById } from "../core/curriculum";
+import { GAME_IDS, makeGameRound } from "../core/games";
 import { midiToHz } from "../core/exercises";
 import type { SessionPosition } from "../core/session";
 
+const gameTask = (format: (typeof GAME_IDS)[number], tier: number) => ({
+  id: "test",
+  step: `${format}-${tier}`,
+  reason: "",
+  restAfter: 2,
+  ...makeGameRound(format, tier, { low: 55, high: 67 })[0],
+});
 describe("hidden game feedback", () => {
   it("never encodes correct versus wrong singing in hidden-tier markup", () => {
     for (const format of GAME_IDS)
       for (const tier of [1, 2, 3]) {
-        const task = makeStepPlan(
-          stepById(`${format}-${tier}`)!,
-          { low: 55, high: 67 },
-          [],
-        ).tasks[0];
+        const task = gameTask(format, tier);
         const live =
           tier === 1 && ["glide", "ground", "harmony"].includes(format);
         if (live) continue;
@@ -43,11 +44,7 @@ describe("hidden game feedback", () => {
       }
   });
   it("keeps the first Detective take hidden after capture, before judgment", () => {
-    const task = makeStepPlan(
-      stepById("detective-1")!,
-      { low: 55, high: 67 },
-      [],
-    ).tasks[0];
+    const task = gameTask("detective", 1);
     const render = (hz: number | null) =>
       renderToStaticMarkup(
         createElement(GameStage, {

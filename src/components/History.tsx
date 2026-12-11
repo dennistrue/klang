@@ -1,5 +1,5 @@
 import { exactHistoryKey } from "../core/evidence";
-import { lessonLabel, type SkillStep } from "../core/curriculum";
+import { lessonLabel, SKILL_STEPS, type SkillStep } from "../core/curriculum";
 import { useState } from "react";
 import { ArrowUpRight, ChartNoAxesCombined, ArrowDownRight } from "./Icons";
 import { variedHistoryKey } from "../core/practice";
@@ -7,6 +7,7 @@ import { EXERCISES, noteName } from "../core/exercises";
 import type { Attempt } from "../core/storage";
 import { GAME_IDS, gameExercise } from "../core/games";
 import { GameMeasurements } from "./GameStage";
+const activeExerciseIds = new Set(SKILL_STEPS.map((step) => step.exerciseId));
 const historyExercises = [
   ...EXERCISES,
   ...GAME_IDS.map((format) => gameExercise(format, 1)),
@@ -104,11 +105,21 @@ export function History({
                 setKey("");
               }}
             >
-              {historyExercises.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.title}
-                </option>
-              ))}
+              {historyExercises
+                .filter(
+                  (e) =>
+                    !e.id.startsWith("game-") ||
+                    activeExerciseIds.has(e.id) ||
+                    history.some((a) => a.exerciseId === e.id),
+                )
+                .map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.title}
+                    {e.id.startsWith("game-") && !activeExerciseIds.has(e.id)
+                      ? " (archived)"
+                      : ""}
+                  </option>
+                ))}
             </select>
           </label>
         )}
@@ -131,6 +142,7 @@ export function History({
                   {a.practice?.curriculum
                     ? ` · level ${a.practice.curriculum.tier}`
                     : ""}
+                  {a.evidence?.sound === "sine" ? " · sine tone" : ""}
                   {a.monitoring ? " · monitoring" : ""}
                   {a.visualFeedback === "after"
                     ? " · without pitch display"
@@ -150,6 +162,7 @@ export function History({
                   {a.practice?.curriculum
                     ? ` · level ${a.practice.curriculum.tier}`
                     : ""}
+                  {a.evidence?.sound === "sine" ? " · sine tone" : ""}
                   {a.monitoring ? " · monitoring" : ""}
                   {a.visualFeedback === "after"
                     ? " · without pitch display"

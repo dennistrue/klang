@@ -1,3 +1,4 @@
+import type { SupportSound } from "./audioSettings";
 import {
   CHAPTERS,
   chapterUnlocked,
@@ -6,6 +7,7 @@ import {
   SKILL_STEPS,
   skillProgress,
   stepById,
+  retiredStep,
   stepExercise,
   stepRound,
   stepRange,
@@ -23,9 +25,9 @@ import type { GameChallenge } from "./games";
 // Translate cached explanations without regenerating notes or changing progress IDs.
 const legacyReasons: Record<string, string> = {
   "Find ind i stemmen med klaveret. Resultaterne tæller på stien.":
-    "Warm up your voice with the piano. Results count on the path.",
+    "Warm up your voice with accompaniment. Results count on the path.",
   "Byg videre på dit klaverniveau med nye toner.":
-    "Build on your piano level with new notes.",
+    "Practise with accompaniment on new notes.",
   "Find ind i stemmen.": "Ease into your voice.",
   "Giv tonen ro.": "Give the note some calm.",
   "Øv en sikker start.": "Practise a confident start.",
@@ -99,9 +101,17 @@ export type SessionPlan = {
 };
 export const localDay = (date = new Date()) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-export const planCues = (tasks: SessionTask[]) =>
+export const taskHasSupport = (task: SessionTask) =>
+  !!(
+    stepExercise(stepById(task.step)!).accompanied || task.game?.backing.length
+  );
+export const planCues = (
+  tasks: SessionTask[],
+  supportSound: SupportSound = "piano",
+) =>
   tasks.map((t) => ({
     targets: t.targets,
+    sound: taskHasSupport(t) ? supportSound : ("piano" as const),
     accompanied: stepExercise(stepById(t.step)!).accompanied,
     restAfter: Math.min(t.restAfter, 3),
     ...(t.game
@@ -204,6 +214,8 @@ export function makeStepPlan(
   kind: "path" | "free" = "path",
   random = Math.random,
 ) {
+  if (retiredStep(step.id))
+    throw new Error("This lesson is no longer available for practice.");
   if (!stepFitsRange(step, range))
     throw new Error(
       "This lesson needs a wider training range. Choose one of your available steps.",
@@ -422,6 +434,10 @@ export function dailyPlan(
   const key = `pitch-story.daily.v4.${range.low}-${range.high}.${headphones}.${minutes}`;
   try {
     const saved = JSON.parse(localStorage.getItem(key) || "null");
+    if (Array.isArray(saved?.tasks))
+      saved.tasks = saved.tasks.filter(
+        (task: SessionTask) => !retiredStep(task?.step),
+      );
     if (
       !fresh &&
       validPlan(saved, range, day) &&

@@ -1,10 +1,15 @@
 # Pitch Story — task board
 
-Updated 10 December 2026. **21 complete; 8 planned.**
+Updated 11 December 2026. **21 complete; 1 in validation; 8 planned.**
 
 Specifications: [learning-redesign.md](learning-redesign.md), [games-v1.md](games-v1.md) and [latest feedback](feedback-2026-12-09.md). Machine-readable status: [roadmap.json](roadmap.json). Codex maintains this list.
 
 [Review PDF: 80 actual screens](review/pitch-story-screens-2026-12-08.pdf). [iOS options](ios-options.md).
+
+## In validation
+
+- [ ] **F06** Vælg klaver eller sinustone i øvelser med støtte. Fjern Pitch Detective,
+  Glide & Land og Pitch Memory fra træningen. Stien har 33 trin i seks kapitler.
 
 ## Planned
 

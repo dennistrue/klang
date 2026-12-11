@@ -1,3 +1,5 @@
+import { playSine, sineVoice } from "./sine";
+import type { SupportSound } from "./audioSettings";
 import { durationOf } from "./exercises";
 import type { Target } from "./exercises";
 import { VoiceDetector } from "./pitch";
@@ -86,6 +88,7 @@ export class AudioEngine {
     tick: (time: number) => void,
     done: () => void,
     fail: (message: string) => void,
+    sound: SupportSound = "piano",
   ) {
     this.stop();
     const generation = this.generation;
@@ -94,7 +97,7 @@ export class AudioEngine {
     if (generation !== this.generation) return;
     this.watchDevices(generation, fail);
     try {
-      await this.piano.prepare(ctx, targets);
+      if (sound === "piano") await this.piano.prepare(ctx, targets);
     } catch (error) {
       if (generation !== this.generation) return;
       throw error;
@@ -102,7 +105,10 @@ export class AudioEngine {
     if (generation !== this.generation) return;
     const start = ctx.currentTime + 1.2,
       duration = durationOf(targets);
-    const voices = await this.piano.play(ctx, targets, start);
+    const voices =
+      sound === "sine"
+        ? playSine(ctx, targets, start)
+        : await this.piano.play(ctx, targets, start);
     if (generation !== this.generation) {
       voices.forEach((voice) => voice.stop());
       return;
@@ -443,13 +449,14 @@ export class AudioEngine {
     ready: () => void,
     fail: (message: string) => void,
     monitorLevel = 0,
+    sound: SupportSound = "piano",
   ) {
     this.stop();
     const generation = this.generation;
     try {
       const ctx = await this.openInput(generation, fail);
       if (!ctx) return;
-      await this.changeFollowTone(midi);
+      await this.changeFollowTone(midi, sound);
       if (generation !== this.generation) return;
       this.setMonitoring(monitorLevel);
       const startFrame = Math.ceil((ctx.currentTime + 0.1) * ctx.sampleRate),
@@ -485,14 +492,18 @@ export class AudioEngine {
       throw error;
     }
   }
-  async changeFollowTone(midi: number) {
+  async changeFollowTone(midi: number, sound: SupportSound = "piano") {
     const ctx = this.context,
       generation = this.generation,
       tone = ++this.toneGeneration;
     if (!ctx || !this.capturing) return;
-    await this.piano.prepare(ctx, [{ midi, start: 0, duration: 1 }]);
+    if (sound === "piano")
+      await this.piano.prepare(ctx, [{ midi, start: 0, duration: 1 }]);
     if (generation !== this.generation || tone !== this.toneGeneration) return;
-    const voice = await this.piano.sustain(ctx, midi);
+    const voice =
+      sound === "sine"
+        ? sineVoice(ctx, midi, ctx.currentTime)
+        : await this.piano.sustain(ctx, midi);
     if (generation !== this.generation || tone !== this.toneGeneration) {
       voice.stop();
       return;
@@ -508,7 +519,7 @@ export class AudioEngine {
     fail: (message: string) => void,
     position?: (time: number) => void,
     monitorLevel = 0,
-    options?: { accompanied?: boolean; sync?: AudioSync },
+    options?: { accompanied?: boolean; sync?: AudioSync; sound?: SupportSound },
   ) {
     this.stop();
     const generation = this.generation;
@@ -516,7 +527,8 @@ export class AudioEngine {
       const ctx = await this.openInput(generation, fail);
       if (!ctx) return;
       const sync = effectiveSync(options?.sync);
-      if (options?.accompanied) await this.piano.prepare(ctx, targets);
+      if (options?.accompanied && options.sound !== "sine")
+        await this.piano.prepare(ctx, targets);
       if (generation !== this.generation) return;
       this.setMonitoring(monitorLevel);
       const stream = this.stream!;
@@ -532,11 +544,10 @@ export class AudioEngine {
         frames: PitchFrame[] = [],
         chunks: Float32Array[] = [];
       if (options?.accompanied) {
-        const voices = await this.piano.playAlong(
-          ctx,
-          targets,
-          timing.outputStart,
-        );
+        const voices =
+          options.sound === "sine"
+            ? playSine(ctx, targets, timing.outputStart)
+            : await this.piano.playAlong(ctx, targets, timing.outputStart);
         if (generation !== this.generation) {
           voices.forEach((v) => v.stop());
           return;
@@ -615,7 +626,8 @@ export class AudioEngine {
         throw new Error("There are no exercises left in this session.");
       const ctx = await this.openInput(generation, fail);
       if (!ctx) return;
-      const allTargets = cues.flatMap((c) => [
+      const pianoCues = cues.filter((c) => c.sound !== "sine");
+      const allTargets = pianoCues.flatMap((c) => [
         ...c.targets,
         ...(c.referenceTargets ?? []),
         ...(c.between ?? []),
@@ -624,7 +636,7 @@ export class AudioEngine {
       await this.piano.prepare(ctx, allTargets);
       await this.piano.prepareSustain(
         ctx,
-        cues
+        pianoCues
           .filter((c) => c.accompanied || c.sustainBacking)
           .flatMap((c) => c.backing ?? c.targets),
       );
@@ -642,9 +654,15 @@ export class AudioEngine {
       // Buffers/loops are prepared before assigning any time. Web Audio then
       // schedules all references independently of JS rendering and timers.
       for (const w of windows) {
-        const voices = await this.piano.play(
-          ctx,
-          cues[w.index].referenceTargets ?? cues[w.index].targets,
+        const cue = cues[w.index];
+        const play = (targets: Target[], at: number, sustain = false) =>
+          cue.sound === "sine"
+            ? playSine(ctx, targets, at)
+            : sustain
+              ? this.piano.playAlong(ctx, targets, at)
+              : this.piano.play(ctx, targets, at);
+        const voices = await play(
+          cue.referenceTargets ?? cue.targets,
           base + w.reference - outputDelay,
         );
         if (generation !== this.generation) {
@@ -652,10 +670,8 @@ export class AudioEngine {
           return;
         }
         this.voices.push(...voices);
-        const cue = cues[w.index];
         if (cue.between?.length) {
-          const between = await this.piano.play(
-            ctx,
+          const between = await play(
             cue.between,
             base + w.referenceEnd - outputDelay,
           );
@@ -667,13 +683,11 @@ export class AudioEngine {
         }
         if (cue.accompanied || cue.backing?.length) {
           const accompaniment = cue.backing ?? cue.targets;
-          const held = await (cue.sustainBacking || cue.accompanied
-            ? this.piano.playAlong(
-                ctx,
-                accompaniment,
-                base + w.sing - outputDelay,
-              )
-            : this.piano.play(ctx, accompaniment, base + w.sing - outputDelay));
+          const held = await play(
+            accompaniment,
+            base + w.sing - outputDelay,
+            cue.sustainBacking || cue.accompanied,
+          );
           if (generation !== this.generation) {
             held.forEach((v) => v.stop());
             return;

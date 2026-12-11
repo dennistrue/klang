@@ -224,26 +224,39 @@ describe("automatic practice from the path", () => {
     }));
 });
 
-// The first take is not the whole Detective round: budget the full correction.
-it("includes both Detective takes and the next batch lead in daily duration", () => {
-  const detective = makeStepPlan(
-    stepById("detective-1")!,
-    range,
-    [],
-    "path",
-    seeded(),
-  ).tasks[0];
-  const next = makeStepPlan(stepById("memory-1")!, range, [], "path", seeded())
-    .tasks[0];
-  const first = sessionTimeline(planCues([detective]))[0].next;
-  const second = sessionTimeline(planCues([next]))[0].next;
-  expect(planSeconds([detective])).toBeCloseTo(first * 2 + 14);
-  expect(planSeconds([detective, next])).toBeCloseTo(first * 2 + 14 + second);
-});
-
 it("uses a three-second block pause, including when resuming an old six-second plan", () => {
   const tasks = makeStepPlan(stepById("match-1")!, range, []).tasks.slice(0, 2);
   tasks[0].restAfter = 6;
   const timeline = sessionTimeline(planCues(tasks));
   expect(timeline[1].reference - timeline[0].end).toBe(3);
+});
+
+it("skips retired games in a cached Daily Practice and preserves remaining task IDs and credit", () => {
+  withStorage((store) => {
+    const existing = makeStepPlan(stepById("match-1")!, range, []);
+    const completed = attempt("match-1");
+    completed.practice!.curriculum!.session = existing.id;
+    completed.practice!.curriculum!.task = existing.tasks[0].id;
+    const retired = {
+      ...existing.tasks[0],
+      id: "retired-task",
+      step: "detective-1",
+    };
+    store.set(
+      "pitch-story.daily.v4.55-67.true.10",
+      JSON.stringify({
+        ...existing,
+        kind: "daily",
+        minutes: 10,
+        headphones: true,
+        tasks: [existing.tasks[0], retired, ...existing.tasks.slice(1)],
+      }),
+    );
+    const resumed = dailyPlan(range, [completed], true);
+    expect(resumed.id).toBe(existing.id);
+    expect(resumed.tasks).toEqual(existing.tasks);
+    expect([...completedTasks(resumed, [completed])]).toEqual([
+      existing.tasks[0].id,
+    ]);
+  });
 });

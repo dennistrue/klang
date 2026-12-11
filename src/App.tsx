@@ -19,6 +19,7 @@ import {
 import {
   SKILL_STEPS,
   stepById,
+  historicalStepById,
   stepUnlocked,
   stepFitsRange,
 } from "./core/curriculum";
@@ -224,7 +225,7 @@ export default function App() {
         }}
       />
     );
-  const node = section === "history" ? stepById(id) : undefined;
+  const node = section === "history" ? historicalStepById(id) : undefined;
   const isSettings = section === "indstillinger";
   const legacyLibrary = section === "oevelser";
   const showHistory = section === "udvikling" || !!node;

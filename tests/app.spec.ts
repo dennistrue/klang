@@ -312,7 +312,7 @@ test("offline reload works on a lesson route and returns to menu", async ({
   ).toHaveCount(6);
   await expect(
     page.locator(".trail-node [data-art-source=imagegen]"),
-  ).toHaveCount(42);
+  ).toHaveCount(33);
   const trailAssets = await page.evaluate(async () => {
     const urls = new Set(
       Array.from(

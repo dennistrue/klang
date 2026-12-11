@@ -1,3 +1,5 @@
+import { SupportSoundSelect } from "./SupportSoundSelect";
+import { loadSupportSound } from "../core/audioSettings";
 import { type Evidence, makeEvidence } from "../core/evidence";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Pause, Play, Check, Volume2, X } from "./Icons";
@@ -13,7 +15,12 @@ import {
   CHAPTERS,
   chapterUnlocked,
 } from "../core/curriculum";
-import { completedTasks, planCues, planSeconds } from "../core/plans";
+import {
+  completedTasks,
+  planCues,
+  planSeconds,
+  taskHasSupport,
+} from "../core/plans";
 import type { SessionPlan, SessionTask } from "../core/plans";
 import { scoreAttempt, comparisonKey, SCORING_VERSION } from "../core/scoring";
 import type { PitchFrame } from "../core/scoring";
@@ -45,6 +52,7 @@ export function SessionPlayer({
   onExit: () => void;
   onSaved: () => void;
 }) {
+  const [supportSound, setSupportSound] = useState(loadSupportSound);
   const [engine] = useState(() => new AudioEngine());
   const [history, setHistory] = useState(() => loadHistory().attempts);
   const legacyHide =
@@ -153,6 +161,7 @@ export function SessionPlayer({
       : firstDetective < 0
         ? tasks
         : tasks.slice(0, firstDetective + 1);
+    const cues = planCues(batch, supportSound);
     const frameLists = new Map<number, PitchFrame[]>();
     const usedSync = effectiveSync(sync),
       usedMonitor = monitor.enabled && monitor.headphones;
@@ -170,7 +179,7 @@ export function SessionPlayer({
     setActiveTask(batch[0]);
     try {
       await engine.session(
-        planCues(batch),
+        cues,
         {
           position: (p) => {
             if (run !== epoch.current) return;
@@ -252,7 +261,7 @@ export function SessionPlayer({
                   reference: "session",
                   firstFrames: correction?.frames,
                   firstAudio: correction?.audio,
-                  cue: planCues([task])[0],
+                  cue: cues[i],
                 }),
                 metrics: measured.metrics,
                 ...(measured.game ? { game: measured.game } : {}),
@@ -369,7 +378,7 @@ export function SessionPlayer({
     status === "loading"
       ? "Getting the audio ready …"
       : phase === "reference"
-        ? "Listen to the piano"
+        ? "Listen to the reference"
         : phase === "prepare"
           ? "Your turn soon"
           : phase === "singing"
@@ -458,7 +467,7 @@ export function SessionPlayer({
                 ? gameCue(activeTask, position, correcting).detail
                 : phase === "singing"
                   ? stepExercise(step).accompanied
-                    ? "Follow the piano with your voice"
+                    ? "Follow the notes with your voice"
                     : hidePitch
                       ? "Trust your ears — pitch feedback comes afterwards"
                       : "Follow the notes with your voice"
@@ -498,7 +507,7 @@ export function SessionPlayer({
                 ? remaining.length
                   ? `~${Math.ceil(planSeconds(remaining) / 60)} min left`
                   : "Finishing"
-                : "Starting microphone and piano"}{" "}
+                : "Starting microphone and audio"}{" "}
             </span>
             <button className="secondary" onClick={() => pause()}>
               <Pause size={18} /> Pause
@@ -624,8 +633,14 @@ export function SessionPlayer({
           )}
           {supported && (
             <p className="headphones-requirement">
-              Headphones required · This session includes piano support.
+              Headphones required · This session includes accompaniment.
             </p>
+          )}
+          {remaining.some(taskHasSupport) && (
+            <SupportSoundSelect
+              value={supportSound}
+              onChange={setSupportSound}
+            />
           )}
           <details className="help-details session-options">
             <summary>

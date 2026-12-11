@@ -63,7 +63,7 @@ const originalSteps: SkillStep[] = [
     1,
     "guided-hold",
     "Match pitch",
-    "Settle into one note with piano support.",
+    "Settle into one note with accompaniment.",
     { optional: true, central: true },
   ),
   step(
@@ -100,7 +100,7 @@ const originalSteps: SkillStep[] = [
     2,
     "guided-small",
     "Intervals",
-    "Follow two notes with piano support.",
+    "Follow two notes with accompaniment.",
     { optional: true },
   ),
   step(
@@ -129,7 +129,7 @@ const originalSteps: SkillStep[] = [
     3,
     "guided-three",
     "Melodies",
-    "Follow three notes with piano support.",
+    "Follow three notes with accompaniment.",
     { optional: true },
   ),
   step(
@@ -176,7 +176,7 @@ const originalSteps: SkillStep[] = [
     4,
     "guided-melody",
     "Melodies",
-    "Follow whole melodies with piano support.",
+    "Follow whole melodies with accompaniment.",
     { optional: true },
   ),
   step(
@@ -321,15 +321,27 @@ const ordered = [
     "self-melody-2",
   ],
 ];
-export const SKILL_STEPS: SkillStep[] = ordered.flatMap((ids, chapter) =>
+const ALL_STEPS: SkillStep[] = ordered.flatMap((ids, chapter) =>
   ids.map((id) => {
     const old = LEGACY_STEPS.find((s) => s.id === id);
     const [format, level] = id.split("-");
     return { ...(old ?? gameStep(format as GameId, Number(level))), chapter };
   }),
 );
+const retiredFormats = new Set<GameId>(["detective", "glide", "memory"]);
+export const SKILL_STEPS = ALL_STEPS.filter(
+  (s) => !s.format || !retiredFormats.has(s.format),
+);
+const retiredIds = new Set(
+  ALL_STEPS.filter((s) => s.format && retiredFormats.has(s.format)).map(
+    (s) => s.id,
+  ),
+);
+export const retiredStep = (id: string) => retiredIds.has(id);
+export const historicalStepById = (id: string) =>
+  ALL_STEPS.find((s) => s.id === id);
 export const lessonLabel = (s: SkillStep) =>
-  `${s.title} · level ${s.tier}${s.aids.piano !== "none" ? " · Piano" : ""}${s.aids.selfCheck ? " · By ear" : ""}`;
+  `${s.title} · level ${s.tier}${s.aids.piano !== "none" ? " · With support" : ""}${s.aids.selfCheck ? " · By ear" : ""}`;
 export const lessonProtocol = (s: SkillStep) =>
   `lesson1:${s.id}:${s.tier}:${stepExercise(s).seconds}:${!!s.central}:${s.aids.piano}:${s.aids.visual}:${s.aids.selfCheck}:g${GENERATOR_VERSION}:s${SCORING_VERSION}${s.format ? `:game1:${s.format}` : ""}`;
 export function stepById(id: string) {

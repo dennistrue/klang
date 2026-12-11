@@ -1,3 +1,4 @@
+import type { SupportSound } from "./audioSettings";
 import { durationOf } from "./exercises";
 import type { Target } from "./exercises";
 export const SESSION_LEAD = 2;
@@ -6,6 +7,7 @@ export const REST_SECONDS = 2;
 export type SessionCue = {
   targets: Target[];
   accompanied?: boolean;
+  sound?: SupportSound;
   restAfter?: number;
   referenceTargets?: Target[];
   prepareSeconds?: number;

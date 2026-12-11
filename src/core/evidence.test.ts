@@ -249,3 +249,14 @@ describe("Detective correction with equal rules", () => {
     expect(up.metrics.score).toBe(79);
   });
 });
+
+it("keeps support timbres apart and recognizes recordings from before the selector as piano", () => {
+  const piano = measured(),
+    sine = structuredClone(piano),
+    previous = structuredClone(piano);
+  sine.evidence!.sound = "sine";
+  delete previous.evidence!.sound;
+  expect(exactHistoryKey(previous)).toBe(exactHistoryKey(piano));
+  expect(exactHistoryKey(piano)).not.toBe(exactHistoryKey(sine));
+  expect(variedHistoryKey(piano)).not.toBe(variedHistoryKey(sine));
+});

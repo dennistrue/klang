@@ -38,12 +38,12 @@ export const GAME_LEVELS: Record<GameId, string[]> = {
   ],
   ground: [
     "Hold for four seconds against one other note, with live guidance.",
-    "Hold for five seconds against moving piano notes, without live pitch feedback.",
+    "Hold for five seconds against moving notes, without live pitch feedback.",
     "Keep your note through changing chords, without live pitch feedback.",
   ],
   harmony: [
     "Hear your missing third first, then add it to the chord with live guidance.",
-    "Find the missing major third from the piano’s root and fifth. No target cue or live guide.",
+    "Find the missing major third from the root and fifth. No target cue or live guide.",
     "Follow the missing major third through two chords. Only the first target note is given.",
   ],
   memory: [
@@ -76,7 +76,7 @@ export const GAME_INFO: Record<
     color: "#edb68d",
     subtitle: "Your voice is the missing piece.",
     instructions:
-      "Learn the phrase. The piano leaves gaps for you to fill with your voice. Sing only in the empty spaces.",
+      "Learn the phrase. The accompaniment leaves gaps for you to fill with your voice. Sing only in the empty spaces.",
   },
   transpose: {
     title: "Transpose It",
@@ -100,7 +100,7 @@ export const GAME_INFO: Record<
     color: "#bed299",
     subtitle: "Keep your note. Let the music move.",
     instructions:
-      "Hear your note and hold it while different piano notes play around you. Keep your own pitch steady. Headphones required.",
+      "Hear your note and hold it while other notes play around you. Keep your own pitch steady. Headphones required.",
   },
   harmony: {
     title: "Harmony Builder",
@@ -108,7 +108,7 @@ export const GAME_INFO: Record<
     color: "#efbc84",
     subtitle: "Complete the chord with your voice.",
     instructions:
-      "The piano plays the root and fifth. Sing the missing major third to complete the chord. Headphones required.",
+      "You hear the root and fifth. Sing the missing major third to complete the chord. Headphones required.",
   },
   memory: {
     title: "Pitch Memory",

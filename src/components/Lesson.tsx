@@ -1,3 +1,4 @@
+import { SupportSoundSelect } from "./SupportSoundSelect";
 import { exactHistoryKey } from "../core/evidence";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -141,7 +142,7 @@ export function Lesson({
         : "Listen to the notes"
       : screen === "ready"
         ? exercise.accompanied
-          ? "Sing with the piano"
+          ? `Sing with the ${practice.supportSound === "piano" ? "piano" : "sine tone"}`
           : "Now it’s your turn"
         : screen === "countdown"
           ? "Ready, set …"
@@ -226,6 +227,13 @@ export function Lesson({
                   : "Listen to your singing or move to the next sequence."}
             </p>
           </div>
+          {exercise.accompanied && screen === "listen" && (
+            <SupportSoundSelect
+              value={practice.supportSound}
+              onChange={practice.setSupportSound}
+              disabled={busy}
+            />
+          )}
           {screen !== "result" && (
             <>
               <div
@@ -435,7 +443,7 @@ export function Lesson({
               {phase === "permission"
                 ? "Waiting for the microphone …"
                 : exercise.accompanied
-                  ? "Sing with the piano"
+                  ? `Sing with the ${practice.supportSound === "piano" ? "piano" : "sine tone"}`
                   : "Sing now"}
             </button>
             <button className="text-button" disabled={busy} onClick={listen}>

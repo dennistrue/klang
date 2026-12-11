@@ -1,5 +1,5 @@
 import {
-  stepById,
+  historicalStepById,
   lessonProtocol,
   CURRICULUM_VERSION,
   SKILL_STEPS,
@@ -7,7 +7,7 @@ import {
 import type { Attempt } from "./storage";
 export const range = { low: 55, high: 67 };
 export function attempt(step = "match-1", notes = "C4", score = 100): Attempt {
-  const s = stepById(step)!,
+  const s = historicalStepById(step)!,
     id = crypto.randomUUID();
   return {
     id,

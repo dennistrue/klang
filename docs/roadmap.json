@@ -1,8 +1,8 @@
 {
   "title": "Pitch Story — learning redesign",
-  "updated": "2026-12-10",
+  "updated": "2026-12-11",
   "baseline": "cad90503063d210cba63700253ea65f3cb91b1b1",
-  "implementationStatus": "seven-games-released",
+  "implementationStatus": "four-training-games-with-selectable-support",
   "tasks": [
     {
       "id": "R01",
@@ -159,6 +159,13 @@
       "title": "Gør start og toneskift tydelige i Detective, Memory og Glide",
       "acceptance": "Heard-clock countdown, GO and neutral note timing in all three games, including Detective correction. Glide uses Hold/Glide/Land phases and endpoints instead of an ideal curve. No changes to scoring, delay, capture windows or unlock rules.",
       "evidence": "Released from 6daef86; 259 unit tests and 51 browser scenarios passed in run 48240241996. Mobile captures reviewed; countdown, GO, pause and offline reload verified on the public build. See feedback-2026-12-09.md."
+    },
+    {
+      "id": "F06",
+      "status": "in_progress",
+      "title": "Vælg støttelyd og fjern Detective, Glide og Memory fra træningen",
+      "acceptance": "Choose piano or sine before supported training; persist the device preference and the actual timbre in measurement evidence. Retire nine path steps and exclude them from Daily Practice while preserving historical results and the remaining task identities in saved sessions.",
+      "evidence": "282 unit tests pass; browser and deployment validation in progress."
     },
     {
       "id": "Q04",

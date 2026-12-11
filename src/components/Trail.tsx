@@ -214,7 +214,7 @@ export function Trail({
               </strong>
               <small>
                 {s.aids.piano !== "none"
-                  ? "Piano · Optional"
+                  ? "Support · Optional"
                   : s.aids.selfCheck
                     ? "By ear · Optional"
                     : s.format
@@ -241,9 +241,9 @@ export function Trail({
         </p>
         <p>
           Bronze on each required step that fits your training range opens the
-          next chapter. Wider lessons wait. Piano and By-ear steps are optional.
-          Earned medals stay earned. Automatic practice and lessons started here
-          count equally.
+          next chapter. Wider lessons wait. Supported and By-ear steps are
+          optional. Earned medals stay earned. Automatic practice and lessons
+          started here count equally.
         </p>
         <p>
           Results are compared within the same lesson, aids and vocal range.

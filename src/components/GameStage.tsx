@@ -18,7 +18,7 @@ export function gameCue(
   if (!p)
     return {
       title: "A little moment…",
-      detail: "Getting the piano and microphone ready",
+      detail: "Getting the audio and microphone ready",
     };
   if (p.phase === "ready")
     return {
@@ -79,7 +79,7 @@ export function gameCue(
       title: gap ? "You are the missing note" : "Listen for your space",
       detail: gap
         ? "Fill this piece with your voice"
-        : "The piano stops when it’s your turn",
+        : "The accompaniment leaves room for your voice",
     };
   }
   const titles = {
@@ -104,7 +104,7 @@ export function gameCue(
           ? "Connect the two notes, then hold your landing"
           : "Follow Hold · Glide · Land; use your ears for pitch"
         : g.format === "ground"
-          ? "Let the piano move. Stay on your note."
+          ? "Stay on your note as the backing moves."
           : g.format === "harmony"
             ? "Your voice is the missing third"
             : "Sing comfortably. The result comes afterwards.",
@@ -183,7 +183,7 @@ export function GameStage({
                 <div
                   key={i}
                   className={`puzzle-piece ${hole && !listening ? "is-missing" : "is-piano"} ${active ? "is-current" : ""} ${past ? "is-filled" : ""}`}
-                  aria-label={`Note ${i + 1}: ${hole ? "your voice" : "piano"}${active ? ", now" : ""}`}
+                  aria-label={`Note ${i + 1}: ${hole ? "your voice" : "accompaniment"}${active ? ", now" : ""}`}
                 >
                   <span className="piece-number">
                     {String(i + 1).padStart(2, "0")}

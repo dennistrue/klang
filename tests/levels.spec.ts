@@ -50,7 +50,7 @@ test("chapter batches open together and optional lessons do not block progress",
   page,
 }) => {
   await page.goto("./#sti");
-  await expect(page.locator(".trail-node")).toHaveCount(42);
+  await expect(page.locator(".trail-node")).toHaveCount(33);
   await page.locator("#trin-hold-1 .trail-node").click();
   await expect(
     page.getByRole("button", { name: "Start five sequences" }),

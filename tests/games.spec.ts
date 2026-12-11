@@ -5,9 +5,8 @@ import {
   type SessionPlan,
   type SessionTask,
 } from "../src/core/plans";
-import { stepById } from "../src/core/curriculum";
+import { SKILL_STEPS, stepById } from "../src/core/curriculum";
 import { passedThrough, range, seeded } from "../src/core/learning.test-helper";
-import { GAME_IDS } from "../src/core/games";
 
 const screens = process.env.KLANG_SCREENSHOTS || "test-results/screens";
 function planFor(steps: string[]): SessionPlan {
@@ -30,11 +29,11 @@ async function setup(
   page: Page,
   plan: SessionPlan,
   batches: SessionTask[][] = [plan.tasks],
-  firstOffset = 0,
+  supportSound?: "sine",
 ) {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(
-    ({ plan, history, batches, firstOffset }) => {
+    ({ plan, history, batches }) => {
       if (!sessionStorage.getItem("game-test-seeded")) {
         localStorage.setItem("klang.history.v1", JSON.stringify(history));
         localStorage.setItem(
@@ -93,9 +92,7 @@ async function setup(
               input.currentTime +
               w.startFrame / context.sampleRate -
               context.currentTime;
-            const hz = (midi: number) =>
-              440 *
-              2 ** ((midi + (batch === 0 ? firstOffset / 100 : 0) - 69) / 12);
+            const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
             if (task.game?.format === "glide") {
               gain.gain.setValueAtTime(0.18, base - 0.025);
               osc.frequency.setValueAtTime(
@@ -130,7 +127,7 @@ async function setup(
         }
       };
     },
-    { plan, history: passedThrough(5), batches, firstOffset },
+    { plan, history: passedThrough(5), batches },
   );
   await page.goto("./#dagens");
   // Use the ordinary card/setup entry; no production demo or test route.
@@ -141,6 +138,10 @@ async function setup(
   await page
     .getByRole("button", { name: "Start practice", exact: true })
     .click();
+  if (supportSound)
+    await page
+      .getByRole("combobox", { name: "Support sound" })
+      .selectOption(supportSound);
   await page
     .getByRole("button", { name: "Start session", exact: true })
     .click();
@@ -163,37 +164,21 @@ async function saved(page: Page, id: string, count = 1) {
 for (const [format, tier] of [
   ["missing", 3],
   ["transpose", 2],
-  ["glide", 1],
   ["ground", 1],
   ["harmony", 3],
-  ["memory", 3],
 ] as const) {
   test(`${format}: its own mobile game, real microphone scoring and saved path evidence`, async ({
     page,
   }) => {
     test.setTimeout(50000);
     const plan = planFor([`${format}-${tier}`]);
-    await setup(page, plan);
-    if (format === "memory" || format === "glide") {
-      await expect(
-        page.locator('.game-timing[data-phase="prepare"]'),
-      ).toBeVisible({ timeout: 18000 });
-      await expect(page.locator(".timing-clock b")).toHaveText(/^[1-6]$/);
-      await page.screenshot({
-        path: `${screens}/timing-${format}-countdown.png`,
-        animations: "disabled",
-      });
-    }
+    const sound = format === "ground" ? "sine" : undefined;
+    await setup(page, plan, [plan.tasks], sound);
+
     await expect(
       page.locator(`.phase-singing [data-game=${format}]`),
     ).toBeVisible({ timeout: 22000 });
     const live = tier === 1 && ["glide", "ground", "harmony"].includes(format);
-    if (format === "memory" || format === "glide") {
-      await expect(
-        page.locator('.game-timing[data-phase="singing"]'),
-      ).toBeVisible();
-      await expect(page.locator(".timing-clock b")).toHaveText("GO");
-    }
     await expect(page.locator(".game-playfield")).toHaveAttribute(
       "data-feedback",
       live ? "live" : "hidden",
@@ -235,6 +220,7 @@ for (const [format, tier] of [
     const [result] = await saved(page, plan.id);
     expect(result.game.format).toBe(format);
     expect(result.evidence.version).toBe(1);
+    expect(result.evidence.sound).toBe(sound ?? "piano");
     expect(result.evidence.targets).toEqual(plan.tasks[0].targets);
     expect(result.evidence.challenge).toEqual(plan.tasks[0].game);
     expect(result.evidence.schedule.reference).toEqual(
@@ -254,84 +240,12 @@ for (const [format, tier] of [
   });
 }
 
-test("Detective records a first take, withholds results, plays it back and saves only the judged correction", async ({
-  page,
-}) => {
-  test.setTimeout(60000);
-  const plan = planFor(["detective-1"]);
-  await setup(page, plan, [plan.tasks, plan.tasks], 100);
-  await expect(page.locator('.game-timing[data-phase="prepare"]')).toBeVisible({
-    timeout: 15000,
-  });
-  await expect(page.locator(".timing-clock b")).toHaveText(/^[12]$/);
-  await page.screenshot({
-    path: `${screens}/timing-detective-countdown.png`,
-    animations: "disabled",
-  });
-  await expect(
-    page.locator('.game-timing[data-phase="singing"]'),
-  ).toBeVisible();
-  await expect(page.locator(".timing-clock b")).toHaveText("GO");
-  await page.screenshot({
-    path: `${screens}/timing-detective-sing.png`,
-    animations: "disabled",
-  });
-  await expect(
-    page.getByRole("heading", { name: "What did you hear?" }),
-  ).toBeVisible({ timeout: 22000 });
-  await expect(
-    page.locator(".session-score, .game-round-result, .game-measurements"),
-  ).toHaveCount(0);
-  expect(
-    await page.evaluate(
-      (id) =>
-        JSON.parse(localStorage.getItem("klang.history.v1")!).filter(
-          (a: any) => a.practice?.curriculum?.session === id,
-        ).length,
-      plan.id,
-    ),
-  ).toBe(0);
-  await page.screenshot({
-    path: `${screens}/game-detective.png`,
-    animations: "disabled",
-  });
-  await page.getByRole("button", { name: /Your take/ }).click();
-  await expect(page.getByRole("button", { name: /Your take/ })).toBeDisabled();
-  await expect(page.getByRole("button", { name: /Your take/ })).toBeEnabled({
-    timeout: 7000,
-  });
-  await expect(page.getByRole("alert")).toHaveCount(0);
-  await page.getByRole("button", { name: "Too high", exact: true }).click();
-  await page.getByRole("button", { name: /Sing my correction/ }).click();
-  await expect(page.locator('.game-timing[data-phase="prepare"]')).toBeVisible({
-    timeout: 15000,
-  });
-  await expect(
-    page.locator('.game-timing[data-phase="singing"]'),
-  ).toBeVisible();
-  const [result] = await saved(page, plan.id);
-  expect(result.metrics.score).toBeGreaterThanOrEqual(95);
-  expect(result.game.judgmentAccuracy).toBe(100);
-  expect(result.game.firstScore).toBeLessThan(80);
-  expect(result.game.correctionGain).toBeGreaterThan(20);
-  expect(result.game.measurementVersion).toBe(2);
-  expect(result.evidence.firstTake.metrics.score).toBe(result.game.firstScore);
-  expect(result.evidence.take.metrics.score).toBe(result.game.correctedScore);
-  expect(result.evidence.firstTake.notes[0].absoluteCents).toBeGreaterThan(80);
-  expect(result.evidence.take.notes[0].absoluteCents).toBeLessThan(10);
-  expect(result.evidence.firstAudio.monitorLevel).toBe(0);
-  await expect(page.getByRole("heading", { name: "Nicely sung." })).toBeVisible(
-    { timeout: 10000 },
-  );
-  expect(await page.evaluate(() => (window as any).gameBatches)).toBe(2);
-});
-
 test("a mixed game playlist continues automatically, pauses safely and resumes offline without duplicate credit", async ({
   page,
   context,
 }) => {
   test.setTimeout(60000);
-  const plan = planFor(["memory-1", "transpose-1"]);
+  const plan = planFor(["missing-1", "transpose-1"]);
   await setup(page, plan, [plan.tasks, plan.tasks.slice(1)]);
   await saved(page, plan.id);
   await expect(page.locator("[data-game=transpose]")).toBeVisible({
@@ -367,7 +281,9 @@ test("all game families have Imagegen path art and headphone-free daily plans ex
     passedThrough(5),
   );
   await page.goto("./");
-  for (const game of GAME_IDS) {
+  for (const game of new Set(
+    SKILL_STEPS.flatMap((step) => step.format ?? []),
+  )) {
     const art = page.locator(`#trin-${game}-1 .game-art`);
     await expect(art).toHaveCount(1);
     expect(

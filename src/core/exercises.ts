@@ -104,25 +104,25 @@ EXERCISES.push(
     {
       source: "hold",
       id: "guided-hold",
-      title: "Hold a note with piano",
+      title: "Hold a note with support",
       seconds: 5,
     },
     {
       source: "small",
       id: "guided-small",
-      title: "Two notes with piano",
+      title: "Two notes with support",
       seconds: 2.5,
     },
     {
       source: "three",
       id: "guided-three",
-      title: "Three notes with piano",
+      title: "Three notes with support",
       seconds: 2,
     },
     {
       source: "melody",
       id: "guided-melody",
-      title: "Melody with piano",
+      title: "Melody with support",
       seconds: 1.5,
     },
   ].map(({ source, id, title, seconds }) => ({
@@ -137,12 +137,12 @@ EXERCISES.push(
       source === "hold"
         ? "Settle into one note with support."
         : source === "small"
-          ? "Follow the piano from note to note."
+          ? "Follow the support notes."
           : source === "three"
             ? "Sing three notes at a relaxed pace."
             : "Follow a whole melody with your voice.",
     instruction:
-      "Follow the piano with your voice when the notes reach the line. Use headphones; the piano plays along throughout.",
+      "Sing along as the notes reach the line. Use headphones to keep the support sound out of the microphone.",
   })),
 );
 export const RANGE_PRESETS = [

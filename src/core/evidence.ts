@@ -1,3 +1,4 @@
+import type { SupportSound } from "./audioSettings";
 import type { SessionCue } from "./session";
 import { PREPARE_SECONDS } from "./session";
 import { isAudioSync } from "./sync";
@@ -28,6 +29,7 @@ export type Evidence = {
   challenge?: GameChallenge;
   presentation: string;
   accompanied: boolean;
+  sound?: SupportSound;
   monitorLevel: number;
   reference: "session" | "user-controlled";
   take: TakeEvidence;
@@ -119,6 +121,7 @@ export function makeEvidence(
     firstFrames?: PitchFrame[];
     firstAudio?: Evidence["firstAudio"];
     cue?: SessionCue;
+    sound?: SupportSound;
   },
 ): Evidence {
   return structuredClone({
@@ -133,6 +136,7 @@ export function makeEvidence(
     ...(options.challenge ? { challenge: options.challenge } : {}),
     presentation: options.presentation,
     accompanied: !!ex.accompanied,
+    sound: options.cue?.sound ?? options.sound ?? "piano",
     monitorLevel: options.monitorLevel,
     reference: options.reference,
     ...(options.cue
@@ -206,6 +210,7 @@ export function conditionsKey(a: ComparisonAttempt) {
           scoring: e.scoring,
           presentation: e.presentation,
           accompanied: e.accompanied,
+          sound: e.sound ?? "piano",
           monitorLevel: e.monitorLevel,
           reference: e.reference,
           firstAudio: e.firstAudio,
@@ -314,6 +319,7 @@ export function validEvidence(e: Evidence): boolean {
     typeof e.presentation === "string" &&
     e.presentation.length < 100 &&
     typeof e.accompanied === "boolean" &&
+    (e.sound === undefined || e.sound === "piano" || e.sound === "sine") &&
     finite(e.monitorLevel) &&
     e.monitorLevel >= 0 &&
     e.monitorLevel <= 1 &&

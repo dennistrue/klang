@@ -29,7 +29,7 @@ export function PracticeLauncher({
   const groups = plan.tasks.filter(
     (t, i) => !i || t.step !== plan.tasks[i - 1].step,
   );
-  const piano = (finished ? plan.tasks : remaining).some(
+  const needsHeadphones = (finished ? plan.tasks : remaining).some(
     (t) => stepById(t.step)!.aids.piano !== "none",
   );
   return (
@@ -60,12 +60,12 @@ export function PracticeLauncher({
           onChange={(e) => onNoHeadphones(e.target.checked)}
         />
         <span>
-          No headphones<small>Choose exercises without piano support.</small>
+          No headphones<small>Skip exercises that require headphones.</small>
         </span>
       </label>
-      {!noHeadphones && piano && (
+      {!noHeadphones && needsHeadphones && (
         <p className="headphones-requirement">
-          Headphones required for the piano rounds.
+          Headphones required for some rounds.
         </p>
       )}
       <button className="primary" onClick={onStart}>

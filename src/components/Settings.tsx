@@ -1,3 +1,4 @@
+import { SupportSoundSelect } from "./SupportSoundSelect";
 import { loadVoiceSettings } from "../core/voiceRange";
 import { useEffect, useState } from "react";
 import { Check, Download, Smartphone, Trash2, ShieldCheck } from "./Icons";
@@ -8,7 +9,11 @@ import { AudioEngine, audioError } from "../core/audio";
 import { useMicrophone } from "../hooks/useMicrophone";
 import { MicrophoneStatus, MicrophoneGuide } from "./MicrophoneInfo";
 import { MonitoringControls } from "./MonitoringControls";
-import { loadVolume, saveVolume } from "../core/audioSettings";
+import {
+  loadSupportSound,
+  loadVolume,
+  saveVolume,
+} from "../core/audioSettings";
 import { useAudioSync } from "../hooks/useAudioSync";
 import { saveSync } from "../core/sync";
 export function Settings({
@@ -23,6 +28,7 @@ export function Settings({
   const [error, setError] = useState(""),
     [confirm, setConfirm] = useState(false),
     [notice, setNotice] = useState("");
+  const [supportSound, setSupportSound] = useState(loadSupportSound);
   const [volume, setVolume] = useState(loadVolume),
     [previewing, setPreviewing] = useState(false);
   const [audio] = useState(() => new AudioEngine());
@@ -104,6 +110,7 @@ export function Settings({
         () => {},
         () => setPreviewing(false),
         failed,
+        supportSound,
       );
     } catch (e) {
       failed(audioError(e));
@@ -231,6 +238,11 @@ export function Settings({
       <div className="settings-section-label">Audio & headphones</div>
       <section className="settings-card audio-settings">
         <h2>Audio and headphones</h2>
+        <SupportSoundSelect
+          value={supportSound}
+          onChange={setSupportSound}
+          disabled={previewing}
+        />
         <label htmlFor="reference-volume">
           Playback volume <strong>{Math.round(volume * 100)} %</strong>
         </label>
@@ -251,7 +263,9 @@ export function Settings({
           }}
         />
         <button className="secondary" onClick={preview}>
-          {previewing ? "Stop audio test" : "Test piano sound"}
+          {previewing
+            ? "Stop audio test"
+            : `Test ${supportSound === "piano" ? "piano sound" : "sine tone"}`}
         </button>
         <details className="help-details">
           <summary>Audio output help</summary>

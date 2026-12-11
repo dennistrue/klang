@@ -114,3 +114,9 @@ continuous phrase only at its end; pitch changes and simulated latency are
 unchanged. Both original score/accuracy thresholds remain, and each note now
 also needs >95% coverage. Two consecutive focused runs passed. No app audio,
 Bluetooth or monitoring code changed as part of this test repair.
+
+
+From 11 December 2026, `Attempt.evidence.sound` records the actual piano or
+sine timbre. Earlier evidence used piano by default. Exact and varied practice
+comparisons retain separate groups for the two sounds. Both still count toward
+the support lesson’s existing medal criteria.

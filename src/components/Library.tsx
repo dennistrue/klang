@@ -5,7 +5,7 @@ import { SKILL_STEPS } from "../core/curriculum";
 import { SkillIcon, skillColors } from "./SkillIcon";
 const groups = [
   {
-    title: "With piano",
+    title: "With support",
     ids: ["guided-hold", "guided-small", "guided-three", "guided-melody"],
   },
   { title: "Single notes", ids: ["match", "hold", "attack"] },

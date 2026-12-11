@@ -3,20 +3,42 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { GameTiming } from "./GameTiming";
 import { GameStage } from "./GameStage";
-import { makeStepPlan, planCues } from "../core/plans";
-import { stepById } from "../core/curriculum";
+import { makeGameRound } from "../core/games";
+import { historicalStepById } from "../core/curriculum";
 import { sessionPosition, sessionTimeline } from "../core/session";
 
-const taskFor = (id: string) =>
-  makeStepPlan(stepById(id)!, { low: 55, high: 67 }, [], "path", () => 0.3)
-    .tasks[0];
+const taskFor = (id: string) => {
+  const step = historicalStepById(id)!;
+  return {
+    id,
+    step: id,
+    restAfter: 2,
+    reason: "",
+    ...makeGameRound(
+      step.format!,
+      step.tier,
+      { low: 55, high: 67 },
+      [],
+      () => 0.3,
+    )[0],
+  };
+};
+const windowsFor = (task: ReturnType<typeof taskFor>) =>
+  sessionTimeline([
+    {
+      targets: task.targets,
+      referenceTargets: task.game.reference,
+      prepareSeconds: task.game.prepare,
+      responseSeconds: task.game.responseSeconds,
+    },
+  ]);
 
 describe("heard-clock timing cues", () => {
   it.each(["detective-1", "memory-3", "glide-1"])(
     "%s distinguishes the reference, countdown, exact singing onset and stop",
     (id) => {
       const task = taskFor(id);
-      const windows = sessionTimeline(planCues([task]));
+      const windows = windowsFor(task);
       const w = windows[0];
       const renderAt = (elapsed: number) =>
         renderToStaticMarkup(
@@ -47,7 +69,7 @@ describe("heard-clock timing cues", () => {
 
   it("marks each Detective note boundary without showing pitch", () => {
     const task = taskFor("detective-3");
-    const windows = sessionTimeline(planCues([task]));
+    const windows = windowsFor(task);
     for (const [i, note] of task.targets.entries()) {
       const render = renderToStaticMarkup(
         createElement(GameTiming, {
@@ -63,7 +85,7 @@ describe("heard-clock timing cues", () => {
 
   it("gives Glide exact Hold, Glide and Land timing instead of a target curve", () => {
     const task = taskFor("glide-2");
-    const windows = sessionTimeline(planCues([task]));
+    const windows = windowsFor(task);
     for (const [time, action] of [
       [0.79, "Hold the start"],
       [0.8, "Glide now"],

@@ -86,7 +86,7 @@ test("unified path, duration choices and node details fit iPhone screens", async
   await expect(
     page.getByRole("navigation", { name: "Main navigation" }),
   ).toHaveCount(0);
-  await expect(page.locator(".trail-node")).toHaveCount(42);
+  await expect(page.locator(".trail-node")).toHaveCount(33);
   await page.screenshot({
     path: `${screens}/01-home.png`,
     animations: "disabled",
@@ -123,12 +123,12 @@ test("No headphones replaces supported rounds and duration choice persists", asy
   ).toBeVisible();
   await expect(page.locator(".trail-node")).toHaveCount(0);
   await expect(
-    page.getByText("Headphones required for the piano rounds."),
+    page.getByText("Headphones required for some rounds."),
   ).toBeVisible();
   await page.getByRole("button", { name: "5 min", exact: true }).click();
   await page.getByRole("checkbox", { name: /No headphones/ }).check();
   await expect(
-    page.getByText("Headphones required for the piano rounds."),
+    page.getByText("Headphones required for some rounds."),
   ).toHaveCount(0);
   const plan = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("pitch-story.daily.v4.55-67.false.5")!),

@@ -37,3 +37,22 @@ export function peakGain(buffer: SampleBuffer, volume: number) {
   peaks.set(buffer, gain);
   return gain * volume;
 }
+
+export type SupportSound = "piano" | "sine";
+const SUPPORT_SOUND_KEY = "pitch-story.support-sound.v1";
+export function loadSupportSound(): SupportSound {
+  try {
+    return localStorage.getItem(SUPPORT_SOUND_KEY) === "sine"
+      ? "sine"
+      : "piano";
+  } catch {
+    return "piano";
+  }
+}
+export function saveSupportSound(sound: SupportSound) {
+  try {
+    localStorage.setItem(SUPPORT_SOUND_KEY, sound);
+  } catch {
+    // The selection still applies to the current screen.
+  }
+}

@@ -1,3 +1,5 @@
+import { SupportSoundSelect } from "./SupportSoundSelect";
+import { loadSupportSound } from "../core/audioSettings";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Headphones, Mic, Play, Square, X } from "./Icons";
 import { AudioEngine, audioError } from "../core/audio";
@@ -18,6 +20,7 @@ export function FollowTone({
   onExit: () => void;
   onNext: () => void;
 }) {
+  const [supportSound, setSupportSound] = useState(loadSupportSound);
   const [engine] = useState(() => new AudioEngine()),
     [index, setIndex] = useState(2);
   const [phase, setPhase] = useState<"ready" | "loading" | "running">("ready");
@@ -69,6 +72,7 @@ export function FollowTone({
         () => setPhase("running"),
         fail,
         monitoring.enabled ? monitoring.level : 0,
+        supportSound,
       );
     } catch (e) {
       fail(audioError(e));
@@ -84,7 +88,7 @@ export function FollowTone({
     setChanging(true);
     setError("");
     try {
-      await engine.changeFollowTone(tones[next]);
+      await engine.changeFollowTone(tones[next], supportSound);
       setIndex(next);
       setFrame(null);
     } catch (e) {
@@ -117,16 +121,21 @@ export function FollowTone({
           <h1 ref={heading} tabIndex={-1}>
             Sing along
           </h1>
-          <p>Listen to the piano and find the note with a relaxed “ah”.</p>
+          <p>Listen and find the note with a relaxed “ah”.</p>
         </div>
+        <SupportSoundSelect
+          value={supportSound}
+          onChange={setSupportSound}
+          disabled={phase !== "ready"}
+        />
         <section
           className={`follow-tuner ${onPitch ? "on-pitch" : ""}`}
-          aria-label="Your pitch compared with the piano note"
+          aria-label="Your pitch compared with the support note"
         >
           <div className="follow-notes">
             <div>
               <Headphones size={20} />
-              <span>PIANO</span>
+              <span>{supportSound === "piano" ? "PIANO" : "SINE TONE"}</span>
               <strong>{noteName(midi)}</strong>
             </div>
             <div>
@@ -164,7 +173,7 @@ export function FollowTone({
             {phase === "ready"
               ? "Listen, sing and adjust at your own pace"
               : phase === "loading"
-                ? "Getting the microphone and piano ready …"
+                ? "Getting the microphone and audio ready …"
                 : cents === null
                   ? "Sing a clear “ah”"
                   : onPitch
@@ -173,7 +182,7 @@ export function FollowTone({
                       ? "Try singing a little lower"
                       : "Try singing a little higher"}
           </p>
-          <div className="follow-tone-picker" aria-label="Choose a piano note">
+          <div className="follow-tone-picker" aria-label="Choose a note">
             {tones.map((tone, i) => (
               <button
                 key={tone}
@@ -205,7 +214,7 @@ export function FollowTone({
         <MicrophoneStatus name={microphone} />
         <div className="follow-info">
           <Headphones size={20} />
-          <p>Use headphones so the piano is not measured as your voice.</p>
+          <p>Use headphones to keep the support tone out of the microphone.</p>
         </div>
         <MonitoringControls compact />
         <MicrophoneGuide />
