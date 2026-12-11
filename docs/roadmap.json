@@ -162,10 +162,10 @@
     },
     {
       "id": "F06",
-      "status": "in_progress",
+      "status": "done",
       "title": "Vælg støttelyd og fjern Detective, Glide og Memory fra træningen",
       "acceptance": "Choose piano or sine before supported training; persist the device preference and the actual timbre in measurement evidence. Retire nine path steps and exclude them from Daily Practice while preserving historical results and the remaining task identities in saved sessions.",
-      "evidence": "282 unit tests pass; browser and deployment validation in progress."
+      "evidence": "Released from 18e9543. All 282 unit tests and 55 browser scenarios passed. Public Pages confirmed 33 steps, retired games off the path, piano default, persistent sine selection, tuned sine playback and stop offline."
     },
     {
       "id": "Q04",
@@ -237,10 +237,10 @@
     }
   ],
   "release": {
-    "commit": "2b5ab559243bfcf9752abbc24647245fa2e0ba6e",
-    "workflow": "https://github.com/dennistrue/klang/actions/runs/48516784365",
-    "unitTests": 281,
-    "browserTests": 56,
+    "commit": "18e95433d182fb11c6d11f9cf239caa8c8111e2a",
+    "workflow": "https://github.com/dennistrue/klang/actions/runs/48767572530",
+    "unitTests": 282,
+    "browserTests": 55,
     "publicVerified": true
   }
 }

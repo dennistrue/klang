@@ -1,15 +1,10 @@
 # Pitch Story — task board
 
-Updated 11 December 2026. **21 complete; 1 in validation; 8 planned.**
+Updated 11 December 2026. **22 complete; 8 planned.**
 
 Specifications: [learning-redesign.md](learning-redesign.md), [games-v1.md](games-v1.md) and [latest feedback](feedback-2026-12-09.md). Machine-readable status: [roadmap.json](roadmap.json). Codex maintains this list.
 
 [Review PDF: 80 actual screens](review/pitch-story-screens-2026-12-08.pdf). [iOS options](ios-options.md).
-
-## In validation
-
-- [ ] **F06** Vælg klaver eller sinustone i øvelser med støtte. Fjern Pitch Detective,
-  Glide & Land og Pitch Memory fra træningen. Stien har 33 trin i seks kapitler.
 
 ## Planned
 
@@ -81,6 +76,10 @@ færdighedsvisningen og scoreformlerne er stadig åbne.
 
 ## Completed
 
+- [x] **F06** Klaver eller sinustone kan vælges før øvelser med støtte og i Settings.
+  Pitch Detective, Glide & Land og Pitch Memory er fjernet fra stien og Daily Practice.
+  Stien har 33 trin i seks kapitler, og tidligere resultater kan stadig åbnes.
+
 - [x] **I13A** Målegrundlag og historiksammenligning: ens beregning af Detective-
   forbedring, versionerede opgavebetingelser, målinger pr. tone og begge forsøg,
   adskilte historikgrupper samt bevaret historik og medaljer.
@@ -114,6 +113,10 @@ færdighedsvisningen og scoreformlerne er stadig åbne.
 - [x] **R05** Vurdér mulighederne i en iOS-app.
 
 ## Validation
+
+F06 er frigivet fra `18e9543`. 282 enhedstests og 55 browserscenarier bestod.
+Den offentlige version er kontrolleret for de 33 trin og gemt valg af sinustone
+samt tonehøjde og stop under offline afspilning. [Releasekørsel](https://github.com/dennistrue/klang/actions/runs/48767572530).
 
 I13A er frigivet fra `2b5ab55`: **281 enhedstests og 56 browserscenarier passerer**
 i [releasekørsel 48516784365](https://github.com/dennistrue/klang/actions/runs/48516784365). Offentlig kontrol med syntetisk mikrofon
