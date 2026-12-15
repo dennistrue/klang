@@ -400,14 +400,20 @@ export function History({
         )}
       </div>
       <div className="section-title">
-        <h2>All attempts</h2>
+        <h2 id="history-attempts">All attempts</h2>
         <span>
           {attempts.length}{" "}
           {overview ? "in varied practice" : "in this sequence"}
         </span>
       </div>
       {attempts.length > 0 ? (
-        <div className="table-scroll" key={selected + active}>
+        <div
+          className="table-scroll"
+          key={selected + active}
+          role="region"
+          aria-labelledby="history-attempts"
+          tabIndex={0}
+        >
           <table>
             <thead>
               <tr>

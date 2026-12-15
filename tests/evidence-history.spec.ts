@@ -145,3 +145,111 @@ test("the first lesson charts true time on target and leaves missing old measure
     page.locator(".history-chart > svg .history-goal-line"),
   ).toHaveCount(0);
 });
+
+test("saved results are easy to open, scroll and export separately from deletion", async ({
+  page,
+}) => {
+  const { readFile } = await import("node:fs/promises");
+  const history = JSON.stringify([attempt()]);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("./#indstillinger");
+  await page.evaluate(
+    (json) => localStorage.setItem("klang.history.v1", json),
+    history,
+  );
+  await page.reload();
+  const saved = () =>
+    page.evaluate(() => localStorage.getItem("klang.history.v1"));
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const open = page.getByRole("link", { name: "All saved results" });
+  const download = button("Export history");
+  const remove = button("Delete history");
+  await open.scrollIntoViewIfNeeded();
+  await page.evaluate(() => document.fonts.ready);
+  for (const action of [open, download, remove]) {
+    await expect(action).toBeVisible();
+    const box = (await action.boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(320);
+  }
+  const linkBox = (await open.boundingBox())!;
+  expect(linkBox.y + linkBox.height + 44).toBeLessThan(
+    (await remove.boundingBox())!.y,
+  );
+  await open.click();
+  const region = page.getByRole("region", { name: "All attempts" });
+  await expect(region.locator("tbody tr")).toHaveCount(1);
+  await region.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect
+    .poll(() => region.evaluate((el) => el.scrollLeft))
+    .toBeGreaterThan(0);
+  await page.goto("./#indstillinger");
+  const pending = page.waitForEvent("download");
+  await download.click();
+  const file = await pending;
+  expect(file.suggestedFilename()).toMatch(
+    /^pitch-story-history-\d{4}-\d{2}-\d{2}\.json$/,
+  );
+  expect(await readFile(await file.path(), "utf8")).toEqual(history);
+  await remove.click();
+  await expect(button("Keep history")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(remove).toBeFocused();
+  await remove.click();
+  await button("Keep history").click();
+  expect(await saved()).toBe(history);
+  await remove.click();
+  await button("Yes, delete history").click();
+  await expect(page.locator(".history-settings [role=status]")).toHaveText(
+    "History deleted.",
+  );
+  await expect(remove).toBeFocused();
+  expect(await saved()).toBeNull();
+  await page.goto("./#sti");
+  await expect(button("Start first lesson")).toBeVisible();
+});
+
+test("settings show storage failures at the affected controls and leave results intact", async ({
+  page,
+}) => {
+  const history = JSON.stringify([attempt()]);
+  await page.addInitScript((h) => {
+    localStorage.setItem("klang.history.v1", h);
+    const set = Storage.prototype.setItem,
+      remove = Storage.prototype.removeItem;
+    let first = true;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "klang.volume.v1" && first) {
+        first = false;
+        throw new DOMException("Full", "QuotaExceededError");
+      }
+      return set.call(this, key, value);
+    };
+    Storage.prototype.removeItem = function (key) {
+      if (key === "klang.history.v1")
+        throw new DOMException("Unavailable", "SecurityError");
+      return remove.call(this, key);
+    };
+  }, history);
+  await page.goto("./#indstillinger");
+  const volume = page.getByRole("slider", { name: /Playback volume/ });
+  const audioError = page.locator(".audio-settings [role=alert]");
+  await volume.press("ArrowLeft");
+  await expect(audioError).toContainText("volume could not be saved");
+  await volume.press("ArrowLeft");
+  await expect(audioError).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Delete history", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Yes, delete history" }).click();
+  const savedError = page.locator(".history-settings [role=alert]");
+  await expect(savedError).toHaveText("History could not be deleted.");
+  await page.getByRole("button", { name: "Keep history" }).click();
+  await expect(savedError).toHaveCount(0);
+  expect(
+    await page.evaluate(() => localStorage.getItem("klang.history.v1")),
+  ).toBe(history);
+});

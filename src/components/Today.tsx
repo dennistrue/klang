@@ -4,6 +4,42 @@ import type { PracticeMinutes, SessionPlan } from "../core/plans";
 import type { Attempt } from "../core/storage";
 import { lessonLabel, stepById } from "../core/curriculum";
 
+// Keep the playing order, including a shorter final round. The planner's
+// "new" pool can include a lesson already tried earlier in the day.
+function practiceRounds(
+  plan: SessionPlan,
+  history: Attempt[],
+  completed: Set<string>,
+) {
+  const played = new Set(history.map((a) => a.practice?.curriculum?.step));
+  const visits = new Map<string, number>();
+  const rounds: {
+    id: string;
+    step: string;
+    label: string;
+    turns: number;
+    done: number;
+  }[] = [];
+  for (const task of plan.tasks) {
+    let round = rounds.at(-1);
+    if (!round || round.step !== task.step) {
+      const visit = (visits.get(task.step) ?? 0) + 1;
+      visits.set(task.step, visit);
+      const label =
+        visit > 1
+          ? `Round ${visit}`
+          : task.purpose === "new" && played.has(task.step)
+            ? "Keep practising"
+            : task.reason;
+      round = { id: task.id, step: task.step, label, turns: 0, done: 0 };
+      rounds.push(round);
+    }
+    round.turns++;
+    if (completed.has(task.id)) round.done++;
+  }
+  return rounds;
+}
+
 /** Automatic practice is just a shortcut into the path, not another destination. */
 export function PracticeLauncher({
   plan,
@@ -25,9 +61,7 @@ export function PracticeLauncher({
   const completed = completedTasks(plan, history);
   const finished = completed.size === plan.tasks.length;
   const remaining = plan.tasks.filter((t) => !completed.has(t.id));
-  const groups = plan.tasks.filter(
-    (t, i) => !i || t.step !== plan.tasks[i - 1].step,
-  );
+  const groups = practiceRounds(plan, history, completed);
   const needsHeadphones = (finished ? plan.tasks : remaining).some(
     (t) => stepById(t.step)!.aids.piano !== "none",
   );
@@ -91,15 +125,20 @@ export function PracticeLauncher({
       <details className="help-details practice-mix">
         <summary>Your session mix</summary>
         <p>
-          New lessons, a chance to improve bronze and silver, and a refresher of
-          earlier skills. The mix adapts to your unlocked chapters and recent
-          results.
+          Each turn counts on your path. Your mix adapts to your unlocked
+          chapters and recent results.
         </p>
         <ol>
-          {groups.map((t) => (
-            <li key={t.id}>
-              <strong>{lessonLabel(stepById(t.step)!)}</strong>
-              <span>{t.reason}</span>
+          {groups.map(({ id, step, label, turns, done }) => (
+            <li key={id}>
+              <strong>{lessonLabel(stepById(step)!)}</strong>
+              <span>
+                {done === turns ? "Complete" : label}
+                {" · "}
+                {done && done < turns
+                  ? `${done} of ${turns} turns complete`
+                  : `${turns} ${turns === 1 ? "turn" : "turns"}`}
+              </span>
             </li>
           ))}
         </ol>

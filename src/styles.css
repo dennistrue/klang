@@ -1066,11 +1066,19 @@ select {
   min-height: 48px;
   font-size: 14px;
 }
-.settings-card .delete {
-  color: var(--text-secondary);
+.history-actions {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0;
+}
+.history-settings .delete {
+  color: var(--danger-text);
   display: flex;
-  margin-top: 13px;
-  padding-left: 0;
+  margin: 0 auto;
+}
+.history-settings [role="status"]:not(:empty) {
+  margin-top: 12px;
+  text-align: center;
 }
 .clear-confirm {
   border-top: 1px solid var(--line);
@@ -1078,13 +1086,9 @@ select {
   padding-top: 16px;
 }
 .clear-confirm > div {
-  display: flex;
-  gap: 9px;
+  display: grid;
+  gap: 12px;
   margin-top: 12px;
-  flex-wrap: wrap;
-}
-.clear-confirm .secondary {
-  margin: 0;
 }
 .danger {
   background: var(--text-secondary);
@@ -2328,6 +2332,7 @@ button:focus-visible,
 a:focus-visible,
 select:focus-visible,
 input:focus-visible,
+.table-scroll:focus-visible,
 summary:focus-visible {
   outline: 2px solid var(--text-primary);
   outline-offset: 4px;
@@ -2491,6 +2496,10 @@ select {
 }
 .settings-card .secondary {
   margin-top: 14px;
+}
+.history-actions .secondary,
+.clear-confirm .secondary {
+  margin-top: 0;
 }
 .settings-card .monitor-toggle-row .secondary {
   margin: 0;

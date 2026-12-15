@@ -1,7 +1,14 @@
 import { SupportSoundSelect } from "./SupportSoundSelect";
 import { loadVoiceSettings } from "../core/voiceRange";
-import { useEffect, useState } from "react";
-import { Check, Download, Smartphone, Trash2, ShieldCheck } from "./Icons";
+import { useEffect, useRef, useState } from "react";
+import {
+  ChartNoAxesCombined,
+  Check,
+  Download,
+  Smartphone,
+  Trash2,
+  ShieldCheck,
+} from "./Icons";
 import { RANGE_PRESETS, noteName } from "../core/exercises";
 import type { VoiceRange } from "../core/exercises";
 import { saveRange, clearHistory, exportHistory } from "../core/storage";
@@ -26,7 +33,8 @@ export function Settings({
   onClear: () => void;
 }) {
   const [error, setError] = useState(""),
-    [confirm, setConfirm] = useState(false),
+    [audioErrorMessage, setAudioErrorMessage] = useState(""),
+    [syncError, setSyncError] = useState(""),
     [notice, setNotice] = useState("");
   const [supportSound, setSupportSound] = useState(loadSupportSound);
   const [volume, setVolume] = useState(loadVolume),
@@ -97,12 +105,12 @@ export function Settings({
       setPreviewing(false);
       return;
     }
-    setError("");
+    setAudioErrorMessage("");
     setPreviewing(true);
     const failed = (message: string) => {
       audio.stop();
       setPreviewing(false);
-      setError(message);
+      setAudioErrorMessage(message);
     };
     try {
       await audio.reference(
@@ -258,8 +266,11 @@ export function Settings({
             setVolume(value);
             try {
               saveVolume(value);
+              setAudioErrorMessage("");
             } catch {
-              setError("The volume could not be saved on this device.");
+              setAudioErrorMessage(
+                "The volume could not be saved on this device.",
+              );
             }
           }}
         />
@@ -268,6 +279,11 @@ export function Settings({
             ? "Stop audio test"
             : `Test ${supportSound === "piano" ? "piano sound" : "sine tone"}`}
         </button>
+        {audioErrorMessage && (
+          <p className="notice" role="alert">
+            {audioErrorMessage}
+          </p>
+        )}
         <details className="help-details">
           <summary>Audio output help</summary>
           <div>
@@ -364,13 +380,19 @@ export function Settings({
             onClick={() => {
               try {
                 saveSync({ ...sync, enabled: !sync.enabled });
+                setSyncError("");
               } catch {
-                setError("Audio sync could not be saved.");
+                setSyncError("Audio sync could not be saved.");
               }
             }}
           >
             {sync.enabled ? "Turn calibration off" : "Use saved calibration"}
           </button>
+        )}
+        {syncError && (
+          <p className="notice" role="alert">
+            {syncError}
+          </p>
         )}
         <details className="help-details">
           <summary>When should I recalibrate?</summary>
@@ -395,73 +417,7 @@ export function Settings({
           versions appear as “Update app” when you return to the menu.
         </p>
       </section>
-      <section className="settings-card">
-        <div className="settings-title">
-          <ShieldCheck size={22} />
-          <h2>Your history stays with you</h2>
-        </div>
-        <p>
-          Results and level progress are saved only in this browser. Your
-          singing is recorded temporarily so you can replay each attempt. Audio
-          is never sent anywhere and is discarded when you move on or close the
-          exercise. Export your results before clearing browser data or
-          switching devices.
-        </p>
-        <button
-          className="secondary"
-          onClick={() => {
-            try {
-              exportHistory();
-            } catch {
-              setError("Could not export data.");
-            }
-          }}
-        >
-          <Download size={18} /> Export history
-        </button>
-        <p>
-          <a href="#udvikling">All saved results, including earlier versions</a>
-        </p>
-        {confirm ? (
-          <div
-            className="clear-confirm"
-            role="group"
-            aria-label="Confirm deletion"
-          >
-            <p>
-              Delete all saved attempts and level progress? This cannot be
-              undone.
-            </p>
-            <div>
-              <button
-                className="danger"
-                onClick={() => {
-                  try {
-                    clearHistory();
-                    onClear();
-                    setConfirm(false);
-                    setNotice("History deleted.");
-                  } catch {
-                    setError("History could not be deleted.");
-                  }
-                }}
-              >
-                Yes, delete history
-              </button>
-              <button className="secondary" onClick={() => setConfirm(false)}>
-                Keep history
-              </button>
-            </div>
-          </div>
-        ) : (
-          <button
-            className="text-button delete"
-            onClick={() => setConfirm(true)}
-          >
-            <Trash2 size={16} /> Delete history
-          </button>
-        )}
-      </section>
+      <HistorySettings onClear={onClear} />
       <p className="audio-credit">
         Piano sounds:{" "}
         <a
@@ -481,6 +437,124 @@ export function Settings({
         </a>
         . Tuning, volume and release adapted.
       </p>
+    </section>
+  );
+}
+
+function HistorySettings({ onClear }: { onClear: () => void }) {
+  const [confirm, setConfirm] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+  const remove = useRef<HTMLButtonElement>(null);
+  const keep = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef(false);
+
+  useEffect(() => {
+    if (confirm) {
+      returnFocus.current = true;
+      keep.current?.focus();
+    } else if (returnFocus.current) {
+      returnFocus.current = false;
+      remove.current?.focus();
+    }
+  }, [confirm]);
+
+  function download() {
+    setError("");
+    setNotice("");
+    try {
+      exportHistory();
+    } catch {
+      setError("Could not export data.");
+    }
+  }
+
+  function deleteResults() {
+    setError("");
+    try {
+      clearHistory();
+      onClear();
+      setConfirm(false);
+      setNotice("History deleted.");
+    } catch {
+      setError("History could not be deleted.");
+    }
+  }
+
+  function keepResults() {
+    setError("");
+    setConfirm(false);
+  }
+
+  return (
+    <section className="settings-card history-settings">
+      <div className="settings-title">
+        <ShieldCheck size={22} />
+        <h2>Your history stays with you</h2>
+      </div>
+      <p>
+        This browser holds your results, including those from earlier versions.
+        Export them before clearing browser data or switching devices.
+        Recordings stay on your device and are discarded when you leave a
+        lesson.
+      </p>
+      <div className="history-actions">
+        <a className="secondary" href="#udvikling">
+          <ChartNoAxesCombined size={18} /> All saved results
+        </a>
+        <button className="secondary" onClick={download}>
+          <Download size={18} /> Export history
+        </button>
+      </div>
+      {confirm ? (
+        <div
+          className="clear-confirm"
+          role="group"
+          aria-label="Confirm deletion"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") keepResults();
+          }}
+        >
+          <p id="delete-consequences">
+            Delete all saved attempts and level progress? This cannot be undone.
+          </p>
+          <div>
+            <button
+              ref={keep}
+              className="secondary"
+              aria-describedby="delete-consequences"
+              onClick={keepResults}
+            >
+              Keep history
+            </button>
+            <button
+              className="danger"
+              aria-describedby="delete-consequences"
+              onClick={deleteResults}
+            >
+              Yes, delete history
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          ref={remove}
+          className="text-button delete"
+          onClick={() => {
+            setError("");
+            setNotice("");
+            setConfirm(true);
+          }}
+        >
+          <Trash2 size={16} /> Delete history
+        </button>
+      )}
+      {error && (
+        <p className="notice" role="alert">
+          {error}
+        </p>
+      )}
+      <p role="status">{notice}</p>
     </section>
   );
 }

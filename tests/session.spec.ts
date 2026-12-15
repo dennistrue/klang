@@ -213,6 +213,16 @@ test("No headphones replaces supported rounds and duration choice persists", asy
   expect(plan.tasks.every((t: any) => !t.step.startsWith("support-"))).toBe(
     true,
   );
+  await page.getByText("Your session mix").click();
+  const rounds = page.locator(".practice-mix li span");
+  await expect(rounds.first()).toHaveText("New lesson · 5 turns");
+  await expect(rounds.filter({ hasText: "New lesson" })).toHaveCount(3);
+  await expect(rounds.nth(3)).toContainText("Round 2");
+  const planned = (await rounds.allTextContents()).reduce(
+    (sum, text) => sum + Number(text.match(/(\d+) turns?$/)?.[1]),
+    0,
+  );
+  expect(planned).toBe(plan.tasks.length);
   await page.reload();
   await expect(
     page.getByRole("button", { name: "5 min", exact: true }),
@@ -633,6 +643,10 @@ test("daily credit opens the next chapter and the same plan resumes offline", as
     JSON.parse(localStorage.getItem("pitch-story.daily.v4.55-67.false.5")!),
   );
   expect(resumed).toEqual(plan);
+  await page.getByText("Your session mix").click();
+  await expect(page.locator(".practice-mix li span").first()).toHaveText(
+    "Keep practising · 1 of 5 turns complete",
+  );
   await page
     .getByRole("button", { name: "Continue practice", exact: true })
     .click();
