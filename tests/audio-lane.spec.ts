@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { fixedRoundOrder, synthesizeMic } from "./helpers";
+import { fixedRoundOrder, synthesizeMic, sampleClockMic } from "./helpers";
 import { PitchDetector } from "pitchy";
 
 test("sample-clock capture survives a late UI stall and replays the actual voice locally", async ({
@@ -8,7 +8,7 @@ test("sample-clock capture survives a late UI stall and replays the actual voice
 }) => {
   test.setTimeout(45000);
   await fixedRoundOrder(page);
-  await synthesizeMic(page, 277.18263, true);
+  await sampleClockMic(page, { hz: 277.18263, level: 0.2, rightOnly: true });
   await page.addInitScript(() => {
     const state = window as unknown as {
       modes: string[];

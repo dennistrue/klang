@@ -2,11 +2,11 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { GameStage } from "./GameStage";
-import { GAME_IDS, makeGameRound } from "../core/games";
+import { type GameId, makeGameRound } from "../core/games";
 import { midiToHz } from "../core/exercises";
 import type { SessionPosition } from "../core/session";
 
-const gameTask = (format: (typeof GAME_IDS)[number], tier: number) => ({
+const gameTask = (format: GameId, tier: number) => ({
   id: "test",
   step: `${format}-${tier}`,
   reason: "",
@@ -15,11 +15,10 @@ const gameTask = (format: (typeof GAME_IDS)[number], tier: number) => ({
 });
 describe("hidden game feedback", () => {
   it("never encodes correct versus wrong singing in hidden-tier markup", () => {
-    for (const format of GAME_IDS)
+    for (const format of ["ground", "harmony", "missing"] as const)
       for (const tier of [1, 2, 3]) {
         const task = gameTask(format, tier);
-        const live =
-          tier === 1 && ["glide", "ground", "harmony"].includes(format);
+        const live = tier === 1 && ["ground", "harmony"].includes(format);
         if (live) continue;
         const position: SessionPosition = {
           index: 0,
@@ -43,27 +42,50 @@ describe("hidden game feedback", () => {
         expect(render(0)).toContain('data-feedback="hidden"');
       }
   });
-  it("keeps the first Detective take hidden after capture, before judgment", () => {
-    const task = gameTask("detective", 1);
-    const render = (hz: number | null) =>
+  it.each(["ground", "harmony"] as const)(
+    "shows %s guidance only while singing at level one",
+    (format) => {
+      const task = gameTask(format, 1);
+      const render = (offset: number, phase: SessionPosition["phase"]) =>
+        renderToStaticMarkup(
+          createElement(GameStage, {
+            task,
+            inputDelayMs: 0,
+            position: { index: 0, phase, time: 0.4, elapsed: 10, total: 12 },
+            frames: [
+              { time: 0.3, hz: midiToHz(task.targets[0].midi + offset) },
+            ],
+          }),
+        );
+      expect(render(0, "singing")).toContain('data-feedback="live"');
+      expect(render(2, "singing")).toContain("lower");
+      expect(render(-2, "singing")).toContain("higher");
+      for (const phase of ["reference", "rest"] as const)
+        expect(render(0, phase)).toBe(render(-2, phase));
+    },
+  );
+  it("labels the actual accompaniment in Missing Notes", () => {
+    const task = gameTask("missing", 1);
+    const render = (sound: "sine" | "piano") =>
       renderToStaticMarkup(
         createElement(GameStage, {
           task,
           inputDelayMs: 0,
           position: {
             index: 0,
-            phase: "rest",
-            time: 4,
+            phase: "singing",
+            time: task.targets[0].start,
             elapsed: 10,
-            total: 12,
+            total: 20,
           },
-          frames: Array.from({ length: 60 }, (_, i) => ({
-            time: i * 0.05,
-            hz,
-          })),
+          frames: [],
+          sound,
         }),
       );
-    expect(render(midiToHz(task.targets[0].midi))).toBe(render(null));
-    expect(render(null)).not.toContain("game-round-result");
+    expect(render("sine")).toContain("TONE");
+    expect(render("sine")).not.toContain("PIANO");
+    expect(render("piano")).toContain("PIANO");
+    expect(render("piano")).toContain("YOU");
+    expect(render("piano")).toContain("is-missing is-current");
   });
 });

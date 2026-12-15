@@ -1,6 +1,8 @@
 import { exactHistoryKey } from "../core/evidence";
 import { lessonLabel, SKILL_STEPS, type SkillStep } from "../core/curriculum";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { durationLabel, timeOnTarget } from "../core/feedback";
+import { MATCH_SECONDS } from "../core/pitchGoal";
 import { ArrowUpRight, ChartNoAxesCombined, ArrowDownRight } from "./Icons";
 import { variedHistoryKey } from "../core/practice";
 import { EXERCISES, noteName } from "../core/exercises";
@@ -14,6 +16,7 @@ const historyExercises = [
 ];
 const metricInfo = {
   score: { label: "Score", unit: "", lower: false },
+  matchedSeconds: { label: "On target", unit: "s", lower: false },
   accuracyCents: { label: "Accuracy", unit: " ct", lower: true },
   stabilityCents: { label: "Stability", unit: " ct", lower: true },
   onsetCents: { label: "Onset", unit: " ct", lower: true },
@@ -22,6 +25,18 @@ const metricInfo = {
 type Metric = keyof typeof metricInfo;
 export const fmt = (n: number | null) =>
   n === null ? "—" : Math.round(n).toString();
+function cellValue(a: Attempt, metric: Metric) {
+  if (metric === "matchedSeconds") {
+    const time = timeOnTarget(a);
+    return time === undefined ? "—" : durationLabel(time);
+  }
+  const value = a.metrics[metric];
+  if (value === null) return "—";
+  return (
+    fmt(metric === "coverage" ? value * 100 : value) +
+    (metric === "score" ? " / 100" : metricInfo[metric].unit)
+  );
+}
 export function History({
   history,
   initialExercise = "match",
@@ -34,45 +49,73 @@ export function History({
   const [exercise, setExercise] = useState(initialExercise),
     [key, setKey] = useState(""),
     [metric, setMetric] = useState<Metric>("score");
-  const all = history
+  // A measured challenge has a long comparison key. Index it once per
+  // result, instead of serializing the whole history for each menu option.
+  const { all, exact, varied, latest } = useMemo(() => {
+    const all = history
       .filter(
         (a) =>
           a.exerciseId === exercise &&
           (!lesson || a.practice?.curriculum?.step === lesson.id),
       )
-      .sort((a, b) => Date.parse(a.date) - Date.parse(b.date)),
-    groups = [...new Set(all.map(exactHistoryKey))],
-    variedGroups = [
-      ...new Set(all.map(variedHistoryKey).filter((k): k is string => !!k)),
-    ];
-  const latest = all.at(-1);
-  const selected = [...groups, ...variedGroups].includes(key)
-    ? key
-    : latest
-      ? variedHistoryKey(latest) || exactHistoryKey(latest)
-      : undefined;
-  const overview = !!selected && variedGroups.includes(selected);
-  const attempts = all.filter((a) =>
-    overview
-      ? variedHistoryKey(a) === selected
-      : exactHistoryKey(a) === selected,
+      .sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
+    const exact = new Map<string, Attempt[]>(),
+      varied = new Map<string, Attempt[]>();
+    const add = (groups: Map<string, Attempt[]>, key: string, a: Attempt) => {
+      const list = groups.get(key);
+      if (list) list.push(a);
+      else groups.set(key, [a]);
+    };
+    let latest = "";
+    for (const a of all) {
+      const sequence = exactHistoryKey(a),
+        mix = variedHistoryKey(a);
+      add(exact, sequence, a);
+      if (mix) add(varied, mix, a);
+      latest = mix ?? sequence;
+    }
+    return { all, exact, varied, latest };
+  }, [history, exercise, lesson]);
+  const selected = exact.has(key) || varied.has(key) ? key : latest;
+  const overview = varied.has(selected);
+  const attempts = varied.get(selected) ?? exact.get(selected) ?? [];
+  const hasGame = attempts.some((a) => a.game);
+  const showTime = attempts.some(
+    (a) =>
+      timeOnTarget(a) !== undefined &&
+      ["match-1", "support-1"].includes(a.practice?.curriculum?.step ?? ""),
   );
-  const info = metricInfo[metric],
-    val = (a: Attempt) =>
-      a.metrics[metric] === null
+  const active = metric === "matchedSeconds" && !showTime ? "score" : metric;
+  const others = (Object.keys(metricInfo) as Metric[]).filter(
+    (m) => m !== active && (showTime || m !== "matchedSeconds"),
+  );
+  const timed = active === "matchedSeconds";
+  const info = metricInfo[active];
+  const format = (n: number | null) =>
+    timed && n !== null ? Number(n.toFixed(2)).toString() : fmt(n);
+  const values = attempts.map((a) =>
+    active === "matchedSeconds"
+      ? (timeOnTarget(a) ?? null)
+      : a.metrics[active] === null
         ? null
-        : a.metrics[metric]! * (metric === "coverage" ? 100 : 1);
-  const values = attempts.map(val),
-    max =
-      metric === "score" || metric === "coverage"
-        ? 100
-        : Math.max(50, ...values.filter((v): v is number => v !== null));
+        : a.metrics[active]! * (active === "coverage" ? 100 : 1),
+  );
+  const max = timed
+    ? (attempts[0]?.evidence?.targets[0].duration ?? 3)
+    : active === "score" || active === "coverage"
+      ? 100
+      : Math.max(50, ...values.filter((v): v is number => v !== null));
+  const ticks =
+    timed && Number.isInteger(max) && max <= 5
+      ? Array.from({ length: max + 1 }, (_, i) => i / max)
+      : [0, 0.25, 0.5, 0.75, 1];
+  const chartY = (fraction: number) => 158 - fraction * 138;
   const points = values.map((v, i) =>
     v === null
       ? null
       : {
-          x: 45 + (i / Math.max(1, values.length - 1)) * 610,
-          y: 180 - (v / max) * 150,
+          x: values.length === 1 ? 206 : 46 + (i / (values.length - 1)) * 320,
+          y: chartY(v / max),
         },
   );
   let path = "";
@@ -126,18 +169,17 @@ export function History({
         <label>
           Sequence
           <select
-            value={selected || ""}
+            value={selected}
             onChange={(e) => setKey(e.target.value)}
-            disabled={!groups.length}
+            disabled={!exact.size}
           >
-            {!groups.length && <option>No attempts yet</option>}
-            {variedGroups.map((k) => {
-              const a = all.find((a) => variedHistoryKey(a) === k)!;
+            {!exact.size && <option>No attempts yet</option>}
+            {[...varied].map(([k, [a]]) => {
               return (
                 <option key={k} value={k}>
-                  {a.evidence ? "Measured" : "Legacy"} · Varied practice ·{" "}
-                  {noteName(a.practice!.range.low)}–
-                  {noteName(a.practice!.range.high)} · series{" "}
+                  Varied practice · {noteName(a.practice!.range.low)}–
+                  {noteName(a.practice!.range.high)} ·{" "}
+                  {a.evidence ? "Measured" : "Legacy"} · series{" "}
                   {a.practice!.generator} · scoring method {a.version}
                   {a.practice?.curriculum
                     ? ` · level ${a.practice.curriculum.tier}`
@@ -153,8 +195,7 @@ export function History({
                 </option>
               );
             })}
-            {groups.map((k, index) => {
-              const a = all.find((a) => exactHistoryKey(a) === k)!;
+            {[...exact].map(([k, [a]]) => {
               return (
                 <option key={k} value={k}>
                   {a.evidence ? "Measured" : "Legacy"} · {a.notes} · scoring
@@ -205,17 +246,19 @@ export function History({
           your singing.
         </p>
       )}
-      <div className="metric-tabs">
-        {Object.entries(metricInfo).map(([m, i]) => (
-          <button
-            key={m}
-            className={metric === m ? "selected" : ""}
-            aria-pressed={metric === m}
-            onClick={() => setMetric(m as Metric)}
-          >
-            {i.label}
-          </button>
-        ))}
+      <div className={`metric-tabs ${showTime ? "with-target-time" : ""}`}>
+        {Object.entries(metricInfo)
+          .filter(([m]) => showTime || m !== "matchedSeconds")
+          .map(([m, i]) => (
+            <button
+              key={m}
+              className={active === m ? "selected" : ""}
+              aria-pressed={active === m}
+              onClick={() => setMetric(m as Metric)}
+            >
+              {i.label}
+            </button>
+          ))}
       </div>
       <div className="panel history-chart">
         <div className="chart-heading">
@@ -223,10 +266,17 @@ export function History({
             <span className="eyebrow">{info.label.toUpperCase()}</span>
             <h2>
               {recent.length
-                ? `${fmt(average(recent))}${info.unit}`
-                : "Your first note starts here"}
+                ? `${format(average(recent))}${info.unit}`
+                : attempts.length
+                  ? "No measurement yet"
+                  : "Your first note starts here"}
               {recent.length > 0 && (
-                <small> latest {recent.length} attempts</small>
+                <small>
+                  {" "}
+                  {recent.length === 1
+                    ? "1 measured attempt"
+                    : `Average of ${recent.length} recent attempts`}
+                </small>
               )}
             </h2>
           </div>
@@ -238,7 +288,7 @@ export function History({
                 <ArrowDownRight size={17} />
               )}{" "}
               {change > 0 ? "+" : ""}
-              {fmt(change)}
+              {format(change)}
               {info.unit}
             </span>
           )}
@@ -246,36 +296,45 @@ export function History({
         {attempts.length ? (
           <>
             <svg
-              viewBox="0 0 700 220"
+              viewBox="0 0 380 200"
               role="img"
               aria-label={`${info.label} over ${attempts.length} attempts`}
             >
               <g>
-                {[0, 0.25, 0.5, 0.75, 1].map((f) => (
+                {ticks.map((f) => (
                   <g key={f}>
                     <line
-                      x1="45"
-                      x2="655"
-                      y1={180 - f * 150}
-                      y2={180 - f * 150}
+                      x1="46"
+                      x2="366"
+                      y1={chartY(f)}
+                      y2={chartY(f)}
                       stroke="var(--line)"
                       strokeDasharray="3 5"
                     />
                     <text
-                      x="32"
-                      y={184 - f * 150}
+                      x="38"
+                      y={chartY(f) + 4}
                       textAnchor="end"
                       className="axis-label"
                     >
-                      {Math.round(f * max)}
+                      {format(f * max)}
                     </text>
                   </g>
                 ))}
               </g>
+              {timed && (
+                <line
+                  x1="46"
+                  x2="366"
+                  y1={chartY(MATCH_SECONDS / max)}
+                  y2={chartY(MATCH_SECONDS / max)}
+                  className="history-goal-line"
+                />
+              )}
               <path
                 d={path}
                 stroke="var(--accent)"
-                strokeWidth="2.5"
+                strokeWidth="2"
                 fill="none"
               />
               {points.map(
@@ -285,30 +344,45 @@ export function History({
                       key={i}
                       cx={p.x}
                       cy={p.y}
-                      r="4"
+                      r={points.length > 50 ? 1.7 : 3.5}
                       fill="var(--accent)"
                     >
                       <title>
                         {new Date(attempts[i].date).toLocaleString("en-GB")}:{" "}
-                        {fmt(values[i])}
+                        {format(values[i])}
                         {info.unit}
                       </title>
                     </circle>
                   ),
               )}
-              <text x="45" y="210" className="axis-label">
-                First attempt
-              </text>
-              <text x="655" y="210" textAnchor="end" className="axis-label">
-                Latest attempt
-              </text>
+              {attempts.length === 1 ? (
+                <text
+                  x="206"
+                  y="188"
+                  textAnchor="middle"
+                  className="axis-label"
+                >
+                  First attempt
+                </text>
+              ) : (
+                <>
+                  <text x="46" y="188" className="axis-label">
+                    First attempt
+                  </text>
+                  <text x="366" y="188" textAnchor="end" className="axis-label">
+                    Latest attempt
+                  </text>
+                </>
+              )}
             </svg>
             <p className="chart-note">
-              {info.lower
-                ? "Lower is better. 100 cents equals one semitone."
-                : "Higher is better."}{" "}
+              {timed
+                ? "The dashed line marks 1 second within half a semitone for bronze. Gaps mean no measurement."
+                : info.lower
+                  ? "Lower is better. 100 cents equals one semitone."
+                  : "Higher is better."}{" "}
               {overview
-                ? "Different notes and sequences, with the same exercise type, range and measurement settings. The chart shows a trend; tasks vary in difficulty. Use an individual sequence to compare the same recorded task."
+                ? "These tasks vary in difficulty. Choose one sequence for a direct comparison."
                 : attempts[0]?.evidence
                   ? "The same recorded task, timing, support and measurement settings."
                   : "Older attempts grouped by the conditions that were saved. Full task and audio conditions were not recorded."}{" "}
@@ -333,42 +407,43 @@ export function History({
         </span>
       </div>
       {attempts.length > 0 ? (
-        <div className="table-scroll">
+        <div className="table-scroll" key={selected + active}>
           <table>
             <thead>
               <tr>
                 <th>Date</th>
+                <th className="chosen-metric">{info.label}</th>
                 {overview && <th>Notes</th>}
-                <th>Score</th>
-                <th>Accuracy</th>
-                <th>Stability</th>
-                <th>Onset</th>
-                <th>Coverage</th>
-                {attempts.some((a) => a.game) && <th>Game measurements</th>}
+                {others.map((m) => (
+                  <th key={m}>{metricInfo[m].label}</th>
+                ))}
+                {hasGame && <th>Game measurements</th>}
               </tr>
             </thead>
             <tbody>
               {[...attempts].reverse().map((a) => (
                 <tr key={a.id}>
                   <td>
-                    {new Date(a.date).toLocaleString("en-GB", {
-                      day: "numeric",
-                      month: "short",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                      year: "numeric",
-                    })}
+                    <time dateTime={a.date}>
+                      {new Date(a.date).toLocaleDateString("en-GB", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                      <small>
+                        {new Date(a.date).toLocaleTimeString("en-GB", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </small>
+                    </time>
                   </td>
+                  <td className="chosen-metric">{cellValue(a, active)}</td>
                   {overview && <td className="history-notes">{a.notes}</td>}
-                  <td>
-                    <strong>{a.metrics.score}</strong>
-                    <span className="muted"> / 100</span>
-                  </td>
-                  <td>{fmt(a.metrics.accuracyCents)} ct</td>
-                  <td>{fmt(a.metrics.stabilityCents)} ct</td>
-                  <td>{fmt(a.metrics.onsetCents)} ct</td>
-                  <td>{fmt(a.metrics.coverage * 100)} %</td>
-                  {attempts.some((row) => row.game) && (
+                  {others.map((m) => (
+                    <td key={m}>{cellValue(a, m)}</td>
+                  ))}
+                  {hasGame && (
                     <td>
                       {a.game ? <GameMeasurements result={a.game} /> : "—"}
                     </td>

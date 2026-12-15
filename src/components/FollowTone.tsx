@@ -10,19 +10,24 @@ import { makeVariants } from "../core/rounds";
 import { useMonitoring } from "../hooks/useMonitoring";
 import { useMicrophone } from "../hooks/useMicrophone";
 import { MicrophoneStatus, MicrophoneGuide } from "./MicrophoneInfo";
-import { MonitoringControls } from "./MonitoringControls";
+import { nearTarget } from "../core/pitchGoal";
+import { HeadphoneCheck, MonitoringControls } from "./MonitoringControls";
 export function FollowTone({
   range,
+  lessonNotes,
   onExit,
   onNext,
 }: {
   range: VoiceRange;
+  lessonNotes?: number[];
   onExit: () => void;
   onNext: () => void;
 }) {
   const [supportSound, setSupportSound] = useState(loadSupportSound);
   const [engine] = useState(() => new AudioEngine()),
-    [index, setIndex] = useState(2);
+    [midi, setMidi] = useState(
+      () => lessonNotes?.[0] ?? Math.floor((range.low + range.high) / 2),
+    );
   const [phase, setPhase] = useState<"ready" | "loading" | "running">("ready");
   const [frame, setFrame] = useState<PitchFrame | null>(null),
     [error, setError] = useState("");
@@ -30,10 +35,17 @@ export function FollowTone({
   const microphone = useMicrophone(engine);
   const monitoring = useMonitoring(),
     heading = useRef<HTMLHeadingElement>(null);
-  const tones = makeVariants(EXERCISES[0], range)
-      .map((v) => v[0].midi)
-      .sort((a, b) => a - b),
-    midi = tones[index];
+  const tones = [
+    ...new Set(
+      lessonNotes ??
+        (range.high - range.low < 5
+          ? Array.from(
+              { length: range.high - range.low + 1 },
+              (_, i) => range.low + i,
+            )
+          : makeVariants(EXERCISES[0], range).map((v) => v[0].midi)),
+    ),
+  ].sort((a, b) => a - b);
   function stop() {
     engine.stop();
     setPhase("ready");
@@ -79,17 +91,17 @@ export function FollowTone({
     }
   }
   async function choose(next: number) {
-    if (changing || phase === "loading" || next === index) return;
+    if (changing || phase === "loading" || next === midi) return;
     if (phase === "ready") {
-      setIndex(next);
+      setMidi(next);
       setFrame(null);
       return;
     }
     setChanging(true);
     setError("");
     try {
-      await engine.changeFollowTone(tones[next], supportSound);
-      setIndex(next);
+      await engine.changeFollowTone(next, supportSound);
+      setMidi(next);
       setFrame(null);
     } catch (e) {
       fail(audioError(e));
@@ -98,9 +110,12 @@ export function FollowTone({
     }
   }
   const cents = frame?.hz ? centsBetween(frame.hz, midi) : null;
-  const onPitch = cents !== null && Math.abs(cents) < 15;
+  const onPitch =
+    cents !== null && (lessonNotes ? nearTarget(cents) : Math.abs(cents) < 15);
   return (
-    <div className="lesson follow-lesson">
+    <div
+      className={`lesson follow-lesson ${lessonNotes ? "lesson-warmup" : ""}`}
+    >
       <header className="lesson-header">
         <button
           className="icon-button"
@@ -111,8 +126,8 @@ export function FollowTone({
         </button>
         <div className="lesson-progress">
           <div className="lesson-meta">
-            <span>Sing along</span>
-            <span>At your own pace</span>
+            <span>{lessonNotes ? "Warm-up" : "Sing along"}</span>
+            <span>{lessonNotes ? "No score" : "At your own pace"}</span>
           </div>
         </div>
       </header>
@@ -121,7 +136,11 @@ export function FollowTone({
           <h1 ref={heading} tabIndex={-1}>
             Sing along
           </h1>
-          <p>Listen and find the note with a relaxed “ah”.</p>
+          <p>
+            {lessonNotes
+              ? `Your lesson starts on ${noteName(lessonNotes[0])}. Sing “ah” with the steady tone for as long as you like.`
+              : "Listen and find the note with a relaxed “ah”."}
+          </p>
         </div>
         <SupportSoundSelect
           value={supportSound}
@@ -166,7 +185,7 @@ export function FollowTone({
           </div>
           <div className="tuning-labels">
             <span>Too low</span>
-            <span>In tune</span>
+            <span>{lessonNotes ? "On target" : "In tune"}</span>
             <span>Too high</span>
           </div>
           <p className="follow-direction">
@@ -183,19 +202,25 @@ export function FollowTone({
                       : "Try singing a little higher"}
           </p>
           <div className="follow-tone-picker" aria-label="Choose a note">
-            {tones.map((tone, i) => (
+            {tones.map((tone) => (
               <button
                 key={tone}
                 aria-label={`Choose the note ${noteName(tone)}`}
-                aria-pressed={i === index}
+                aria-pressed={tone === midi}
                 disabled={changing || phase === "loading"}
-                onClick={() => choose(i)}
+                onClick={() => choose(tone)}
               >
                 {noteName(tone)}
               </button>
             ))}
           </div>
+          {error && (
+            <div className="notice" role="alert">
+              {error}
+            </div>
+          )}
           <div className="follow-actions">
+            <HeadphoneCheck />
             {phase === "ready" ? (
               <button
                 className="primary full"
@@ -216,17 +241,15 @@ export function FollowTone({
           <Headphones size={20} />
           <p>Use headphones to keep the support tone out of the microphone.</p>
         </div>
-        <MonitoringControls compact />
+        <MonitoringControls compact separateHeadphones />
         <MicrophoneGuide />
-        {error && (
-          <div className="notice" role="alert">
-            {error}
-          </div>
-        )}
       </main>
       <footer className="lesson-footer">
         <button className="text-button" onClick={onNext}>
-          Ready to find the note yourself <ArrowRight size={17} />
+          {lessonNotes
+            ? "Back to the lesson"
+            : "Ready to find the note yourself"}{" "}
+          <ArrowRight size={17} />
         </button>
       </footer>
     </div>

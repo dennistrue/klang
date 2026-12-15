@@ -117,6 +117,7 @@ export function Settings({
     }
   }
   function update(low: number, high: number) {
+    setNotice("");
     if (high < low) {
       setError("Your highest note must not be below your lowest note.");
       return;
@@ -201,7 +202,7 @@ export function Settings({
               value={range.low}
               onChange={(e) => update(Number(e.target.value), range.high)}
             >
-              {Array.from({ length: 42 }, (_, i) => i + 36).map((n) => (
+              {Array.from({ length: 49 }, (_, i) => i + 36).map((n) => (
                 <option key={n} value={n}>
                   {noteName(n)}
                 </option>
@@ -215,7 +216,7 @@ export function Settings({
               value={range.high}
               onChange={(e) => update(range.low, Number(e.target.value))}
             >
-              {Array.from({ length: 42 }, (_, i) => i + 43).map((n) => (
+              {Array.from({ length: 49 }, (_, i) => i + 36).map((n) => (
                 <option key={n} value={n}>
                   {noteName(n)}
                 </option>

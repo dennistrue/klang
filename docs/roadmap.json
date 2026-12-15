@@ -1,8 +1,8 @@
 {
   "title": "Pitch Story — learning redesign",
-  "updated": "2026-12-11",
+  "updated": "2026-12-15",
   "baseline": "cad90503063d210cba63700253ea65f3cb91b1b1",
-  "implementationStatus": "four-training-games-with-selectable-support",
+  "implementationStatus": "first-lesson-and-chapter-progression-reviewed",
   "tasks": [
     {
       "id": "R01",
@@ -43,7 +43,7 @@
         "I01"
       ],
       "acceptance": "Repeated distinct evidence, permanent earned medals, next batch opens at required bronze; migration tested",
-      "evidence": "3/4/5 distinct successful attempts earn bronze/silver/gold; all required bronze nodes open the next batch; old earned nodes stay accessible"
+      "evidence": "First match needs one second on pitch in one turn. Other bronze goals rise by level. Silver and gold retain four and five qualifying turns. Chapter goals follow available lessons. See F07."
     },
     {
       "id": "I03",
@@ -168,6 +168,14 @@
       "evidence": "Released from 18e9543. All 282 unit tests and 55 browser scenarios passed. Public Pages confirmed 33 steps, retired games off the path, piano default, persistent sine selection, tuned sine playback and stop offline."
     },
     {
+      "id": "F07",
+      "status": "done",
+      "title": "Gennemgå spillene, fjern uklare opgaver og gør første lektion opnåelig",
+      "acceptance": "A real first pitch match opens Chapter 2. Maintain raw scores, remove blockers for narrow ranges, archive weak games without losing results and make the next action clear.",
+      "specification": "playability-review.md",
+      "evidence": "30 active steps across 6 chapters, optional guided warm-up, one second on target in one turn for starter bronze, revised higher gates, no-input and out-of-range guidance, per-note feedback and on-target history. Transpose It retired."
+    },
+    {
       "id": "Q04",
       "status": "done",
       "title": "Byg guidet komforttest og et adaptivt træningsområde",
@@ -195,9 +203,10 @@
     },
     {
       "id": "I11",
-      "status": "todo",
+      "status": "done",
       "title": "Giv Piano Roll mere Pitch Story og hit-effekter",
-      "acceptance": "Glow/sparkle, completion pop and restrained miss feedback; no clues in hidden mode."
+      "acceptance": "Glow/sparkle, completion pop and restrained miss feedback; no clues in hidden mode.",
+      "evidence": "Live sparkles, restrained note completion and miss rings, a time-on-target meter and persistent completion feedback. Hidden rhythm lanes omit pitch clues. Reduced-motion mode skips the animations."
     },
     {
       "id": "I12",

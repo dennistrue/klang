@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { PitchDetector } from "pitchy";
-import { synthesizeMic, fixedRoundOrder } from "./helpers";
+import { synthesizeMic, fixedRoundOrder, sampleClockMic } from "./helpers";
 import type { Page } from "@playwright/test";
 import { sustainLoop } from "../src/core/sustain";
 import { pianoSample } from "../src/core/piano";
@@ -61,7 +61,7 @@ test("step zero sustains piano offline, detects voice independently, changes ton
 }) => {
   test.setTimeout(40000);
   await fixedRoundOrder(page);
-  await synthesizeMic(page, 293.66477);
+  await sampleClockMic(page, { hz: 293.66477, level: 0.2 });
   await observeAudio(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./#oevelser");

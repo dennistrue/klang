@@ -14,7 +14,7 @@ import {
 import {
   SKILL_STEPS,
   stepById,
-  stepUnlocked,
+  pathProgress,
   stepExercise,
 } from "./curriculum";
 import { attempt, range, passedThrough, seeded } from "./learning.test-helper";
@@ -47,9 +47,12 @@ describe("automatic practice from the path", () => {
             12,
           );
           expect(new Set(p.tasks.map((t) => t.id)).size).toBe(p.tasks.length);
+          const open = pathProgress(h, range)
+            .steps.filter((x) => x.open)
+            .map((x) => x.step.id);
           for (const t of p.tasks) {
             const s = stepById(t.step)!;
-            expect(stepUnlocked(s, h, range)).toBe(true);
+            expect(open).toContain(s.id);
             if (!headphones) expect(stepExercise(s).accompanied).toBe(false);
             for (const n of t.targets) {
               expect(n.midi).toBeGreaterThanOrEqual(range.low);
@@ -61,6 +64,41 @@ describe("automatic practice from the path", () => {
           ).toBeGreaterThan(1);
         }
   });
+  it("starts with a supported match or a solo match, even after unsuccessful attempts", () => {
+    for (let i = 0; i < 12; i++)
+      for (const headphones of [true, false]) {
+        const warmup = makeDailyPlan(
+          range,
+          [attempt("match-1", "C4", 5)],
+          headphones,
+          seeded(i),
+          "2026-12-10",
+          5,
+        );
+        expect(
+          warmup.tasks
+            .slice(0, 5)
+            .every((t) => t.step === (headphones ? "support-1" : "match-1")),
+        ).toBe(true);
+        expect(
+          Math.abs(warmup.tasks[0].targets[0].midi - 61),
+        ).toBeLessThanOrEqual(1);
+      }
+  });
+  it("refreshes an unopened day after path progress, keeping one already underway", () =>
+    withStorage(() => {
+      const initial = dailyPlan(range, [], false);
+      const winner = attempt("match-1", "C4", 84);
+      const updated = dailyPlan(range, [winner], false);
+      expect(updated.id).not.toBe(initial.id);
+      expect(updated.tasks.some((t) => t.step === "interval-1")).toBe(true);
+      const first = attempt(updated.tasks[0].step);
+      first.practice!.curriculum!.session = updated.id;
+      first.practice!.curriculum!.task = updated.tasks[0].id;
+      expect(dailyPlan(range, [...passedThrough(1), first], false)).toEqual(
+        updated,
+      );
+    }));
   it("includes piano with headphones and replaces it with equally long practice without them", () => {
     const yes = makeDailyPlan(range, [], true, seeded()),
       no = makeDailyPlan(range, [], false, seeded());
@@ -249,7 +287,12 @@ it("skips retired games in a cached Daily Practice and preserves remaining task 
         kind: "daily",
         minutes: 10,
         headphones: true,
-        tasks: [existing.tasks[0], retired, ...existing.tasks.slice(1)],
+        tasks: [
+          existing.tasks[0],
+          retired,
+          { ...retired, id: "archived-shift", step: "transpose-3" },
+          ...existing.tasks.slice(1),
+        ],
       }),
     );
     const resumed = dailyPlan(range, [completed], true);
@@ -258,5 +301,23 @@ it("skips retired games in a cached Daily Practice and preserves remaining task 
     expect([...completedTasks(resumed, [completed])]).toEqual([
       existing.tasks[0].id,
     ]);
+  });
+});
+
+it("replaces pre-upgrade mixes only when they were never started", () => {
+  withStorage((store) => {
+    const old: SessionPlan = makeDailyPlan(range, [], false, seeded());
+    delete old.focusStep;
+    const key = "pitch-story.daily.v4.55-67.false.10";
+    store.set(key, JSON.stringify(old));
+    const replacement = dailyPlan(range, [], false);
+    expect(replacement.id).not.toBe(old.id);
+    expect(replacement.focusStep).toBe("match-1");
+    expect(replacement.tasks[0].step).toBe("match-1");
+    store.set(key, JSON.stringify(old));
+    const a = attempt(old.tasks[0].step);
+    a.practice!.curriculum!.session = old.id;
+    a.practice!.curriculum!.task = old.tasks[0].id;
+    expect(dailyPlan(range, [a], false)).toEqual(old);
   });
 });

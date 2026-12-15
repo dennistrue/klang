@@ -67,24 +67,43 @@ test("sine support persists, produces a tuned oscillator and releases it on stop
 test("retired games disappear from the path and old practice links but their results remain readable", async ({
   page,
 }) => {
-  const old = attempt("detective-1");
+  const old = [attempt("detective-1"), attempt("transpose-1")];
   await page.addInitScript(
-    (old) => localStorage.setItem("klang.history.v1", JSON.stringify([old])),
+    (old) => localStorage.setItem("klang.history.v1", JSON.stringify(old)),
     old,
   );
   await page.goto("./");
-  await expect(page.locator(".trail-node")).toHaveCount(33);
+  await expect(page.locator(".trail-node")).toHaveCount(30);
   await expect(
     page.locator(
-      '[id^="trin-detective-"], [id^="trin-glide-"], [id^="trin-memory-"]',
+      '[id^="trin-detective-"], [id^="trin-glide-"], [id^="trin-memory-"], [id^="trin-transpose-"]',
     ),
   ).toHaveCount(0);
-  for (const id of ["detective", "glide", "memory"]) {
+  for (const id of ["detective", "glide", "memory", "transpose"]) {
     await page.goto(`./#pas/free/game-${id}`);
+    await expect(page).toHaveURL(/#sti$/);
+    await expect(page.locator("html")).toHaveAttribute("data-surface", "paper");
     await expect(
       page.getByRole("button", { name: "Start session", exact: true }),
     ).toHaveCount(0);
   }
+  for (const hash of [
+    "pas/path/transpose-1",
+    "pas/path/melody-3",
+    "oevelse/old-id",
+    "niveau/old-id",
+  ]) {
+    await page.goto(`./#${hash}`);
+    await expect(page).toHaveURL(/#sti$/);
+    await expect(page.locator(".next-lesson")).toBeVisible();
+  }
+  await page.goto("./#history/transpose-1");
+  await expect(
+    page.getByRole("heading", { name: "Transpose It · level 1" }),
+  ).toBeVisible();
+  await expect(page.locator("tbody tr")).toHaveCount(1);
+  await page.getByRole("link", { name: "Back to the path" }).click();
+  await expect(page).toHaveURL(/#sti$/);
   await page.goto("./#history/detective-1");
   await expect(
     page.getByRole("heading", { name: "Pitch Detective · level 1" }),

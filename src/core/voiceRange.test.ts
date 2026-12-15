@@ -254,7 +254,7 @@ describe("training in compact ranges", () => {
     },
   );
   it("keeps earned medals without mixing evidence across ranges", () => {
-    const s = stepById("match-1")!;
+    const s = stepById("match-3")!;
     const history = ["a", "b", "c"].map((n) => attempt(s.id, n, 85));
     const range = { low: 59, high: 65 };
     expect(skillProgress(s, history, range).medal).toBe("bronze");

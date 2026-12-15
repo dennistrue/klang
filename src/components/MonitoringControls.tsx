@@ -1,7 +1,27 @@
 import { Headphones, Volume2, ChevronDown } from "./Icons";
 import { useId } from "react";
 import { useMonitoring } from "../hooks/useMonitoring";
-export function MonitoringControls({ compact = false }: { compact?: boolean }) {
+export function HeadphoneCheck() {
+  const monitoring = useMonitoring();
+  return (
+    <label className="headphones-check">
+      <input
+        type="checkbox"
+        checked={monitoring.headphones}
+        onChange={(event) => monitoring.setHeadphones(event.target.checked)}
+      />
+      I’m wearing headphones
+    </label>
+  );
+}
+
+export function MonitoringControls({
+  compact = false,
+  separateHeadphones = false,
+}: {
+  compact?: boolean;
+  separateHeadphones?: boolean;
+}) {
   const monitoring = useMonitoring(),
     id = useId();
   return (
@@ -11,14 +31,7 @@ export function MonitoringControls({ compact = false }: { compact?: boolean }) {
           <Headphones size={22} /> Hear your own voice
         </h2>
       )}
-      <label className="headphones-check">
-        <input
-          type="checkbox"
-          checked={monitoring.headphones}
-          onChange={(event) => monitoring.setHeadphones(event.target.checked)}
-        />
-        I’m wearing headphones
-      </label>
+      {!separateHeadphones && <HeadphoneCheck />}
       <div className="monitor-toggle-row">
         <div>
           <strong>Voice monitoring</strong>

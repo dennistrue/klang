@@ -1,6 +1,11 @@
 import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { fixedRoundOrder, synthesizeMic } from "./helpers";
+import {
+  fixedRoundOrder,
+  synthesizeMic,
+  sampleClockMic,
+  type ClockMic,
+} from "./helpers";
 import { EXERCISES, makeTargets, midiToHz } from "../src/core/exercises";
 
 async function acousticLoopback(page: Page, delay = 0.35) {
@@ -179,6 +184,7 @@ test("a failed or cancelled microphone calibration cannot invent or save an inpu
 });
 
 async function delayedSinger(page: Page, enabled: boolean) {
+  await sampleClockMic(page, { level: 0 });
   const targets = makeTargets(
     EXERCISES.find((e) => e.id === "guided-small")!,
     { low: 55, high: 67 },
@@ -197,80 +203,37 @@ async function delayedSinger(page: Page, enabled: boolean) {
           savedAt: "2026-12-07T12:00:00Z",
         }),
       );
-      const state = window as unknown as {
-        latest: AudioContext;
-        capture?: AudioContext;
-        mic?: AudioContext;
-        oscillator?: OscillatorNode;
-        gain?: GainNode;
-        note: number;
+      const state = window as unknown as ClockMic & {
         scheduled: number[];
-        clockOffset?: number;
         loops: boolean[];
       };
-      state.note = 0;
       state.scheduled = [];
       state.loops = [];
-      const Original = window.AudioContext;
-      window.AudioContext = class extends Original {
-        constructor(options?: AudioContextOptions) {
-          super(options);
-          state.latest = this;
-        }
-      };
-      Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
-        value: async () => {
-          state.capture = state.latest;
-          state.note = 0;
-          state.clockOffset = undefined;
-          const ctx = new AudioContext(),
-            oscillator = ctx.createOscillator(),
-            gain = ctx.createGain(),
-            dest = ctx.createMediaStreamDestination();
-          state.mic = ctx;
-          state.oscillator = oscillator;
-          state.gain = gain;
-          gain.gain.value = 0;
-          oscillator.connect(gain);
-          gain.connect(dest);
-          await ctx.resume();
-          oscillator.start();
-          dest.stream.getTracks().forEach((track) => {
-            const stop = track.stop.bind(track);
-            track.stop = () => {
-              stop();
-              oscillator.stop();
-              void ctx.close();
-              state.capture = undefined;
-            };
-          });
-          return dest.stream;
-        },
-      });
       const create = AudioContext.prototype.createBufferSource;
       AudioContext.prototype.createBufferSource = function () {
         const source = create.call(this),
           start = source.start.bind(source);
         source.start = (when = 0, offset = 0, duration?: number) => {
           start(when, offset, duration);
-          if (source.context === state.capture && state.note < notes.length) {
+          const voice = state.testVoice;
+          if (
+            voice &&
+            source.context === voice.context &&
+            state.scheduled.length < notes.length
+          ) {
+            const note = notes[state.scheduled.length];
             state.scheduled.push(when);
             state.loops.push(source.loop);
-            // Anchor the independent microphone clock once. Recomputing for
-            // each note can put note 2's gate before note 1's scheduled stop
-            // because the two contexts expose different render quanta.
-            state.clockOffset ??=
-              state.mic!.currentTime - source.context.currentTime;
-            const note = notes[state.note++],
-              at = when + state.clockOffset + 0.62;
-            state.oscillator!.frequency.setValueAtTime(note.hz, at);
-            state.gain!.gain.setValueAtTime(0.2, at);
+            // End-to-end simulated headphone and microphone delay.
+            const at = when + 0.62;
+            voice.oscillator.frequency.setValueAtTime(note.hz, at);
+            voice.gain.gain.setValueAtTime(0.2, at);
             // These notes form one continuous phrase. A stop at every note's
             // end can land one floating-point ULP after the next note's start
             // and mute that entire note. Gate only the end of the phrase;
             // frequency changes still follow the scheduled piano clock.
-            if (state.note === notes.length)
-              state.gain!.gain.setValueAtTime(0, at + note.duration);
+            if (state.scheduled.length === notes.length)
+              voice.gain.gain.setValueAtTime(0, at + note.duration);
           }
         };
         return source;

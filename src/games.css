@@ -1,4 +1,4 @@
-/* Seven independent play surfaces, one familiar session frame. */
+/* Distinct games share timing and feedback with the main singing lane. */
 .game-art {
   display: inline-block;
   flex: none;
@@ -83,207 +83,6 @@
   transition: width 0.1s linear;
   border-radius: inherit;
 }
-/* A shared timing language for games that deliberately hide pitch feedback. */
-.game-playfield.has-timing-guide {
-  flex-direction: column;
-  justify-content: flex-start;
-  min-height: 0;
-}
-.game-timing {
-  width: min(540px, calc(100% - 36px));
-  flex: none;
-  padding: 5px 0 10px;
-  z-index: 2;
-}
-.timing-stages {
-  display: flex;
-  justify-content: center;
-  gap: 20px;
-  font-size: 11px;
-  color: #b6aabb;
-}
-.timing-stages span {
-  padding-bottom: 5px;
-  border-bottom: 2px solid transparent;
-}
-.timing-stages [aria-current="step"] {
-  color: var(--game-paper);
-  border-color: var(--skill-color);
-}
-.timing-action {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 88px;
-  gap: 12px;
-}
-.timing-action strong {
-  display: block;
-  font-family: "Fraunces Story", Georgia, serif;
-  font-size: clamp(26px, 7vw, 36px);
-  font-weight: 600;
-  line-height: 1.15;
-}
-.timing-action small {
-  display: block;
-  font-size: 11px;
-  line-height: 1.5;
-  margin-top: 5px;
-  color: var(--game-muted);
-  max-width: 29ch;
-}
-.timing-clock {
-  position: relative;
-  width: 66px;
-  height: 66px;
-  flex: none;
-  display: grid;
-  place-items: center;
-}
-.timing-clock svg {
-  position: absolute;
-  inset: 0;
-  transform: rotate(-90deg);
-  fill: none;
-  stroke-width: 3;
-}
-.clock-base {
-  stroke: #ffffff19;
-}
-.clock-fill {
-  stroke: var(--skill-color);
-}
-.timing-clock b {
-  font-size: 33px;
-  font-variant-numeric: tabular-nums;
-}
-.is-your-turn .timing-clock b {
-  color: var(--skill-color);
-  font-size: 21px;
-  animation: game-appear 0.25s ease-out;
-}
-.is-your-turn strong {
-  color: var(--skill-color);
-}
-.timing-lane {
-  position: relative;
-  height: 34px;
-  margin: 4px 2px;
-}
-.timing-lane > span {
-  position: absolute;
-  height: 100%;
-  border: 1px solid #ffffff35;
-  border-radius: 7px;
-  color: #d3c8d6;
-  background: #ffffff08;
-  display: grid;
-  place-items: center;
-  font-size: 11px;
-  font-weight: 600;
-}
-.timing-lane > .current {
-  color: #302435;
-  border-color: var(--skill-color);
-  background: var(--skill-color);
-}
-.timing-playhead {
-  position: absolute;
-  width: 3px;
-  top: -4px;
-  bottom: -4px;
-  border-radius: 3px;
-  background: #fff8ee;
-  box-shadow: 0 0 9px #fff8ee55;
-  transform: translateX(-3px);
-}
-.has-timing-guide .take-scene,
-.has-timing-guide .memory-scene,
-.has-timing-guide .landing-scene {
-  flex: 1;
-  min-height: 165px;
-  max-height: 300px;
-  height: auto;
-  margin: auto;
-}
-.has-timing-guide .take-scene {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 12px 12px 24px;
-}
-.has-timing-guide .take-disc {
-  width: 120px;
-  height: 120px;
-  margin: 0 auto;
-}
-.has-timing-guide .memory-scene {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding-bottom: 24px;
-}
-.has-timing-guide .memory-lantern {
-  width: 150px;
-  height: 150px;
-  margin: 0 auto;
-}
-.has-timing-guide .memory-lantern .game-art {
-  width: 150px !important;
-  height: 150px !important;
-}
-.timed-game-purpose {
-  text-align: center;
-  color: var(--game-muted);
-  font-size: 12px;
-  line-height: 1.5;
-  margin: 16px 0 0;
-}
-.has-timing-guide .landing-scene {
-  margin-bottom: 26px;
-  width: min(100%, 440px);
-}
-.has-timing-guide .landing-label {
-  bottom: 8px;
-  padding: 0 18px;
-}
-@media (max-height: 740px) and (max-width: 760px) {
-  .game-timing {
-    padding-top: 0;
-  }
-  .timing-action {
-    min-height: 78px;
-  }
-  .timing-action strong {
-    font-size: 26px;
-  }
-  .timing-clock {
-    width: 58px;
-    height: 58px;
-  }
-  .has-timing-guide .memory-lantern,
-  .has-timing-guide .memory-lantern .game-art {
-    width: 115px !important;
-    height: 115px !important;
-  }
-  .has-timing-guide .take-disc {
-    width: 95px;
-    height: 95px;
-  }
-  .has-timing-guide .take-scene,
-  .has-timing-guide .memory-scene,
-  .has-timing-guide .landing-scene {
-    min-height: 130px;
-  }
-  .has-timing-guide .voice-glider .game-art {
-    width: 88px !important;
-    height: 88px !important;
-  }
-  .timed-game-purpose {
-    margin-top: 10px;
-    font-size: 11px;
-  }
-}
 .game-whisper {
   font-family: "Fraunces Story", Georgia, serif;
   font-style: italic;
@@ -294,50 +93,12 @@
   max-width: 26ch;
   margin: 30px auto 0;
 }
-.game-round-result {
-  position: absolute;
-  bottom: 22px;
-  left: 6%;
-  right: 6%;
-  padding: 14px 18px;
-  display: flex;
-  gap: 18px;
-  align-items: center;
-  border-radius: 20px;
-  background: #fff8ee;
-  color: #4b2d42;
-  box-shadow: 0 12px 40px #0002;
-  animation: game-appear 0.3s ease-out;
-  z-index: 5;
-}
-.game-round-result > strong {
-  font-family: "Fraunces Story", Georgia, serif;
-  font-size: 35px;
-  line-height: 1;
-}
-.game-round-result strong small {
-  font-family: inherit;
-  font-size: 12px;
-  margin-left: 2px;
-  color: #7a6573;
-}
-.game-round-result > span {
-  font-size: 13px;
-  font-weight: 650;
-}
-.game-round-result > span small {
-  display: block;
-  color: #796574;
-  font-size: 11px;
-  font-weight: 400;
-  margin-top: 3px;
-}
 .game-measurements {
   display: block !important;
   line-height: 1.5 !important;
   white-space: normal !important;
   margin-top: 4px;
-  color: #786574 !important;
+  color: var(--text-secondary) !important;
   font-size: 11px !important;
 }
 .game-session .session-intro .skill-emblem {
@@ -354,8 +115,8 @@
 .puzzle-pieces {
   display: flex;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 14px 10px;
+  flex-wrap: nowrap;
+  gap: clamp(7px, 2.4vw, 11px);
   position: relative;
   max-width: 470px;
   margin: auto;
@@ -424,6 +185,11 @@
   opacity: 0.65;
   font-variant-numeric: tabular-nums;
 }
+.puzzle-piece.is-preview {
+  outline: 2px dashed #ffd8b7;
+  outline-offset: 3px;
+  background: #f2c99e;
+}
 .puzzle-piece.is-missing {
   background: #282333;
   color: #edb68d;
@@ -439,73 +205,18 @@
     0 0 45px #f3b38825;
   border-color: #f3b388;
 }
-.puzzle-piece.is-filled {
-  background: #a9bfa6;
-  color: #293d32;
-  border: 0;
-  box-shadow: 0 6px 0 #6b826b;
+.puzzle-piece.is-past {
+  opacity: 0.6;
+}
+.puzzle-piece.is-missing.is-current {
+  background: var(--voice);
+  border-color: var(--voice);
+  color: #233431;
+  box-shadow:
+    0 7px 0 #599583,
+    0 0 45px #75dab733;
 }
 
-/* Transpose It: a constellation and a newly heard anchor. */
-.constellation-scene {
-  position: relative;
-  width: 100%;
-  max-width: 580px;
-  padding: 0 18px 70px;
-  text-align: center;
-}
-.constellation {
-  position: relative;
-  width: min(100%, 440px);
-  height: 265px;
-  overflow: visible;
-}
-.constellation-trail {
-  fill: none;
-  stroke: #b6b9f1;
-  stroke-width: 1.2;
-  stroke-dasharray: 3 7;
-  opacity: 0.45;
-}
-.star circle {
-  fill: #b6b9f110;
-  stroke: #b6b9f155;
-  stroke-width: 1;
-}
-.star path {
-  fill: #f1d594;
-  filter: drop-shadow(0 0 7px #f1d59433);
-}
-.star.current circle {
-  fill: #b6b9f144;
-  stroke: #efe2be;
-}
-.star.current path {
-  fill: #fff4d1;
-}
-.constellation-orbit {
-  position: absolute;
-  width: 270px;
-  height: 270px;
-  border: 1px solid #b6b9f113;
-  border-radius: 50%;
-  top: 5px;
-  left: 50%;
-  transform: translateX(-50%);
-}
-.constellation-orbit.orbit-two {
-  width: 350px;
-  height: 350px;
-  top: -35px;
-  border-style: dashed;
-}
-.constellation-anchor {
-  position: relative;
-  margin: -10px auto 0;
-}
-.constellation-anchor span,
-.memory-caption span,
-.take-caption > span,
 .balance-caption > span {
   display: block;
   font-size: 9px;
@@ -514,100 +225,6 @@
   color: var(--skill-color);
   margin-bottom: 10px;
 }
-.constellation-anchor strong {
-  font-family: "Fraunces Story", Georgia, serif;
-  font-size: 25px;
-  font-weight: 550;
-}
-.constellation-caption {
-  display: block;
-  margin-top: 12px;
-  font-size: 11px;
-  color: #b1aabd;
-}
-
-/* Glide & Land: two endpoints, deliberately no ideal curve to trace. */
-.landing-scene {
-  position: relative;
-  width: 100%;
-  height: 370px;
-  max-width: 540px;
-  margin-bottom: 30px;
-}
-.landing-endpoints {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.landing-endpoints span {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  padding: 10px 13px;
-  border: 1px solid #a4d5cc70;
-  background: #a4d5cc10;
-  border-radius: 50%;
-  font-size: 11px;
-  color: #bfe2dc;
-}
-.landing-endpoints span:first-child {
-  left: 14%;
-}
-.landing-endpoints span:last-child {
-  left: 81%;
-}
-.landing-cloud {
-  position: absolute;
-  width: 100px;
-  height: 22px;
-  border-radius: 50%;
-  background: #b4cfcd0c;
-  filter: blur(4px);
-}
-.cloud-one {
-  top: 12%;
-  left: 13%;
-  transform: rotate(-10deg);
-}
-.cloud-two {
-  top: 66%;
-  right: 3%;
-  width: 150px;
-}
-.voice-glider {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  transition:
-    top 0.1s linear,
-    left 0.1s linear;
-  filter: drop-shadow(0 20px 20px #0002);
-}
-.landing-label {
-  position: absolute;
-  bottom: 15px;
-  width: 100%;
-  text-align: center;
-  font-size: 12px;
-  color: #c5d6d3;
-}
-.live-readout {
-  position: absolute;
-  bottom: -10px;
-  width: 100%;
-  text-align: center;
-  font-size: 11px;
-  color: #c5d6d3;
-  font-variant-numeric: tabular-nums;
-}
-.landing-hidden .landing-endpoints {
-  opacity: 0;
-}
-.landing-hidden .voice-glider {
-  left: 50% !important;
-  top: 43% !important;
-  opacity: 0.7;
-}
-
 /* Hold Your Ground: a calm central balance with independent accompaniment. */
 .balance-scene {
   position: relative;
@@ -761,22 +378,32 @@
   background: #eeb17f;
   transform: rotate(13deg);
 }
-.harmony-block span {
-  font-size: 9px;
-  letter-spacing: 2px;
-  color: #392d3eaa;
+.chord-name {
+  position: absolute;
+  top: 132px;
+  width: 64px;
+  text-align: center;
+  letter-spacing: 1.1px;
+  font-size: 11px;
   font-weight: 750;
+  color: #493448;
+}
+.root-name {
+  left: 0;
+}
+.fifth-name {
+  right: 0;
 }
 .harmony-voice {
   position: absolute;
   z-index: 2;
-  left: 63px;
+  left: 71px;
   top: 14px;
-  width: 174px;
+  width: 158px;
   height: 184px;
   border: 2px dashed #ecd39488;
   border-radius: 50% 50% 38% 38%;
-  background: #262231f0;
+  background: #262231;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -814,292 +441,6 @@
   color: #654a3a;
 }
 
-/* Pitch Memory: a reference that disappears, no hidden pitch clues. */
-.memory-scene {
-  position: relative;
-  width: 100%;
-  height: 380px;
-  text-align: center;
-}
-.memory-lantern {
-  position: relative;
-  margin: 10px auto 0;
-  width: 210px;
-  height: 210px;
-  transition:
-    opacity 1s,
-    filter 1s,
-    transform 1s;
-}
-.memory-halo {
-  position: absolute;
-  border-radius: 50%;
-  left: 50%;
-  top: 20px;
-  transform: translateX(-50%);
-  width: 230px;
-  height: 230px;
-  background: radial-gradient(#efce8c18, transparent 70%);
-}
-.halo-two {
-  width: 310px;
-  height: 310px;
-  top: -20px;
-  border: 1px solid #dcc3a312;
-  background: transparent;
-}
-.memory-prepare .memory-lantern {
-  opacity: 0.08;
-  filter: blur(5px);
-  transform: scale(0.88);
-}
-.memory-singing .memory-lantern {
-  opacity: 0.35;
-  filter: grayscale(0.7);
-}
-.memory-caption {
-  position: relative;
-  padding: 0 10px;
-}
-.memory-caption strong {
-  font-family: "Fraunces Story", Georgia, serif;
-  font-size: 37px;
-  font-weight: 500;
-}
-.memory-dots {
-  display: flex;
-  gap: 7px;
-  justify-content: center;
-  margin-top: 18px;
-}
-.memory-dots i {
-  width: 5px;
-  height: 5px;
-  background: #dbc5a3;
-  border-radius: 50%;
-  animation: memory-pulse 1.8s ease-in-out infinite;
-}
-
-/* Detective singing and its listening/judgment desk. */
-.take-scene {
-  width: 100%;
-  text-align: center;
-  padding: 20px 15px 70px;
-}
-.take-disc {
-  position: relative;
-  width: 165px;
-  height: 165px;
-  margin: auto;
-  border-radius: 50%;
-  background: repeating-radial-gradient(
-    circle,
-    #4a384e 0,
-    #4a384e 2px,
-    #3d2e43 3px,
-    #3d2e43 5px
-  );
-  border: 1px solid #b497bc55;
-  box-shadow: 0 16px 40px #0003;
-  display: grid;
-  place-items: center;
-}
-.take-disc span {
-  width: 68px;
-  height: 68px;
-  display: grid;
-  place-items: center;
-  background: #d6b7cb;
-  border-radius: 50%;
-  font-family: Georgia, serif;
-  font-size: 40px;
-  color: #51384d;
-}
-.take-disc i {
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  background: #3c2a3c;
-  border-radius: 50%;
-  left: calc(50% - 4.5px);
-  top: calc(50% - 4.5px);
-}
-.is-singing .take-disc {
-  animation: record-turn 12s linear infinite;
-}
-.take-caption {
-  margin-top: 30px;
-}
-.take-caption strong {
-  font-family: "Fraunces Story", Georgia, serif;
-  font-size: 27px;
-  font-weight: 500;
-}
-.take-caption p {
-  font-size: 12px;
-  color: #beb0c4;
-  margin-top: 12px;
-}
-.detective-desk {
-  width: min(100%, 530px);
-  margin: 0 auto;
-  padding: 24px 23px 35px;
-  animation: game-appear 0.3s ease-out;
-}
-.detective-heading {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
-.detective-heading .eyebrow {
-  color: #d8b8ec;
-  font-size: 9px;
-  letter-spacing: 2px;
-}
-.detective-heading h1 {
-  font-family: "Fraunces Story", Georgia, serif;
-  font-size: 30px;
-  font-weight: 550;
-  letter-spacing: -0.7px;
-  line-height: 1.1;
-  margin: 7px 0;
-}
-.detective-desk > p {
-  font-size: 13px;
-  line-height: 1.6;
-  color: #c6becb;
-  margin: 14px 0 20px;
-}
-.listening-deck {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 13px;
-  margin: 22px 0;
-}
-.deck-button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 9px;
-  padding: 20px 12px;
-  border: 1px solid #755c7c;
-  background: #322738;
-  color: #f5e9ee;
-  border-radius: 23px;
-  box-shadow: 0 5px 0 #1b1420;
-  min-height: 174px;
-}
-.deck-voice {
-  background: #3a2a32;
-  border-color: #8f6877;
-}
-.deck-button strong {
-  font-size: 15px;
-  font-weight: 650;
-}
-.deck-button small {
-  font-size: 10px;
-  color: #bdadbe;
-}
-.mini-record {
-  position: relative;
-  width: 70px;
-  height: 70px;
-  border-radius: 50%;
-  background: repeating-radial-gradient(
-    circle,
-    #67516f 0,
-    #67516f 1px,
-    #413447 2px,
-    #413447 4px
-  );
-  display: grid;
-  place-items: center;
-  color: #eddcc9;
-}
-.deck-voice .mini-record {
-  background: repeating-radial-gradient(
-    circle,
-    #80606d 0,
-    #80606d 1px,
-    #513a45 2px,
-    #513a45 4px
-  );
-}
-.is-replaying .mini-record {
-  animation: record-turn 5s linear infinite;
-}
-.judgment-list {
-  margin: 18px 0 22px;
-  display: grid;
-  gap: 15px;
-}
-.judgment-list fieldset {
-  border: 0;
-  padding: 0;
-  margin: 0;
-  min-width: 0;
-}
-.judgment-list legend {
-  font-size: 12px;
-  color: #ddd0de;
-  margin-bottom: 9px;
-}
-.judgment-options {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
-}
-.judgment-options button,
-.detective-focus button {
-  background: #ffffff07;
-  color: #eee3ef;
-  border: 1px solid #766379;
-  border-radius: 13px;
-  padding: 12px 8px;
-  font-size: 12px;
-  min-height: 45px;
-}
-.judgment-options button[aria-pressed="true"],
-.detective-focus button[aria-pressed="true"] {
-  background: #dcc2e4;
-  color: #442b49;
-  border-color: #dcc2e4;
-  box-shadow: 0 3px 0 #a88eb1;
-}
-.detective-focus {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  margin: 18px 0;
-}
-.detective-focus button {
-  font-size: 11px;
-  padding: 10px 3px;
-}
-.detective-desk .primary {
-  width: 100%;
-  margin-top: 2px;
-}
-.detective-desk .text-button {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
-  width: 100%;
-  margin: 16px 0 0;
-  color: #d7c8db;
-  min-height: 44px;
-  font-size: 12px;
-}
-.detective-desk .detective-footnote {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-  justify-content: center;
-  font-size: 10px;
-  color: #b7a9bd;
-  margin-bottom: 0;
-}
 .game-session button:focus-visible {
   outline: 3px solid #f5d399;
   outline-offset: 4px;
@@ -1109,33 +450,33 @@
   cursor: default;
 }
 
-@keyframes memory-pulse {
-  0%,
-  100% {
-    opacity: 0.3;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-@keyframes record-turn {
-  to {
-    transform: rotate(360deg);
-  }
-}
 @keyframes weather-sway {
   to {
     transform: translateY(12px) rotate(9deg);
   }
 }
-@keyframes game-appear {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
+@media (max-width: 480px) {
+  .puzzle-pieces:has(:nth-child(5)) .puzzle-piece {
+    min-width: 0;
+    height: clamp(98px, 29vw, 122px);
+    border-radius: 14px;
+    transform: rotate(-1.5deg);
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  .puzzle-pieces:has(:nth-child(5)) .puzzle-piece:nth-child(even) {
+    transform: rotate(1.5deg);
+  }
+  .puzzle-pieces:has(:nth-child(5)) .puzzle-piece.is-current {
+    transform: translateY(-13px);
+  }
+  .puzzle-pieces:has(:nth-child(5)) .puzzle-piece::after {
+    height: 19px;
+    width: 13px;
+    right: -6px;
+  }
+  .puzzle-pieces:has(:nth-child(5)) .puzzle-piece small {
+    font-size: clamp(9px, 2.6vw, 11px);
+    letter-spacing: 0.45px;
+    margin-top: 7px;
   }
 }
 @media (min-width: 761px) {
@@ -1156,17 +497,8 @@
   .puzzle-scene {
     padding-top: 55px;
   }
-  .landing-scene {
-    height: 420px;
-  }
-  .constellation {
-    height: 310px;
-  }
-  .memory-scene {
-    height: 420px;
-  }
 }
-@media (max-height: 740px) and (max-width: 760px) {
+@media (max-height: 740px) and (max-width: 760px), (max-height: 510px) {
   .game-session .session-cue {
     padding-top: 15px;
     padding-bottom: 6px;
@@ -1182,9 +514,6 @@
   .game-playfield {
     min-height: 235px;
   }
-  .landing-scene {
-    height: 270px;
-  }
   .balance-scene {
     height: 280px;
     padding-top: 0;
@@ -1196,33 +525,6 @@
   }
   .balance-caption {
     padding-top: 0;
-  }
-  .memory-scene {
-    height: 280px;
-  }
-  .memory-lantern {
-    height: 160px;
-    width: 160px;
-    margin-top: 0;
-  }
-  .memory-lantern .game-art {
-    width: 160px !important;
-    height: 160px !important;
-  }
-  .memory-halo {
-    height: 190px;
-    width: 190px;
-    top: 0;
-  }
-  .memory-caption strong {
-    font-size: 30px;
-  }
-  .take-disc {
-    width: 125px;
-    height: 125px;
-  }
-  .take-caption {
-    margin-top: 20px;
   }
   .harmony-sculpture {
     transform: scale(0.8);
@@ -1237,17 +539,11 @@
     margin-top: 0;
     font-size: 18px;
   }
-  .constellation {
-    height: 190px;
-  }
-  .constellation-caption {
-    font-size: 10px;
-  }
-  .constellation-anchor strong {
-    font-size: 22px;
-  }
   .puzzle-piece {
     height: 105px;
+  }
+  .puzzle-pieces {
+    gap: 9px;
   }
   .puzzle-scene {
     padding-top: 15px;
@@ -1256,30 +552,6 @@
   .game-whisper {
     font-size: 17px;
     margin-top: 25px;
-  }
-  .detective-desk {
-    padding-top: 15px;
-  }
-  .deck-button {
-    min-height: 145px;
-    padding: 14px 10px;
-  }
-  .mini-record {
-    height: 55px;
-    width: 55px;
-  }
-  .listening-deck {
-    margin: 15px 0;
-  }
-  .detective-heading h1 {
-    font-size: 25px;
-  }
-  .detective-desk > p {
-    margin: 10px 0;
-  }
-  .judgment-list {
-    gap: 9px;
-    margin: 12px 0 17px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

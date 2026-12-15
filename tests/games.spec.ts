@@ -1,3 +1,4 @@
+import { sampleClockMic } from "./helpers";
 import { test, expect, type Page } from "@playwright/test";
 import {
   makeStepPlan,
@@ -17,6 +18,7 @@ function planFor(steps: string[]): SessionPlan {
     day: localDay(),
     minutes: 5,
     headphones: true,
+    focusStep: "complete",
     tasks: steps.map((step, i) => ({
       ...makeStepPlan(stepById(step)!, range, [], "path", seeded(123 + i))
         .tasks[0],
@@ -31,6 +33,7 @@ async function setup(
   batches: SessionTask[][] = [plan.tasks],
   supportSound?: "sine",
 ) {
+  await sampleClockMic(page, { level: 0 });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(
     ({ plan, history, batches }) => {
@@ -48,32 +51,6 @@ async function setup(
       }
       const state = window as any;
       state.gameBatches = 0;
-      state.micStops = 0;
-      let input: AudioContext, osc: OscillatorNode, gain: GainNode;
-      Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
-        configurable: true,
-        value: async () => {
-          input = new AudioContext();
-          osc = input.createOscillator();
-          gain = input.createGain();
-          gain.gain.value = 0;
-          const output = input.createMediaStreamDestination();
-          osc.connect(gain);
-          gain.connect(output);
-          await input.resume();
-          osc.start();
-          output.stream.getTracks().forEach((track) => {
-            const stop = track.stop.bind(track);
-            track.stop = () => {
-              state.micStops++;
-              stop();
-              osc.stop();
-              void input.close();
-            };
-          });
-          return output.stream;
-        },
-      });
       const Native = window.AudioWorkletNode;
       window.AudioWorkletNode = class extends Native {
         constructor(
@@ -84,43 +61,22 @@ async function setup(
           super(context, name, options);
           const windows = options?.processorOptions.windows;
           if (!windows) return;
+          const { oscillator: osc, gain } = state.testVoice;
           const batch = state.gameBatches++;
           const tasks = batches[Math.min(batch, batches.length - 1)];
           windows.forEach((w: any, i: number) => {
             const task = tasks[i];
-            const base =
-              input.currentTime +
-              w.startFrame / context.sampleRate -
-              context.currentTime;
+            const base = w.startFrame / context.sampleRate;
             const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
-            if (task.game?.format === "glide") {
-              gain.gain.setValueAtTime(0.18, base - 0.025);
-              osc.frequency.setValueAtTime(
-                hz(task.targets[0].midi),
-                base - 0.025,
-              );
-              osc.frequency.setValueAtTime(
-                hz(task.targets[0].midi),
-                base + 0.775,
-              );
-              osc.frequency.exponentialRampToValueAtTime(
-                hz(task.targets[1].midi),
-                base + 2.975,
-              );
-            } else {
-              for (const [j, n] of task.targets.entries()) {
-                gain.gain.setValueAtTime(0.18, base + n.start - 0.025);
-                osc.frequency.setValueAtTime(
-                  hz(n.midi),
-                  base + n.start - 0.025,
+            for (const [j, n] of task.targets.entries()) {
+              gain.gain.setValueAtTime(0.18, base + n.start - 0.025);
+              osc.frequency.setValueAtTime(hz(n.midi), base + n.start - 0.025);
+              const next = task.targets[j + 1];
+              if (!next || next.start > n.start + n.duration + 0.01)
+                gain.gain.setValueAtTime(
+                  0,
+                  base + n.start + n.duration + 0.005,
                 );
-                const next = task.targets[j + 1];
-                if (!next || next.start > n.start + n.duration + 0.01)
-                  gain.gain.setValueAtTime(
-                    0,
-                    base + n.start + n.duration + 0.005,
-                  );
-              }
             }
             gain.gain.setValueAtTime(0, base + w.duration + 0.03);
           });
@@ -163,11 +119,11 @@ async function saved(page: Page, id: string, count = 1) {
 
 for (const [format, tier] of [
   ["missing", 3],
-  ["transpose", 2],
+  ["harmony", 1],
   ["ground", 1],
   ["harmony", 3],
 ] as const) {
-  test(`${format}: its own mobile game, real microphone scoring and saved path evidence`, async ({
+  test(`${format} level ${tier}: its own mobile game, real microphone scoring and saved path evidence`, async ({
     page,
   }) => {
     test.setTimeout(50000);
@@ -178,7 +134,7 @@ for (const [format, tier] of [
     await expect(
       page.locator(`.phase-singing [data-game=${format}]`),
     ).toBeVisible({ timeout: 22000 });
-    const live = tier === 1 && ["glide", "ground", "harmony"].includes(format);
+    const live = tier === 1 && ["ground", "harmony"].includes(format);
     await expect(page.locator(".game-playfield")).toHaveAttribute(
       "data-feedback",
       live ? "live" : "hidden",
@@ -194,10 +150,12 @@ for (const [format, tier] of [
       .boundingBox();
     expect(pause!.y + pause!.height).toBeLessThanOrEqual(844);
     await page.screenshot({
-      path: `${screens}/game-${format}.png`,
+      path: `${screens}/game-${format}-${tier}.png`,
       animations: "disabled",
     });
     for (const [width, height] of [
+      [844, 390],
+      [320, 568],
       [320, 740],
       [768, 844],
       [1440, 900],
@@ -208,6 +166,28 @@ for (const [format, tier] of [
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       ).toBe(true);
+      if (format === "harmony") {
+        const covered = await page.locator(".chord-name").evaluateAll((els) =>
+          els.some((el) => {
+            const rect = el.getBoundingClientRect();
+            return (
+              document.elementFromPoint(
+                rect.x + rect.width / 2,
+                rect.y + rect.height / 2,
+              ) !== el
+            );
+          }),
+        );
+        await expect(page.locator(".chord-name")).toHaveCount(2);
+        expect(covered, `chord labels at ${width}px`).toBe(false);
+      }
+      if (format === "missing") {
+        const lefts = await page
+          .locator(".puzzle-piece")
+          .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().x));
+        expect(lefts).toHaveLength(5);
+        expect(lefts).toEqual([...lefts].sort((a, b) => a - b));
+      }
       const button = await page
         .getByRole("button", { name: "Pause", exact: true })
         .boundingBox();
@@ -236,7 +216,7 @@ for (const [format, tier] of [
     await expect(
       page.getByRole("heading", { name: "Nicely sung." }),
     ).toBeVisible({ timeout: 10000 });
-    expect(await page.evaluate(() => (window as any).micStops)).toBe(1);
+    expect(await page.evaluate(() => (window as any).stoppedTracks)).toBe(1);
   });
 }
 
@@ -245,10 +225,10 @@ test("a mixed game playlist continues automatically, pauses safely and resumes o
   context,
 }) => {
   test.setTimeout(60000);
-  const plan = planFor(["missing-1", "transpose-1"]);
+  const plan = planFor(["missing-1", "ground-1"]);
   await setup(page, plan, [plan.tasks, plan.tasks.slice(1)]);
   await saved(page, plan.id);
-  await expect(page.locator("[data-game=transpose]")).toBeVisible({
+  await expect(page.locator("[data-game=ground]")).toBeVisible({
     timeout: 8000,
   });
   await page.getByRole("button", { name: "Pause", exact: true }).click();

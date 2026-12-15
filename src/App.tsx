@@ -3,11 +3,11 @@ import { useEffect, useState } from "react";
 import { SlidersHorizontal, ArrowLeft } from "./components/Icons";
 import { EXERCISES, noteName, exerciseFitsRange } from "./core/exercises";
 import type { VoiceRange } from "./core/exercises";
-import { loadHistory, loadRange } from "./core/storage";
+import { type Attempt, loadHistory, loadRange } from "./core/storage";
 import { Brand } from "./components/Brand";
 import { useMonitoring } from "./hooks/useMonitoring";
 import { PracticeLauncher, DailyPracticeCard } from "./components/Today";
-import { Trail } from "./components/Trail";
+import { NextLesson, Trail } from "./components/Trail";
 import { SessionPlayer } from "./components/SessionPlayer";
 import {
   dailyPlan,
@@ -21,6 +21,7 @@ import {
   stepById,
   historicalStepById,
   stepUnlocked,
+  pathProgress,
   stepFitsRange,
 } from "./core/curriculum";
 import type { SessionPlan } from "./core/plans";
@@ -75,7 +76,7 @@ export default function App() {
     window.addEventListener("hashchange", change);
     return () => window.removeEventListener("hashchange", change);
   }, []);
-  const [section, id] = route.split("/");
+  const [section, id, stepId] = route.split("/");
   useEffect(() => {
     const stage = ["pas", "oevelse", "niveau", "registertest", "synk"].includes(
       section,
@@ -97,6 +98,14 @@ export default function App() {
     section === "niveau" ? LEVELS.findIndex((l) => l.id === id) : -1;
   const refreshHistory = () => setStored(loadHistory());
   useEffect(() => {
+    if (section === "indstillinger" && id === "mic") {
+      const handle = requestAnimationFrame(() =>
+        document
+          .querySelector(".microphone-card")
+          ?.scrollIntoView({ block: "start" }),
+      );
+      return () => cancelAnimationFrame(handle);
+    }
     if (section !== "sti" || !id) return;
     const handle = requestAnimationFrame(() =>
       document
@@ -113,6 +122,14 @@ export default function App() {
       preferences.minutes,
       fresh,
     );
+  const step =
+    section !== "pas"
+      ? undefined
+      : id === "path"
+        ? stepById(stepId)
+        : id === "free"
+          ? SKILL_STEPS.find((s) => s.exerciseId === stepId)
+          : undefined;
   const unavailable =
     (exercise && !exerciseFitsRange(exercise, range)) ||
     (section === "niveau" &&
@@ -124,16 +141,23 @@ export default function App() {
             range,
           ),
       )) ||
-    (section === "pas" &&
+    (step && !stepFitsRange(step, range));
+  // An old bookmark must land on the normal light path, where service
+  // worker updates are safe. History links for archived steps still work.
+  const unavailableLink =
+    !unavailable &&
+    ((section === "pas" &&
       id !== "daily" &&
-      (() => {
-        const key = route.split("/")[2];
-        const s =
-          id === "path"
-            ? stepById(key)
-            : SKILL_STEPS.find((s) => s.exerciseId === key);
-        return s && !stepFitsRange(s, range);
-      })());
+      (!step ||
+        (id === "path" && !stepUnlocked(step, stored.attempts, range)))) ||
+      (section === "oevelse" && id !== "follow" && !exercise) ||
+      (section === "niveau" &&
+        (levelIndex < 0 ||
+          !levelUnlocked(levelIndex, stored.attempts, range))));
+  useEffect(() => {
+    if (unavailableLink) navigate("sti", true);
+  }, [unavailableLink, route]);
+  if (unavailableLink) return null;
   if (unavailable)
     return (
       <main className="session-intro">
@@ -146,37 +170,26 @@ export default function App() {
       </main>
     );
   if (section === "pas") {
-    const kind = id,
-      stepId = route.split("/")[2];
-    const step =
-      kind === "path"
-        ? stepById(stepId)
-        : SKILL_STEPS.find((s) => s.exerciseId === stepId);
-    if (
-      kind === "daily" ||
-      (step && (kind === "free" || stepUnlocked(step, stored.attempts, range)))
-    )
-      return (
-        <PlannedSession
-          key={`${route}-${range.low}-${range.high}`}
-          create={() =>
-            kind === "daily"
-              ? today()
-              : makeStepPlan(
-                  step!,
-                  range,
-                  stored.attempts,
-                  kind === "free" ? "free" : "path",
-                )
-          }
-          onSaved={refreshHistory}
-          onExit={() =>
-            navigate(kind === "path" ? `sti/${stepId}` : "sti", true)
-          }
-        />
-      );
+    const kind = id;
+    return (
+      <PlannedSession
+        key={`${route}-${range.low}-${range.high}`}
+        create={() =>
+          kind === "daily"
+            ? today()
+            : makeStepPlan(
+                step!,
+                range,
+                stored.attempts,
+                kind === "free" ? "free" : "path",
+              )
+        }
+        onSaved={(attempts) => setStored({ attempts, warning: "" })}
+        onExit={() => navigate(kind === "path" ? `sti/${stepId}` : "sti", true)}
+      />
+    );
   }
-  if (levelIndex >= 0 && levelUnlocked(levelIndex, stored.attempts, range))
+  if (levelIndex >= 0)
     return (
       <LevelSession
         key={`${id}-${range.low}-${range.high}`}
@@ -218,10 +231,10 @@ export default function App() {
       <RangeTest
         key={route}
         extension={id === "low" || id === "high" ? id : undefined}
-        onExit={() => navigate("indstillinger", true)}
+        onExit={() => navigate(id === "path" ? "sti" : "indstillinger", true)}
         onApply={(value) => {
           setRange(value);
-          navigate("indstillinger", true);
+          navigate(id === "path" ? "sti" : "indstillinger", true);
         }}
       />
     );
@@ -232,6 +245,7 @@ export default function App() {
   const isPractice = section === "practice";
   const home = !isSettings && !legacyLibrary && !showHistory && !isPractice;
   const plan = home || isPractice ? today() : null;
+  const path = home ? pathProgress(stored.attempts, range) : null;
   return (
     <div className="app-shell unified-shell">
       <main className="app-main">
@@ -247,7 +261,10 @@ export default function App() {
           </a>
         </header>
         {!home && (
-          <a className="back-to-path" href={node ? `#sti/${node.id}` : "#sti"}>
+          <a
+            className="back-to-path"
+            href={node && stepById(node.id) ? `#sti/${node.id}` : "#sti"}
+          >
             <ArrowLeft size={17} />
             Back to the path
           </a>
@@ -259,10 +276,11 @@ export default function App() {
         )}
         {home && (
           <>
-            <div className="path-home-heading">
-              <span className="eyebrow">YOUR STORY STARTS WITH A NOTE.</span>
-              <h1>Your pitch story.</h1>
-            </div>
+            <NextLesson
+              path={path!}
+              onStart={(s) => navigate(`pas/path/${s.id}`)}
+              onDaily={() => navigate("practice")}
+            />
             <DailyPracticeCard
               plan={plan!}
               history={stored.attempts}
@@ -273,6 +291,7 @@ export default function App() {
               history={stored.attempts}
             />
             <Trail
+              path={path!}
               history={stored.attempts}
               range={range}
               onStart={(s) => navigate(`pas/path/${s.id}`)}
@@ -348,9 +367,21 @@ function PlannedSession({
   onExit,
 }: {
   create: () => SessionPlan;
-  onSaved: () => void;
+  onSaved: (attempts: Attempt[]) => void;
   onExit: () => void;
 }) {
-  const [plan] = useState(create);
-  return <SessionPlayer plan={plan} onSaved={onSaved} onExit={onExit} />;
+  const [plan, setPlan] = useState(create);
+  return (
+    <SessionPlayer
+      key={plan.id}
+      plan={plan}
+      onSaved={onSaved}
+      onExit={onExit}
+      onRepeat={() => {
+        window.scrollTo(0, 0);
+        setPlan(create());
+      }}
+      onLesson={(id) => navigate(`pas/path/${id}`, true)}
+    />
+  );
 }

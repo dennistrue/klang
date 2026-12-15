@@ -1,6 +1,8 @@
 # Pitch Story — task board
 
-Updated 11 December 2026. **22 complete; 8 planned.**
+Updated 15 December 2026. **24 complete · 7 planned.**
+
+[Spilgennemgang, første lektion og krav til medaljer](playability-review.md). Ældre beskrivelser af spil, der er arkiveret, dokumenterer den tidligere udgave.
 
 Specifications: [learning-redesign.md](learning-redesign.md), [games-v1.md](games-v1.md) and [latest feedback](feedback-2026-12-09.md). Machine-readable status: [roadmap.json](roadmap.json). Codex maintains this list.
 
@@ -13,7 +15,6 @@ Specifications: [learning-redesign.md](learning-redesign.md), [games-v1.md](game
 - [ ] **I08** Træn vokaler, stavelser og ord.
 - [ ] **I09** Tilføj harmonisk backing på tværs af øvelser.
 - [ ] **I10** Undersøg freestyle over backing.
-- [ ] **I11** Giv Piano Roll mere Pitch Story og hit-effekter.
 - [ ] **I12** Gør Pitch Story levende ved opstart.
 - [ ] **I13** Vis udvikling i færdigheder på tværs af spil.
 
@@ -76,9 +77,12 @@ færdighedsvisningen og scoreformlerne er stadig åbne.
 
 ## Completed
 
+- [x] **F07** Gennemgå progression, spil og fejl. Første bronze kan nu opnås med ét sekund på tonen i ét forsøg. Stien har 30 trin i seks kapitler. Transpose It er arkiveret med bevaret historik. Opvarmning, nedtælling, hjælp ved fejl og grafen On target følger den nye første lektion.
+- [x] **I11** Tonebanen viser glimt ved træf, en kort markering mellem toner og et målfelt for begyndere. By ear skjuler stemme og træfsignaler. Animationerne respekterer reduceret bevægelse.
+
 - [x] **F06** Klaver eller sinustone kan vælges før øvelser med støtte og i Settings.
   Pitch Detective, Glide & Land og Pitch Memory er fjernet fra stien og Daily Practice.
-  Stien har 33 trin i seks kapitler, og tidligere resultater kan stadig åbnes.
+  Denne udgave havde 33 trin i seks kapitler. Tidligere resultater kan stadig åbnes.
 
 - [x] **I13A** Målegrundlag og historiksammenligning: ens beregning af Detective-
   forbedring, versionerede opgavebetingelser, målinger pr. tone og begge forsøg,

@@ -1,5 +1,6 @@
 import { scoreTargets } from "./evidence";
-import { EXERCISES, centsBetween } from "./exercises";
+import { noteBins } from "./pitchGoal";
+import { EXERCISES } from "./exercises";
 import type { Exercise, Target, VoiceRange } from "./exercises";
 import { makePracticeRound } from "./practice";
 import type { Metrics, PitchFrame } from "./scoring";
@@ -22,9 +23,9 @@ export const GAME_LEVELS: Record<GameId, string[]> = {
     "Find the weakest note in a three-note phrase, then correct it.",
   ],
   missing: [
-    "Fill the last note of a two-note phrase.",
-    "Fill a missing note inside a three-note phrase.",
-    "Fill two missing notes in a five-note phrase.",
+    "Listen to both notes. On the repeat, sing just the second note when the YOU piece lights up.",
+    "Listen to three notes. On the repeat, sing only the missing note marked YOU.",
+    "Listen to five notes. On the repeat, sing just the two notes marked YOU. Watch for both countdowns.",
   ],
   transpose: [
     "Move two notes by 1–2 semitones, from a new audible starting note.",
@@ -37,14 +38,14 @@ export const GAME_LEVELS: Record<GameId, string[]> = {
     "Glide 4–7 semitones. Hear the endpoints, then sing without pitch guidance.",
   ],
   ground: [
-    "Hold for four seconds against one other note, with live guidance.",
-    "Hold for five seconds against moving notes, without live pitch feedback.",
-    "Keep your note through changing chords, without live pitch feedback.",
+    "Listen to your note. Hold it for four seconds while a lower note plays. Keep the beam level.",
+    "Hold the note you heard for five seconds while the lower note changes. The beam no longer shows your pitch.",
+    "Hold the same note for five seconds as the chords change. Rely on your ear until the turn ends.",
   ],
   harmony: [
-    "Hear your missing third first, then add it to the chord with live guidance.",
-    "Find the missing major third from the root and fifth. No target cue or live guide.",
-    "Follow the missing major third through two chords. Only the first target note is given.",
+    "Sing the note you hear between the two backing notes. Your voice supplies the major third. Watch the shapes come together.",
+    "Listen to the root and fifth. Sing the missing major third between them. This time you find it by ear.",
+    "Sing the note you hear, then move with the chord. Find the major third of the second chord by ear.",
   ],
   memory: [
     "Remember a note through two seconds of silence. No live pitch guide.",
@@ -422,23 +423,7 @@ export function scoreGameTargets(
 }
 export function gameNoteMeasurements(targets: Target[], frames: PitchFrame[]) {
   return targets.map((t) => {
-    const bins = new Map<number, number | null>();
-    for (const f of frames) {
-      if (
-        !Number.isFinite(f.time) ||
-        f.time + 1e-8 < t.start ||
-        f.time >= t.start + t.duration - 1e-8
-      )
-        continue;
-      const bin = Math.floor((f.time - t.start + 1e-8) / 0.05);
-      if (!bins.has(bin))
-        bins.set(
-          bin,
-          f.hz && Number.isFinite(f.hz) && f.hz >= 65 && f.hz <= 1500
-            ? centsBetween(f.hz, t.midi)
-            : null,
-        );
-    }
+    const bins = noteBins(t, frames);
     const values = [...bins.values()].filter((v): v is number => v !== null);
     return {
       signed: values.length ? mean(values) : null,

@@ -3,7 +3,8 @@ import type { SessionCue } from "./session";
 import { PREPARE_SECONDS } from "./session";
 import { isAudioSync } from "./sync";
 import type { AudioSync } from "./sync";
-import { centsBetween, durationOf } from "./exercises";
+import { matchedSeconds, noteBins } from "./pitchGoal";
+import { durationOf } from "./exercises";
 import type { Exercise, Target } from "./exercises";
 import { scoreAttempt, SCORING_VERSION } from "./scoring";
 import type { Metrics, PitchFrame } from "./scoring";
@@ -12,6 +13,7 @@ import type { Attempt } from "./storage";
 
 export type NoteEvidence = {
   metrics: Metrics;
+  matchedSeconds?: number;
   signedCents: number | null;
   absoluteCents: number | null;
   onsetDelaySeconds: number | null;
@@ -75,29 +77,14 @@ export function measureTake(
   frames: PitchFrame[],
 ): TakeEvidence {
   const notes = targets.map((t) => {
-    const bins = new Map<number, number | null>();
-    for (const f of frames) {
-      if (
-        !Number.isFinite(f.time) ||
-        f.time + 1e-8 < t.start ||
-        f.time >= t.start + t.duration - 1e-8
-      )
-        continue;
-      const bin = Math.floor((f.time - t.start + 1e-8) / 0.05);
-      if (!bins.has(bin))
-        bins.set(
-          bin,
-          f.hz !== null && Number.isFinite(f.hz) && f.hz >= 65 && f.hz <= 1500
-            ? centsBetween(f.hz, t.midi)
-            : null,
-        );
-    }
+    const bins = noteBins(t, frames);
     const voiced = [...bins].filter(
       (v): v is [number, number] => v[1] !== null,
     );
     const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
     return {
       metrics: scoreTargets(ex, [t], frames),
+      matchedSeconds: matchedSeconds(bins),
       signedCents: voiced.length ? mean(voiced.map((v) => v[1])) : null,
       absoluteCents: voiced.length
         ? mean(voiced.map((v) => Math.abs(v[1])))
@@ -283,9 +270,13 @@ export function validEvidence(e: Evidence): boolean {
     Array.isArray(v.notes) &&
     v.notes.length === e.targets.length &&
     v.notes.every(
-      (n) =>
+      (n, i) =>
         !!n &&
         validMetrics(n.metrics) &&
+        (n.matchedSeconds === undefined ||
+          (finite(n.matchedSeconds) &&
+            n.matchedSeconds >= 0 &&
+            n.matchedSeconds <= e.targets[i].duration + 1e-8)) &&
         (n.signedCents === null || finite(n.signedCents)) &&
         (n.absoluteCents === null ||
           (finite(n.absoluteCents) && n.absoluteCents >= 0)) &&

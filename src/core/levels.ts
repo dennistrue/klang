@@ -156,10 +156,11 @@ export function levelFeedback(metrics: Metrics, firstAttempt: boolean) {
   if (qualifiesForLevel(metrics))
     return "This sequence counts towards the level.";
   const missing = [];
-  if (metrics.score < LEVEL_SCORE) missing.push(`mindst ${LEVEL_SCORE} point`);
+  if (metrics.score < LEVEL_SCORE)
+    missing.push(`at least ${LEVEL_SCORE} points`);
   if (metrics.coverage < LEVEL_COVERAGE)
     missing.push("at least 90% pitch coverage");
   if (metrics.accuracyCents === null || metrics.accuracyCents > LEVEL_ACCURACY)
     missing.push("at most 25 cents of deviation");
-  return `Not passed yet. The goal is ${missing.join(" og ")}.`;
+  return `Not passed yet. The goal is ${missing.join(" and ")}.`;
 }

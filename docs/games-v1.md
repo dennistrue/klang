@@ -1,4 +1,6 @@
-# Seven games — playable V1
+# Seven games — original V1 specification
+
+> Historical design notes. [The current review](playability-review.md) explains the 30 active steps, revised chapter goals and three remaining games. Saved attempts from all seven formats can still be inspected.
 
 Approved 8 December 2026: design, review, implement and release all seven games.
 Keep the existing Piano Roll and its 21 lessons. Add three levels of each game,

@@ -1,3 +1,4 @@
+import { sampleClockMic } from "./helpers";
 import {
   attempt as fixtureAttempt,
   passedThrough,
@@ -7,42 +8,14 @@ import { stepById, stepRound } from "../src/core/curriculum";
 const screens = process.env.KLANG_SCREENSHOTS || "test-results/screens";
 const range = { low: 55, high: 67 };
 async function sessionMic(page: Page, stepId: string, recent: string[] = []) {
+  await sampleClockMic(page);
   const targets = stepRound(stepById(stepId)!, range, recent, () => 0.999999);
   await page.addInitScript(
     ({ targets }) => {
       Math.random = () => 0.999999;
       const state = window as any;
-      state.micCalls = 0;
       state.targetSequences = targets;
-      state.stops = 0;
       state.captureWindows = [];
-      let input: AudioContext, osc: OscillatorNode, gain: GainNode;
-      Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
-        configurable: true,
-        value: async () => {
-          state.micCalls++;
-          input = new AudioContext();
-          osc = input.createOscillator();
-          gain = input.createGain();
-          const dest = input.createMediaStreamDestination();
-          gain.gain.value = 0.18;
-          osc.frequency.value = 900;
-          osc.connect(gain);
-          gain.connect(dest);
-          await input.resume();
-          osc.start();
-          dest.stream.getTracks().forEach((t) => {
-            const stop = t.stop.bind(t);
-            t.stop = () => {
-              state.stops++;
-              stop();
-              osc.stop();
-              void input.close();
-            };
-          });
-          return dest.stream;
-        },
-      });
       const Native = window.AudioWorkletNode;
       window.AudioWorkletNode = class extends Native {
         constructor(
@@ -53,12 +26,10 @@ async function sessionMic(page: Page, stepId: string, recent: string[] = []) {
           super(context, name, options);
           const windows = options?.processorOptions.windows;
           if (windows) {
+            const { oscillator: osc } = state.testVoice;
             state.captureWindows = windows;
             windows.forEach((w: any, i: number) => {
-              const base =
-                input.currentTime +
-                w.startFrame / context.sampleRate -
-                context.currentTime;
+              const base = w.startFrame / context.sampleRate;
               for (const n of state.targetSequences[i])
                 osc.frequency.setValueAtTime(
                   440 * 2 ** ((n.midi - 69) / 12),
@@ -81,18 +52,28 @@ test("unified path, duration choices and node details fit iPhone screens", async
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./");
   await expect(
-    page.getByRole("heading", { name: "Your pitch story." }),
+    page.getByRole("heading", { name: "Your first note" }),
   ).toBeVisible();
   await expect(
     page.getByRole("navigation", { name: "Main navigation" }),
   ).toHaveCount(0);
-  await expect(page.locator(".trail-node")).toHaveCount(33);
+  await expect(page.locator(".trail-node")).toHaveCount(30);
+  await expect(
+    page.getByRole("button", { name: "Start first lesson" }),
+  ).toBeInViewport();
+  await expect(page.locator(".next-lesson")).toContainText(/1.s[e]cond/);
+  const sizes = await page
+    .locator(".trail-chapter")
+    .evaluateAll((chapters) =>
+      chapters.map((c) => c.querySelectorAll(".trail-stop").length),
+    );
+  expect(sizes).toEqual([4, 6, 4, 6, 4, 6]);
   await page.screenshot({
     path: `${screens}/01-home.png`,
     animations: "disabled",
   });
   await page.locator("#trin-match-1 .trail-node").click();
-  await expect(page.getByRole("dialog")).toContainText("Your first bronze");
+  await expect(page.getByRole("dialog")).toContainText("Bronze goal");
   await page.screenshot({
     path: `${screens}/03-trin.png`,
     animations: "disabled",
@@ -100,11 +81,68 @@ test("unified path, duration choices and node details fit iPhone screens", async
   await page.getByRole("button", { name: "Close step" }).click();
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 844 });
+    const overlap = await page
+      .locator(".trail-chapter")
+      .evaluateAll((chapters) =>
+        chapters.some((c) => {
+          const head = c
+            .querySelector(".story-chapter")!
+            .getBoundingClientRect();
+          const bottom = c.getBoundingClientRect().bottom;
+          return [...c.querySelectorAll(".trail-node,.stop-caption")].some(
+            (n) => {
+              const r = n.getBoundingClientRect();
+              return (
+                r.top < head.bottom ||
+                r.bottom > bottom + 1 ||
+                r.left < 0 ||
+                r.right > innerWidth
+              );
+            },
+          );
+        }),
+      );
+    expect(overlap, `path items at ${width}px`).toBe(false);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
+  }
+});
+
+test("the start button fits every lesson on a small phone and after rotation", async ({
+  page,
+}) => {
+  test.setTimeout(45000);
+  await page.addInitScript(
+    (h) => localStorage.setItem("klang.history.v1", JSON.stringify(h)),
+    passedThrough(5),
+  );
+  await page.goto("./");
+  await expect(page.locator(".trail-stop")).toHaveCount(30);
+  const steps = await page
+    .locator(".trail-stop")
+    .evaluateAll((nodes) => nodes.map((el) => el.id.slice("trin-".length)));
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("./#practice");
+    await expect(page.locator(".practice-launcher .primary")).toBeInViewport({
+      ratio: 0.99,
+    });
+    for (const id of steps) {
+      await page.goto(`./#pas/path/${id}`);
+      await expect(
+        page.locator(".session-intro .primary"),
+        `${id} on ${width} × ${height}`,
+      ).toBeInViewport({ ratio: 0.99 });
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+    }
   }
 });
 
@@ -251,7 +289,7 @@ test("By-ear practice shows results directly, keeps real scoring and earns its o
   ).toContainText("without pitch display");
 });
 
-test("one start runs five real captures, saves each, shares path credit and replays singing only", async ({
+test("one start runs five real captures, saves each, shares path credit and replays voice and reference separately", async ({
   page,
   context,
 }) => {
@@ -281,7 +319,10 @@ test("one start runs five real captures, saves each, shares path credit and repl
   await expect(page.locator("[data-phase=singing]")).toBeVisible({
     timeout: 8000,
   });
-  await page.waitForTimeout(900);
+  await expect(
+    page.getByRole("progressbar", { name: "Time on target" }),
+  ).toHaveAttribute("aria-valuenow", "100", { timeout: 3000 });
+  await expect(page.getByText("1 second matched!")).toBeVisible();
   await page.screenshot({
     path: `${screens}/07-syng-en-tone.png`,
     animations: "disabled",
@@ -301,21 +342,26 @@ test("one start runs five real captures, saves each, shares path credit and repl
       { timeout: 8000 },
     )
     .toBe(1);
-  await expect(page.getByRole("heading", { name: "Nicely sung." })).toBeVisible(
-    { timeout: 55000 },
-  );
+  await expect(
+    page.getByRole("heading", { name: "You found it!" }),
+  ).toBeVisible({ timeout: 55000 });
   const history = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("klang.history.v1")!),
   );
+  await expect(page.locator(".path-gains")).toContainText("Chapter 2 unlocked");
+  await expect(page.locator(".path-gains")).toContainText("gold");
   expect(history).toHaveLength(5);
   expect(new Set(history.map((a: any) => a.notes)).size).toBe(5);
   for (const a of history) {
     expect(a.metrics.score).toBeGreaterThanOrEqual(95);
     expect(a.metrics.coverage).toBeGreaterThanOrEqual(0.95);
     expect(a.practice.curriculum.source).toBe("free");
+    expect(a.evidence.take.notes[0].matchedSeconds).toBeGreaterThanOrEqual(
+      2.85,
+    );
   }
   expect(await page.evaluate(() => (window as any).micCalls)).toBe(1);
-  expect(await page.evaluate(() => (window as any).stops)).toBe(1);
+  expect(await page.evaluate(() => (window as any).stoppedTracks)).toBe(1);
   await page.screenshot({
     path: `${screens}/08-resultat.png`,
     animations: "disabled",
@@ -334,7 +380,28 @@ test("one start runs five real captures, saves each, shares path credit and repl
   await expect
     .poll(() => page.evaluate(() => (window as any).replayed?.buffer?.duration))
     .toBe(3);
-  await page.goto("./#sti");
+  await page
+    .getByRole("button", { name: "Hear reference 1", exact: true })
+    .click();
+  await expect(
+    page
+      .locator(".session-results > div")
+      .first()
+      .getByRole("button", { name: "Stop playback" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Hear attempt 1", exact: true }),
+  ).toBeEnabled();
+  await page.getByRole("button", { name: "Stop playback" }).click();
+  await page.getByRole("button", { name: "Next · Intervals 1" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Intervals · level 1" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Exit session" }).click();
+  await expect(page.locator("#trin-interval-1 .trail-node")).toHaveAttribute(
+    "aria-current",
+    "step",
+  );
   await expect(
     page.getByRole("button", {
       name: /Match pitch · level 1, gold medal/,
@@ -458,7 +525,7 @@ test("continuous session uses capture-route Bluetooth output delay and separate 
   await expect(
     page.getByRole("button", { name: "Resume session", exact: true }),
   ).toBeVisible();
-  expect(await page.evaluate(() => (window as any).stops)).toBe(1);
+  expect(await page.evaluate(() => (window as any).stoppedTracks)).toBe(1);
 });
 
 test("daily credit opens the next chapter and the same plan resumes offline", async ({
@@ -468,18 +535,15 @@ test("daily credit opens the next chapter and the same plan resumes offline", as
   test.setTimeout(40000);
   await sessionMic(page, "match-1");
   await page.goto("./");
-  const history = passedThrough(0, 80).filter(
-    (a) => a.practice!.curriculum!.step !== "match-1",
-  );
-  history.push(
-    fixtureAttempt("match-1", "C4", 80),
-    fixtureAttempt("match-1", "D4", 80),
-  );
+  const history = [fixtureAttempt("match-1", "C4", 15)];
   await page.evaluate(
     (h) => localStorage.setItem("klang.history.v1", JSON.stringify(h)),
     history,
   );
   await page.reload();
+  await expect(
+    page.locator("#trin-interval-1 .trail-node"),
+  ).toHaveAccessibleName(/locked/);
   await page
     .getByRole("button", { name: "Daily practice", exact: true })
     .click();

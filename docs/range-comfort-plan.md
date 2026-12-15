@@ -36,10 +36,11 @@ forklaring om appens grænse, ikke en påstand om brugerens stemme.
   teknisk minimum. Hvis ingen hel tone ligger mellem grænserne, beholdes det
   gamle område, og brugeren kan måle igen.
 - Daily, path, frie øvelser og gamle direkte links respekterer træningsområdet.
-  For brede øvelser venter; de syv nye spil kræver fortsat syv halvtoners plads.
+  For brede øvelser venter; de tre aktive specialspil kræver fortsat syv halvtoners plads.
   Kun påkrævede trin, der passer til området, tæller i kapitelporten. Der uddeles
   ingen medalje for udeladte trin. I meget smalle områder kan færre forskellige
-  toneforløb være mulige; kravene til forskellige forsøg for medaljer er uændrede.
+  toneforløb være mulige. Ved enkelttoner kan gentagelser tælle, når alle
+  tilgængelige toner er ramt. Se [medaljereglerne](playability-review.md).
 - Optjente medaljer og tidligere oplåsninger bevares. For brede øvelser venter
   stadig. Ny medaljeevidens og aktuelle målinger holdes adskilt pr. træningsområde;
   forsøg fra forskellige områder kan ikke samles for at opfylde et medaljekrav.

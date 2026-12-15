@@ -42,7 +42,7 @@ test("exercise menu, dedicated lesson and persistent register at mobile sizes", 
   ).toHaveCount(0);
   await page.goto("./#demo");
   await expect(
-    page.getByRole("heading", { name: "Your pitch story.", exact: true }),
+    page.getByRole("heading", { name: "Your first note", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Start demo", exact: true }),
@@ -312,7 +312,7 @@ test("offline reload works on a lesson route and returns to menu", async ({
   ).toHaveCount(6);
   await expect(
     page.locator(".trail-node [data-art-source=imagegen]"),
-  ).toHaveCount(33);
+  ).toHaveCount(30);
   const trailAssets = await page.evaluate(async () => {
     const urls = new Set(
       Array.from(

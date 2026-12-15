@@ -29,15 +29,17 @@ All illustrated path artwork comes from Imagegen:
 
 ## Screens
 
-**Today:** one clear action for approximately ten minutes of adaptive practice. The illustration introduces the world, then makes room for today's focus and the next step. Piano support is optional and requires headphones.
+**Home and path.** The illustrated card offers one specific lesson. The first card explains that one second in a single turn is enough to open the next chapter. If several attempts are silent or consistently outside the training range, offer the relevant check. Daily practice is a smaller card with its own setup page.
 
-**Path:** eighteen existing skill steps grouped into three visual chapters: First notes, Notes in motion, Your own melody. The chapters add structure without resetting the curriculum or changing unlock requirements. A skill returns at increasing difficulty, with three halo segments recording completed sequences. Details open in an accessible panel.
+The six chapters contain 4, 6, 4, 6, 4 and 6 steps. Each landscape follows the chapter’s real contents. A ring shows progress towards the next medal, a badge shows an earned medal and the chapter header shows the required count. Locked steps explain their prerequisites. Headphone-only extras can always be skipped. See [the playability review](docs/playability-review.md).
 
-**Exercises:** every exercise remains freely available. The generated skill illustrations match the path; level labels explain differences within a family. Each practice session contains five varied sequences.
+**Lesson introduction.** Explain the objective before opening the microphone. The first Match pitch has a three-step guide, a link to the range test and an optional unscored warm-up on the actual upcoming notes. Later visits show progress towards the next medal. Include the support-sound selector only when the session uses it.
 
-**Practice:** one continuous listen → prepare → sing sequence. The large lane is the main focus. Monitoring, Bluetooth sync and no-visual practice remain available.
+**Practice.** Listen, count down, sing and rest on a single audio timeline. The starter shows a tolerance band and a meter for one second on pitch. A completed goal stays visible through the remaining turns. Use a short glow and sparkles while the singer is on target, and a quiet completion or miss signal between notes. By ear keeps rhythm visible and withholds pitch and results during singing.
 
-**Results:** scores, relevant measurements and temporary local playback. Self-assessment can precede objective results. Progress is kept separate when the measurement context differs.
+Missing Notes marks each gap in the original phrase and counts down to it. Hold Your Ground uses a balance beam. Harmony Builder places the singer’s third between a root and a fifth. These two games use live guidance at level 1 and hide pitch in later levels.
+
+**Results and history.** Lead with the first real success, earned medals and the next available step. Show the best matched time, best score and average separately. Silence points to the microphone check. Offer separate, temporary playback of the reference and the singer. The active history metric stays visible beside the date on compact screens. A gap represents an unavailable measurement, and zero represents a measured zero.
 
 ## Verification
 

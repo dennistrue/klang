@@ -5,6 +5,9 @@ import {
   stepById,
   historicalStepById,
   stepRound,
+  pathProgress,
+  medalRule,
+  stepRequirement,
   stepExercise,
   stepUnlocked,
   chapterUnlocked,
@@ -16,41 +19,126 @@ import {
   lessonProtocol,
   LEGACY_STEPS,
 } from "./curriculum";
-import { variedHistoryKey, isPracticeContext } from "./practice";
+import { variedHistoryKey, isPracticeContext, sequenceName } from "./practice";
+import { makeStepPlan } from "./plans";
+import { midiToHz } from "./exercises";
+import { makeEvidence, validEvidence } from "./evidence";
 import { attempt, range, passedThrough, seeded } from "./learning.test-helper";
 
 describe("shared path progression", () => {
-  it("opens a whole chapter, requiring bronze only on its required nodes", () => {
-    for (const s of SKILL_STEPS)
-      expect(stepUnlocked(s, [], range)).toBe(s.chapter === 0);
+  it("opens the next chapter on one first bronze, with or without support", () => {
+    const initial = pathProgress([], range);
+    for (const x of initial.steps) expect(x.open).toBe(x.step.chapter === 0);
     expect(currentStep([], range).id).toBe("match-1");
-    let history = passedThrough(0).filter(
-      (a) => a.practice!.curriculum!.step !== "attack-1",
-    );
-    expect(chapterProgress(0, history, range)).toMatchObject({
-      completed: 2,
-      required: 3,
-    });
-    expect(chapterUnlocked(1, history, range)).toBe(false);
-    history = [
-      ...history,
-      ...["C4", "D4", "E4"].map((n) => attempt("attack-1", n, 80)),
-    ];
-    expect(chapterUnlocked(1, history, range)).toBe(true);
+    expect(initial.chapters.map((c) => c.required)).toEqual([1, 1, 2, 2, 2, 2]);
+    for (const id of ["match-1", "support-1"]) {
+      const history = [attempt(id, "C4", 65)];
+      expect(chapterProgress(0, history, range)).toMatchObject({
+        completed: 1,
+        required: 1,
+        passed: true,
+      });
+      const path = pathProgress(history, range);
+      expect(path.chapters[1].nodes.every((n) => n.open)).toBe(true);
+      expect(path.focus?.step.id).toBe("interval-1");
+      expect(chapterUnlocked(2, history, range)).toBe(false);
+    }
+    const closed = pathProgress([attempt("match-1", "C4", 49)], range);
+    expect(closed.chapters[1].open).toBe(false);
+  });
+  it("offers a choice of core steps and no compulsory headphone steps", () => {
+    const history = passedThrough(0);
+    for (const n of ["C4", "E4", "F4"]) history.push(attempt("support-2", n));
     expect(chapterUnlocked(2, history, range)).toBe(false);
-    for (const s of SKILL_STEPS.filter((s) => s.chapter === 1))
-      expect(stepUnlocked(s, history, range)).toBe(true);
-    expect(
-      CHAPTERS.every((c) => chapterUnlocked(c.id, passedThrough(5), range)),
-    ).toBe(true);
+    history.push(
+      attempt("interval-1", "C4 → D4", 55),
+      attempt("interval-1", "E4 → F4", 55),
+    );
+    expect(chapterUnlocked(2, history, range)).toBe(true);
+    history.push(attempt("hold-2", "D4", 65), attempt("hold-2", "F4", 65));
+    expect(chapterUnlocked(3, history, range)).toBe(false);
+    history.push(
+      attempt("interval-2", "C4 → G4", 65),
+      attempt("interval-2", "G4 → C4", 65),
+    );
+    expect(chapterUnlocked(3, history, range)).toBe(true);
+    const complete = pathProgress(passedThrough(5), range);
+    expect(complete.complete).toBe(true);
+    expect(complete.focus).toBeUndefined();
+    expect(complete.chapters.every((c) => c.open)).toBe(true);
+  });
+  it("lets a singer follow the suggested path without headphones at every training range width", () => {
+    const random = seeded(9939);
+    for (let width = 0; width <= 48; width++) {
+      // Alternate the bottom and top edges, including a one-note range.
+      const low = width % 2 ? 84 - width : 36;
+      const voice = { low, high: low + width };
+      const h: ReturnType<typeof attempt>[] = [];
+      for (let i = 0; i < SKILL_STEPS.length; i++) {
+        const path = pathProgress(h, voice);
+        if (path.complete) break;
+        expect(path.focus?.open).toBe(true);
+        const s = path.focus!.step;
+        expect(s.optional).toBeFalsy();
+        expect(s.aids.piano).toBe("none");
+        const plan = makeStepPlan(s, voice, h, "path", random);
+        for (const [idx, t] of plan.tasks.entries()) {
+          const a = attempt(s.id, sequenceName(t.targets));
+          a.practice!.range = voice;
+          a.practice!.curriculum!.session = plan.id;
+          a.practice!.curriculum!.task = t.id;
+          if (t.game) a.game!.signature = t.game.signature;
+          // Fill only the requested vocal windows, including Missing Notes.
+          const frames = t.targets.flatMap((n) =>
+            Array.from({ length: Math.round(n.duration * 20) }, (_, j) => ({
+              time: n.start + j * 0.05 + 0.025,
+              hz: midiToHz(n.midi),
+            })),
+          );
+          a.evidence = makeEvidence(stepExercise(s), t.targets, frames, {
+            monitorLevel: 0,
+            presentation: s.aids.visual,
+            reference: "session",
+            challenge: t.game,
+          });
+          expect(validEvidence(a.evidence)).toBe(true);
+          a.metrics = a.evidence.take.metrics;
+          expect(a.metrics.score).toBe(100);
+          h.push(a);
+          if (idx === 0 && medalRule(s).required > 1)
+            expect(skillProgress(s, h, voice).passed).toBe(false);
+        }
+        expect(
+          skillProgress(s, h, voice).medal,
+          `${width} semitones, ${s.id}`,
+        ).toBe("gold");
+      }
+      expect(pathProgress(h, voice).complete).toBe(true);
+    }
+  }, 30000);
+  it("requires every available pitch when repeated single-note turns count", () => {
+    const s = stepById("match-3")!;
+    const compact = { low: 60, high: 61 };
+    const h = Array.from({ length: 5 }, () => attempt(s.id, "C4", 100));
+    h.forEach((a) => (a.practice!.range = compact));
+    expect(stepRequirement(s, "bronze", compact)).toContain(
+      "every available note",
+    );
+    expect(skillProgress(s, h, compact).passed).toBe(false);
+    h[4].notes = "C♯4";
+    expect(skillProgress(s, h, compact).medal).toBe("gold");
+    h[4].practice!.curriculum!.task = h[3].practice!.curriculum!.task;
+    expect(skillProgress(s, h, compact).medal).toBe("none");
   });
   it("distinguishes aids from skill and applies Self Check to multiple shapes", () => {
-    expect(SKILL_STEPS).toHaveLength(33);
+    expect(SKILL_STEPS).toHaveLength(30);
     expect(CHAPTERS).toHaveLength(6);
-    expect(SKILL_STEPS.filter((s) => !s.optional)).toHaveLength(20);
-    expect(SKILL_STEPS.filter((s) => !s.format).map((s) => s.id)).toEqual(
-      LEGACY_STEPS.map((s) => s.id),
-    );
+    expect(SKILL_STEPS.filter((s) => !s.optional)).toHaveLength(17);
+    expect(
+      SKILL_STEPS.filter((s) => !s.format)
+        .map((s) => s.id)
+        .sort(),
+    ).toEqual(LEGACY_STEPS.map((s) => s.id).sort());
     expect(stepById("support-1")!.family).toBe("match");
     expect(stepById("support-2")!.family).toBe("interval");
     const checks = SKILL_STEPS.filter((s) => s.aids.selfCheck);
@@ -64,10 +152,10 @@ describe("shared path progression", () => {
         selfCheck: true,
       });
   });
-  it("awards exactly bronze 3×80, silver 4×90, gold 5×95 with permanent achievements", () => {
-    const s = stepById("match-1")!;
+  it("awards level 3 bronze 3×75, silver 4×90, gold 5×95 with permanent achievements", () => {
+    const s = stepById("match-3")!;
     for (const [score, count, medal] of [
-      [80, 3, "bronze"],
+      [75, 3, "bronze"],
       [90, 4, "silver"],
       [95, 5, "gold"],
     ] as const) {
@@ -92,7 +180,7 @@ describe("shared path progression", () => {
     }
   });
   it("replaces a repeated sequence with its latest result and deduplicates task credit", () => {
-    const s = stepById("match-1")!;
+    const s = stepById("match-3")!;
     expect(
       skillProgress(
         s,
@@ -106,7 +194,7 @@ describe("shared path progression", () => {
       attempt(s.id, "C4", 0),
     ];
     expect(skillProgress(s, h, range).completed).toBe(1);
-    const a = attempt();
+    const a = attempt(s.id);
     const forged = structuredClone(a);
     forged.id = "other";
     forged.notes = "D4";
@@ -114,12 +202,12 @@ describe("shared path progression", () => {
   });
   it("requires recent-window evidence, not three successes spread over failed attempts", () => {
     const h = [
-      attempt("match-1", "C4"),
-      ...Array.from({ length: 4 }, (_, i) => attempt("match-1", String(i), 0)),
-      attempt("match-1", "D4"),
-      attempt("match-1", "E4"),
+      attempt("match-3", "C4"),
+      ...Array.from({ length: 4 }, (_, i) => attempt("match-3", String(i), 0)),
+      attempt("match-3", "D4"),
+      attempt("match-3", "E4"),
     ];
-    expect(skillProgress(stepById("match-1")!, h, range).passed).toBe(false);
+    expect(skillProgress(stepById("match-3")!, h, range).passed).toBe(false);
   });
   it("migrates only equivalent legacy evidence to bronze, retaining old unlocked lessons", () => {
     const s = stepById("support-3")!;
@@ -203,13 +291,13 @@ describe("shared path progression", () => {
       qualifiesForStep(stepById("hold-1")!, { ...m, accuracyCents: 100 }),
     ).toBe(false);
     expect(
-      qualifiesForStep(stepById("hold-3")!, { ...m, stabilityCents: 16 }),
+      qualifiesForStep(stepById("hold-3")!, { ...m, stabilityCents: 19 }),
     ).toBe(false);
     expect(
       qualifiesForStep(stepById("attack-1")!, { ...m, onsetCents: 80 }),
     ).toBe(false);
     expect(
-      qualifiesForStep(stepById("match-1")!, { ...m, coverage: 0.89 }),
+      qualifiesForStep(stepById("match-1")!, { ...m, coverage: 0.59 }),
     ).toBe(false);
     expect(
       qualifiesForStep(
@@ -248,4 +336,20 @@ describe("shared path progression", () => {
     bad.curriculum!.aids!.selfCheck = "yes" as unknown as boolean;
     expect(isPracticeContext(bad)).toBe(false);
   });
+});
+
+it("retains chapter credit when a previously passed exercise no longer fits the range", () => {
+  const h = passedThrough(2).filter(
+    (a) => a.practice?.curriculum?.step !== "hold-2",
+  );
+  const path = pathProgress(h, { low: 60, high: 63 });
+  expect(
+    path.chapters[2].nodes.find((n) => n.step.id === "interval-2"),
+  ).toMatchObject({
+    fits: false,
+    open: false,
+    progress: { passed: true },
+  });
+  expect(path.chapters[2].passed).toBe(true);
+  expect(path.chapters[3].open).toBe(true);
 });

@@ -132,7 +132,7 @@ EXERCISES.push(
     seconds,
     accompanied: true,
     pattern: source,
-    level: "With piano support",
+    level: "With support",
     description:
       source === "hold"
         ? "Settle into one note with support."
@@ -186,7 +186,10 @@ export function makeTargets(exercise: Exercise, range: VoiceRange): Target[] {
 export const durationOf = (targets: Target[]) =>
   targets.at(-1)!.start + targets.at(-1)!.duration;
 export const targetAt = (targets: Target[], time: number) =>
-  targets.find((t) => time >= t.start && time < t.start + t.duration);
+  // Subtracting a scheduled start can leave an onset a few ulps early.
+  targets.find(
+    (t) => time + 1e-8 >= t.start && time < t.start + t.duration - 1e-8,
+  );
 
 export function exerciseFitsRange(
   exercise: Exercise,

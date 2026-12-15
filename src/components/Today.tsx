@@ -1,4 +1,3 @@
-import { BrandMark } from "./Brand";
 import { ArrowRight, Clock3 } from "./Icons";
 import { completedTasks, planSeconds, PRACTICE_MINUTES } from "../core/plans";
 import type { PracticeMinutes, SessionPlan } from "../core/plans";
@@ -126,7 +125,7 @@ export function DailyPracticeCard({
       aria-label="Daily practice"
       onClick={onOpen}
     >
-      <BrandMark size={48} />
+      <Clock3 size={25} />
       <span>
         <strong>Daily practice</strong>
         <small>
@@ -134,7 +133,7 @@ export function DailyPracticeCard({
             ? "A new mix, whenever you’re ready."
             : completed.size
               ? "Continue your saved session."
-              : "A personal mix from your path."}
+              : "Choose a mix of 5–20 minutes."}
         </small>
       </span>
       <ArrowRight size={20} />

@@ -1,24 +1,21 @@
 import type { SupportSound } from "./audioSettings";
 import {
-  CHAPTERS,
-  chapterUnlocked,
+  pathProgress,
+  medalRule,
   CURRICULUM_VERSION,
   comparableAttempt,
-  SKILL_STEPS,
-  skillProgress,
   stepById,
   retiredStep,
   stepExercise,
   stepRound,
   stepRange,
-  stepUnlocked,
   stepFitsRange,
 } from "./curriculum";
 import type { SkillStep } from "./curriculum";
 import type { Target, VoiceRange } from "./exercises";
 import type { Attempt } from "./storage";
 import { sequenceName } from "./practice";
-import { sessionTimeline, SESSION_LEAD } from "./session";
+import { sessionTimeline } from "./session";
 import { makeGameRound, validGameTrial } from "./games";
 import type { GameChallenge } from "./games";
 
@@ -98,6 +95,7 @@ export type SessionPlan = {
   minutes?: PracticeMinutes;
   headphones?: boolean;
   curriculumVersion?: number;
+  focusStep?: string;
 };
 export const localDay = (date = new Date()) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -126,19 +124,7 @@ export const planCues = (
       : {}),
   }));
 export const planSeconds = (tasks: SessionTask[]) =>
-  (sessionTimeline(planCues(tasks)).at(-1)?.next || 0) +
-  tasks.reduce(
-    (n, t, i) =>
-      n +
-      (t.game?.format === "detective"
-        ? // A full second reference/capture, an estimated 14s listening/judgment,
-          // and a new batch lead-in in place of the ordinary inter-round rest.
-          sessionTimeline(planCues([t]))[0].next +
-          14 +
-          (i < tasks.length - 1 ? SESSION_LEAD - Math.min(t.restAfter, 3) : 0)
-        : 0),
-    0,
-  );
+  sessionTimeline(planCues(tasks)).at(-1)?.next || 0;
 export function completedTasks(plan: SessionPlan, history: Attempt[]) {
   const taskIds = new Set(plan.tasks.map((t) => t.id));
   return new Set(
@@ -234,19 +220,19 @@ export function makeDailyPlan(
   day = localDay(),
   minutes: PracticeMinutes = 10,
 ) {
-  const plan = { ...newPlan("daily", range, day), minutes, headphones };
+  const path = pathProgress(history, range);
+  const plan = {
+    ...newPlan("daily", range, day),
+    minutes,
+    headphones,
+    focusStep: path.focus?.step.id ?? "complete",
+  };
   const budget = minutes * 60;
-  const eligible = SKILL_STEPS.filter(
-    (s) =>
-      (headphones || s.aids.piano === "none") &&
-      stepUnlocked(s, history, range),
-  );
-  const progress = new Map(
-    eligible.map((s) => [s.id, skillProgress(s, history, range)]),
-  );
-  const latestChapter = CHAPTERS.filter((c) =>
-    chapterUnlocked(c.id, history, range),
-  ).at(-1)!.id;
+  const eligible = path.steps
+    .filter((x) => x.open && (headphones || x.step.aids.piano === "none"))
+    .map((x) => x.step);
+  const progress = new Map(path.steps.map((x) => [x.step.id, x.progress]));
+  const latestChapter = path.focus?.step.chapter ?? path.chapters.at(-1)!.id;
   const unfinished = eligible.filter((s) => !progress.get(s.id)!.passed);
   const newest = unfinished.filter((s) => s.chapter === latestChapter);
   const pools: Record<PracticePurpose, SkillStep[]> = {
@@ -264,7 +250,7 @@ export function makeDailyPlan(
   const spent = { new: 0, improve: 0, review: 0 };
   const uses = new Map<string, number>();
   const now = Date.parse(`${day}T12:00:00`);
-  const strength = (s: SkillStep) => {
+  const weakness = (s: SkillStep) => {
     const recent = history
       .filter(
         (a) => comparableAttempt(s, a, range) && a.metrics.coverage >= 0.6,
@@ -279,9 +265,10 @@ export function makeDailyPlan(
         ? 95
         : progress.get(s.id)!.medal === "bronze"
           ? 90
-          : 80;
+          : medalRule(s).score;
     return Math.max(0, goal - mean) / goal;
   };
+  const strength = new Map(eligible.map((s) => [s.id, weakness(s)]));
   while (planSeconds(plan.tasks) < budget) {
     const purpose = [...purposes].sort(
       (a, b) =>
@@ -305,8 +292,8 @@ export function makeDailyPlan(
           purpose === "review"
             ? Math.min(3, age / interval)
             : purpose === "improve"
-              ? strength(s) * 3
-              : (s.optional ? 0 : 0.3) + strength(s);
+              ? strength.get(s.id)! * 3
+              : (s.optional ? 0 : 0.3) + strength.get(s.id)!;
         return {
           s,
           rank:
@@ -317,12 +304,13 @@ export function makeDailyPlan(
         };
       })
       .sort((a, b) => b.rank - a.rank);
-    // Include a comfortable supported warmup when available, without requiring it
-    // for the chapter gate. No-headphones plans never enter this branch.
-    const warmup =
-      !plan.tasks.length && headphones
-        ? pool.find((s) => s.aids.piano !== "none")
-        : undefined;
+    // The first experience should teach finding one note, never begin with
+    // an onset test. A later mix starts with a familiar action when available.
+    const warmup = !plan.tasks.length
+      ? (headphones && pool.find((s) => s.id === "support-1")) ||
+        pool.find((s) => s.id === "match-1") ||
+        pool.find((s) => s.id === path.focus?.step.id)
+      : undefined;
     const chosen = warmup || ranked[0].s;
     const before = plan.tasks.length,
       secondsBefore = planSeconds(plan.tasks);
@@ -438,15 +426,21 @@ export function dailyPlan(
       saved.tasks = saved.tasks.filter(
         (task: SessionTask) => !retiredStep(task?.step),
       );
+    const path = pathProgress(history, range);
+    const open = new Set(
+      path.steps.filter((x) => x.open).map((x) => x.step.id),
+    );
     if (
       !fresh &&
       validPlan(saved, range, day) &&
       saved.minutes === minutes &&
       saved.headphones === headphones &&
       saved.curriculumVersion === CURRICULUM_VERSION &&
-      saved.tasks.every((t) =>
-        stepUnlocked(stepById(t.step)!, history, range),
-      ) &&
+      saved.tasks.every((t) => open.has(t.step)) &&
+      // Refresh an unstarted mix when path practice has opened new material.
+      // Keep started sessions stable even if a medal changes the next step.
+      (saved.focusStep === (path.focus?.step.id ?? "complete") ||
+        history.some((a) => a.practice?.curriculum?.session === saved.id)) &&
       (headphones ||
         saved.tasks.every((t) => !stepExercise(stepById(t.step)!).accompanied))
     )
@@ -460,6 +454,7 @@ export function dailyPlan(
       !fresh &&
       validPlan(previous, range, day) &&
       previous.version === 3 &&
+      previous.tasks.every((t) => open.has(t.step)) &&
       previous.curriculumVersion === 2 &&
       previous.minutes === minutes &&
       previous.headphones === headphones &&
@@ -483,6 +478,7 @@ export function dailyPlan(
       minutes === 10 &&
       validPlan(old, range, day) &&
       old.version < PLAN_VERSION &&
+      old.tasks.every((t) => open.has(t.step)) &&
       completedTasks(old, history).size > 0 &&
       completedTasks(old, history).size < old.tasks.length &&
       (headphones ||

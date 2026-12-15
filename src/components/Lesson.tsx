@@ -171,7 +171,7 @@ export function Lesson({
             </span>
             <span>
               {session
-                ? `${session.completed} of ${total} godkendt`
+                ? `${session.completed} of ${total} passed`
                 : `Sequence ${roundIndex + 1} of ${total}`}
             </span>
           </div>
@@ -281,6 +281,13 @@ export function Lesson({
                       : screen === "ready"
                         ? -3
                         : time
+                  }
+                  phase={
+                    screen === "listen"
+                      ? "reference"
+                      : screen === "singing"
+                        ? "singing"
+                        : "prepare"
                   }
                   inputDelayMs={practice.sync.inputMs}
                 />

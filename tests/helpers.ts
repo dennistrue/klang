@@ -52,3 +52,77 @@ export async function fixedRoundOrder(page: Page) {
     localStorage.setItem("klang.practice-mode.v1", "fixed");
   });
 }
+
+/** Use a controlled source for sample-exact measurements. Chromium's bridge
+ * between two real-time contexts can insert silent PCM blocks as their clocks
+ * drift. Keep the oscillator on the capture clock in these tests. Only our
+ * synthetic stream is substituted, before downmixing, monitoring, the real
+ * worklet, detection and scoring. The ordinary synthesizeMic tests above
+ * exercise the native MediaStream bridge separately. */
+export type ClockMic = {
+  testVoice?: {
+    context: AudioContext;
+    oscillator: OscillatorNode;
+    gain: GainNode;
+  };
+  micCalls: number;
+  stoppedTracks: number;
+};
+export async function sampleClockMic(
+  page: Page,
+  { hz = 900, level = 0.18, rightOnly = false } = {},
+) {
+  await page.addInitScript(
+    ({ hz, level, rightOnly }) => {
+      const state = window as unknown as ClockMic;
+      state.micCalls = 0;
+      state.stoppedTracks = 0;
+      const inputs = new WeakMap<
+        MediaStream,
+        (ctx: AudioContext) => AudioNode
+      >();
+      const native = AudioContext.prototype.createMediaStreamSource;
+      AudioContext.prototype.createMediaStreamSource = function (stream) {
+        const input = inputs.get(stream);
+        return input
+          ? (input(this) as MediaStreamAudioSourceNode)
+          : native.call(this, stream);
+      };
+      Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+        configurable: true,
+        value: async () => {
+          state.micCalls++;
+          const handle = new AudioContext();
+          const { stream } = handle.createMediaStreamDestination();
+          let voice: ClockMic["testVoice"];
+          inputs.set(stream, (context) => {
+            const oscillator = context.createOscillator(),
+              gain = context.createGain();
+            voice = state.testVoice = { context, oscillator, gain };
+            oscillator.frequency.value = hz;
+            gain.gain.value = level;
+            oscillator.connect(gain);
+            oscillator.start();
+            if (!rightOnly) return gain;
+            const stereo = context.createChannelMerger(2);
+            gain.connect(stereo, 0, 1);
+            return stereo;
+          });
+          const [track] = stream.getTracks();
+          Object.defineProperty(track, "label", { value: "Testmikrofon" });
+          const stop = track.stop.bind(track);
+          track.stop = () => {
+            state.stoppedTracks++;
+            stop();
+            voice?.oscillator.stop();
+            if (state.testVoice === voice) state.testVoice = undefined;
+            inputs.delete(stream);
+            void handle.close();
+          };
+          return stream;
+        },
+      });
+    },
+    { hz, level, rightOnly },
+  );
+}
