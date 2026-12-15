@@ -73,16 +73,25 @@ test("one real match and four misses still open Chapter 2, persist offline, and 
     JSON.parse(localStorage.getItem("klang.history.v1")!),
   );
   expect(saved).toHaveLength(5);
-  await expect(page.locator(".session-score strong").last()).toHaveText(
-    String(saved[0].metrics.score),
+  const timeGoal = page.getByRole("progressbar", {
+    name: "Best time on target",
+  });
+  await expect(timeGoal).toHaveAttribute("aria-valuenow", "100");
+  await expect(page.locator(".first-goal")).toContainText("Goal · 1s");
+  await expect(page.locator(".first-goal strong")).toHaveText(
+    Number(saved[0].evidence.take.notes[0].matchedSeconds.toFixed(2)) + "s",
   );
-  await expect(page.locator(".session-score")).toContainText(
-    "best score / 100",
+  await expect(page.locator(".turn-time [aria-label=Passed]")).toHaveCount(1);
+  await expect(page.locator(".review-scores")).toContainText(
+    `Best ${saved[0].metrics.score}/100`,
+  );
+  await expect(page.locator(".turn-score")).toHaveText(
+    saved.map((a: any) => String(a.metrics.score)),
   );
   const mean = Math.round(
     saved.reduce((n: number, a: any) => n + a.metrics.score, 0) / saved.length,
   );
-  await expect(page.locator(".review-heading")).toContainText(
+  await expect(page.locator(".review-scores")).toContainText(
     `Average ${mean}/100`,
   );
   expect(saved[0].metrics.score).toBeLessThan(80);

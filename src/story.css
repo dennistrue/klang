@@ -1436,14 +1436,47 @@
   color: var(--voice);
   font-weight: 650;
 }
-.review-heading > div {
-  flex: 1;
+.first-goal {
+  width: 100%;
+  margin: 8px 0 12px;
 }
-.review-heading small {
-  display: block;
-  margin-top: 3px;
+.first-goal > div:first-child {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px 10px;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 13px;
+}
+.first-goal strong {
+  font:
+    635 clamp(30px, 9vw, 40px)/1.1 "Fraunces Story",
+    Georgia,
+    serif;
+  letter-spacing: -0.035em;
+  color: var(--text-primary);
+}
+.first-goal > div:first-child span:last-child {
+  margin-left: auto;
+  font-weight: 650;
+}
+.first-goal .match-goal {
+  width: 100%;
+  margin: 12px 0 0;
+}
+.session-summary .review-scores {
+  margin: -5px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.session-results .turn-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.session-results .turn-time:has(svg) {
+  color: var(--voice);
+  font-weight: 650;
 }
 .result-tip a {
   display: inline-block;

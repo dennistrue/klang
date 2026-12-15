@@ -8,6 +8,7 @@ import {
   stepById,
 } from "../core/curriculum";
 import type { SessionPlan } from "../core/plans";
+import { MATCH_SECONDS } from "../core/pitchGoal";
 import {
   durationLabel,
   timeOnTarget,
@@ -57,6 +58,31 @@ export function TurnResult({
       </span>
       <strong>{title}</strong>
       <p>{detail}</p>
+    </div>
+  );
+}
+
+function FirstGoal({ seconds }: { seconds: number }) {
+  const value = Math.min(1, seconds / MATCH_SECONDS);
+  const label = durationLabel(seconds);
+  return (
+    <div className="first-goal">
+      <div>
+        <strong>{label}</strong>
+        <span>best time on target</span>
+        <span>Goal · {durationLabel(MATCH_SECONDS)}</span>
+      </div>
+      <div
+        className="match-goal"
+        role="progressbar"
+        aria-label="Best time on target"
+        aria-valuenow={Math.round(value * 100)}
+        aria-valuetext={`${label} on target. Goal ${durationLabel(MATCH_SECONDS)}.`}
+      >
+        <span>
+          <i style={{ width: value * 100 + "%" }} />
+        </span>
+      </div>
     </div>
   );
 }
@@ -132,10 +158,11 @@ export function SessionSummary({
   const hits = results.filter((a) =>
     qualifyingAttempt(stepById(a.practice!.curriculum!.step)!, a),
   ).length;
-  const timed = first && results.some((a) => timeOnTarget(a) !== undefined);
+  const noPitch = results.every((a) => a.metrics.coverage === 0);
+  const timed =
+    first && !noPitch && results.some((a) => timeOnTarget(a) !== undefined);
   const best = Math.max(0, ...results.map((a) => timeOnTarget(a) ?? 0));
   const topScore = Math.max(0, ...results.map((a) => a.metrics.score));
-  const noPitch = results.every((a) => a.metrics.coverage === 0);
   const bestAttempt = [...results]
     .filter((a) => a.metrics.coverage > 0)
     .sort(
@@ -172,28 +199,30 @@ export function SessionSummary({
                 ? "Path complete!"
                 : first && hits
                   ? "You found it!"
-                  : hits
-                    ? "Nicely sung."
-                    : "Practice complete"}
+                  : timed && best >= MATCH_SECONDS / 2
+                    ? "Almost there!"
+                    : hits
+                      ? "Nicely sung."
+                      : "Practice complete"}
           </h1>
         </div>
       </div>
-      <div className="session-score">
-        <div>
-          <strong>{timed && !noPitch ? durationLabel(best) : avg}</strong>
-          <span>
-            {timed && !noPitch ? "best time on target" : "average / 100"}
-          </span>
+      {timed ? (
+        <FirstGoal seconds={best} />
+      ) : (
+        <div className="session-score">
+          <div>
+            <strong>{avg}</strong>
+            <span>average / 100</span>
+          </div>
+          <div>
+            <strong>
+              {hits}/{results.length}
+            </strong>
+            <span>bronze-level turns</span>
+          </div>
         </div>
-        <div>
-          <strong>
-            {timed && !noPitch ? topScore : `${hits}/${results.length}`}
-          </strong>
-          <span>
-            {timed && !noPitch ? "best score / 100" : "bronze-level turns"}
-          </span>
-        </div>
-      </div>
+      )}
       {noPitch ? (
         <p className="result-tip">
           Try a clear “ah” with your phone 20–30 cm away.{" "}
@@ -205,10 +234,13 @@ export function SessionSummary({
         </p>
       ) : first && !hits ? (
         <p className="result-tip">
-          {best > 0
-            ? "You touched the note. Aim for 1 second in one turn."
-            : advice?.detail}{" "}
-          <a href="#registertest/path">Check your range</a>
+          {best > 0 ? (
+            "Stay on the note for 1 second in one turn. Small breaks are fine."
+          ) : (
+            <>
+              {advice?.detail} <a href="#registertest/path">Check your range</a>
+            </>
+          )}
         </p>
       ) : !daily && !hits && advice ? (
         <p className="result-tip">
@@ -261,10 +293,7 @@ export function SessionSummary({
         </button>
       )}
       <div className="review-heading">
-        <div>
-          <h2>Listen back</h2>
-          {timed && !noPitch && <small>Average {avg}/100</small>}
-        </div>
+        <h2>Listen back</h2>
         <span>
           <Music2 size={16} /> Reference
         </span>
@@ -272,6 +301,13 @@ export function SessionSummary({
           <Volume2 size={16} /> You
         </span>
       </div>
+      {timed && (
+        <p className="review-scores">
+          Scores cover the whole turn.
+          <br />
+          Best {topScore}/100 · Average {avg}/100
+        </p>
+      )}
       <div className="session-results">
         {results
           .slice(0, long && !expanded ? 5 : results.length)
@@ -280,6 +316,8 @@ export function SessionSummary({
             const task = a.practice!.curriculum!.task;
             const hit = qualifyingAttempt(s, a);
             const time = timeOnTarget(a);
+            const timeGoal = isFirstMatch(s) && time !== undefined;
+            const check = hit && <Check size={15} aria-label="Passed" />;
             return (
               <div key={a.id}>
                 <SkillIcon
@@ -294,8 +332,11 @@ export function SessionSummary({
                       : a.notes}
                   </strong>
                   {daily && <small>{a.notes}</small>}
-                  {isFirstMatch(s) && time !== undefined ? (
-                    <small>{durationLabel(time)} on target</small>
+                  {timeGoal ? (
+                    <small className="turn-time">
+                      {check}
+                      {durationLabel(time)} on target
+                    </small>
                   ) : (
                     !daily && (
                       <small>
@@ -308,7 +349,7 @@ export function SessionSummary({
                   {a.game && <GameMeasurements result={a.game} />}
                 </span>
                 <b className="turn-score">
-                  {hit && <Check size={15} aria-label="Passed" />}
+                  {!timeGoal && check}
                   {a.metrics.score}
                 </b>
                 {(["reference", "voice"] as const).map((kind) => {
