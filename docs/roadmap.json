@@ -173,7 +173,7 @@
       "title": "Gennemgå spillene, fjern uklare opgaver og gør første lektion opnåelig",
       "acceptance": "A real first pitch match opens Chapter 2. Maintain raw scores, remove blockers for narrow ranges, archive weak games without losing results and make the next action clear.",
       "specification": "playability-review.md",
-      "evidence": "30 active steps across 6 chapters, optional guided warm-up, one second on target in one turn for starter bronze, revised higher gates, no-input and out-of-range guidance, per-note feedback and on-target history. Transpose It retired."
+      "evidence": "30 active steps across 6 chapters, optional guided warm-up, one second on target in one turn for starter bronze, revised higher gates, no-input and out-of-range guidance, per-note feedback and on-target history. Transpose It retired. Daily practice tracks turns per round. History has larger touch controls, confirmation and keyboard navigation. Release 8d9fb85 passes 330 unit tests and 69 browser scenarios. A real update preserved all five earlier results byte for byte and unlocked Chapter 2 offline. See review/pitch-story-start-og-spil.pdf."
     },
     {
       "id": "Q04",
@@ -246,10 +246,10 @@
     }
   ],
   "release": {
-    "commit": "18e95433d182fb11c6d11f9cf239caa8c8111e2a",
-    "workflow": "https://github.com/dennistrue/klang/actions/runs/48767572530",
-    "unitTests": 282,
-    "browserTests": 55,
+    "commit": "8d9fb85d000bc0ef28fd216e1a478372c0c2b60f",
+    "workflow": "https://github.com/dennistrue/klang/actions/runs/49585283200",
+    "unitTests": 330,
+    "browserTests": 69,
     "publicVerified": true
   }
 }

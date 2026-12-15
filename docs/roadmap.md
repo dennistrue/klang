@@ -2,7 +2,7 @@
 
 Updated 15 December 2026. **24 complete · 7 planned.**
 
-[Spilgennemgang, første lektion og krav til medaljer](playability-review.md). Ældre beskrivelser af spil, der er arkiveret, dokumenterer den tidligere udgave.
+[30 mobilskærme i PDF](review/pitch-story-start-og-spil.pdf) · [Spilgennemgang, første lektion og krav til medaljer](playability-review.md). Ældre beskrivelser af spil, der er arkiveret, dokumenterer den tidligere udgave.
 
 Specifications: [learning-redesign.md](learning-redesign.md), [games-v1.md](games-v1.md) and [latest feedback](feedback-2026-12-09.md). Machine-readable status: [roadmap.json](roadmap.json). Codex maintains this list.
 
@@ -77,7 +77,7 @@ færdighedsvisningen og scoreformlerne er stadig åbne.
 
 ## Completed
 
-- [x] **F07** Gennemgå progression, spil og fejl. Første bronze kan nu opnås med ét sekund på tonen i ét forsøg. Stien har 30 trin i seks kapitler. Transpose It er arkiveret med bevaret historik. Opvarmning, nedtælling, hjælp ved fejl og grafen On target følger den nye første lektion.
+- [x] **F07** Gennemgå progression, spil og fejl. Første bronze kan nu opnås med ét sekund på tonen i ét forsøg. Stien har 30 trin i seks kapitler. Transpose It er arkiveret med bevaret historik. Opvarmning, nedtælling, hjælp ved fejl og grafen On target følger den nye første lektion. Daily practice viser gentagelser og fremgang i hver runde. Historik og eksport har fået større trykfelter.
 - [x] **I11** Tonebanen viser glimt ved træf, en kort markering mellem toner og et målfelt for begyndere. By ear skjuler stemme og træfsignaler. Animationerne respekterer reduceret bevægelse.
 
 - [x] **F06** Klaver eller sinustone kan vælges før øvelser med støtte og i Settings.
@@ -117,6 +117,10 @@ færdighedsvisningen og scoreformlerne er stadig åbne.
 - [x] **R05** Vurdér mulighederne i en iOS-app.
 
 ## Validation
+
+F07 og I11 er udgivet fra `8d9fb85`. Alle 330 enhedstests og 69 browserscenarier bestod i [GitHub Actions](https://github.com/dennistrue/klang/actions/runs/49585283200).
+I en separat testinstallation på GitHub Pages gav en syntetisk stemme fem forsøg i den tidligere version. Efter **Update app** var de gemte resultater byte for byte uændrede, og det bedste forsøg åbnede kapitel 2. Både historik og næste lektion virkede offline.
+Den nye version blev kontrolleret i både Chromium og WebKit fra den offentlige adresse. Begge gennemførte opvarmning, ét træf og fire forbiere, bronze, genafspilning og historik uden netforbindelse. De automatiske prøver bruger simuleret sang og mobilskærme. Der er ikke afprøvet fysisk iPhone- eller Bluetooth-udstyr i denne udgivelse.
 
 F06 er frigivet fra `18e9543`. 282 enhedstests og 55 browserscenarier bestod.
 Den offentlige version er kontrolleret for de 33 trin og gemt valg af sinustone

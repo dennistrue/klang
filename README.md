@@ -1,6 +1,6 @@
 # Pitch Story
 
-[Åbn Pitch Story](https://dennistrue.github.io/klang/) · [Første lektion, spil og medaljer](docs/playability-review.md) · [Opgaveliste](docs/roadmap.md) · [Design](DESIGN.md) · [Illustrationer](docs/pitch-story-artwork.md)
+[Åbn Pitch Story](https://dennistrue.github.io/klang/) · [Første lektion, spil og medaljer](docs/playability-review.md) · [30 mobilskærme (PDF)](docs/review/pitch-story-start-og-spil.pdf) · [Opgaveliste](docs/roadmap.md) · [Design](DESIGN.md) · [Illustrationer](docs/pitch-story-artwork.md)
 
 Pitch Story er en PWA med engelsk brugerflade til intonationstræning i sang. Den har 30 trin i seks kapitler. Vælg et åbent trin eller et automatisk pas på 5, 10, 15 eller 20 minutter. Ét tryk starter et sammenhængende lyt/syng-pas. Resultater og målinger bliver på enheden. Optagelser kan genafspilles lokalt efter passet og findes kun midlertidigt i hukommelsen. Der er ingen konto, backend eller analysetjeneste.
 
@@ -73,7 +73,9 @@ Faste øvelsesbanker findes kun til gamle direkte links. Nye pas randomiseres al
 
 **Daily practice** bruger samme trin, målinger og medaljer som stien. **No headphones** udelader samtidig støtte, Hold Your Ground og Harmony Builder. Et nyt begynderpas starter med en enkelt tone, med støtte hvis der er hovedtelefoner. Et pas tilstræber 40 % nye opgaver, 40 % forbedring af bronze og sølv og 20 % repetition. Tomme puljer omfordeles. Svaghed beregnes fra op til ti nyere sammenlignelige forsøg, hvoraf mindst tre skal have 60 % tonedækning. En ubrugt plan kan følge et nyt fokus. Påbegyndte planer genoptages med stabile opgave-ID'er og uden arkiverede spil.
 
-De 21 klassiske trin omfatter Match pitch, Hold steady, Start on pitch, Intervals, Melodies og varianter med støtte eller skjult tonehøjde. Ni trin bruger spillene Missing Notes, Hold Your Ground og Harmony Builder. Tidligere resultater fra Pitch Detective, Glide & Land, Pitch Memory og Transpose It kan åbnes fra Settings.
+**Your session mix** viser rækkefølge og antal forsøg pr. runde. Når samme øvelse kommer igen, står der eksempelvis **Round 2**. Genoptager du et afbrudt pas, kan du se, hvor mange forsøg du allerede har gennemført i hver runde.
+
+De 21 klassiske trin omfatter Match pitch, Hold steady, Start on pitch, Intervals, Melodies og varianter med støtte eller skjult tonehøjde. Ni trin bruger spillene Missing Notes, Hold Your Ground og Harmony Builder. Tidligere resultater fra Pitch Detective, Glide & Land, Pitch Memory og Transpose It kan åbnes fra **Settings → App & data → All saved results**. **Export history** gemmer målingerne i en JSON-fil.
 
 Første kapitel kræver bronze på ét valgfrit trin. Kapitel 2 kræver ét kernetrin og de senere kapitler to hver. Kravet begrænses af, hvad registeret tillader. Optjente medaljer bevares. Målinger fra forskellige registre lægges aldrig sammen for at opnå en medalje. Den fælles scoring er fortsat version 2. [Spilgennemgangen](docs/playability-review.md) beskriver samtlige tærskler, hvordan ældre forsøg tæller og hvad der sker ved meget smalle registre.
 
@@ -163,7 +165,7 @@ Browserprøverne dækker bl.a. hele første lektion, afvisning af mikrofon, en s
 
 Lydprøverne omfatter 49 klavertoner, vedvarende loops, en 650 ms blokering af hovedtråden, akustisk loopback samt et to-toneforløb med 620 ms kunstig samlet output- og inputforsinkelse. Det korrigerede forsøg skal få mindst 94 point og forbedres med over 15 point. En separat kontrol måler, at en 400 ms outputjustering også flytter referencegrafens ankomst.
 
-Fysisk iPhone-test omfatter mikrofontilladelser, en sunget enkelttone og melodi, skift mellem apps, lydruter med og uden headset, installation, offline-genåbning og historik efter genstart. Browserprøverne kan ikke bekræfte lydforholdene på en bestemt telefon.
+En fysisk iPhone er stadig nødvendig for at afprøve mikrofontilladelser i iOS, en sunget enkelttone og melodi, skift mellem apps, lydruter med og uden headset, installation, offline-genåbning og historik efter genstart. Browserprøverne kan ikke bekræfte lydforholdene på en bestemt telefon.
 
 ## GitHub Pages
 

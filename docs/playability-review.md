@@ -1,5 +1,7 @@
 # Pitch Story · Første lektion og spilgennemgang
 
+[Se 30 skærmbilleder af lektioner, fejlhjælp og opdatering (PDF)](review/pitch-story-start-og-spil.pdf)
+
 ## Hvad holdt en ny sanger fast?
 
 Den gamle sti krævede tre forskellige beståede forløb i hver af tre obligatoriske begynderøvelser. Hvert forsøg skulle nå 80 point og 90 % tonedækning samt opfylde øvelsens præcisionskrav. En sanger kunne få guld i Match pitch og stadig stå foran et låst kapitel 2. Ved smalle registre fandtes der endda færre toner end det antal forskellige træffere, der var nødvendigt for bronze.
@@ -66,6 +68,16 @@ Hvert aktivt spil skal have et forståeligt signal for, hvornår man skal synge,
 
 Daily practice anvender samme mål og historik. Et nyt begynderpas starter med en enkelt tone med støtte, hvis hovedtelefoner er valgt, og solo ved **No headphones**. En ubrugt dagsplan opdateres, når næste trin ændres. I påbegyndte planer fjernes kun arkiverede opgaver. Øvrige opgave-ID'er og optjente resultater bevares.
 
+I et nyt femminutters pas uden hovedtelefoner kaldte oversigten de samme tre øvelser for nye syv gange i alt. **Your session mix** skelner nu mellem en ny øvelse, en tidligere prøvet øvelse og en ny runde af den samme øvelse. Antallet af forsøg følger den konkrete plan, så en kortere sidste runde også vises korrekt. Den enkelte runde får en tæller undervejs og markeres som afsluttet, når alle forsøg er gemt.
+
+### Et helt pas i realtid
+
+I den lokale produktionsversion kørte vi et femminutters pas i Chromium uden internet og med **No headphones** valgt. Teststemmen havde overtoner, let vibrato, en varierende ansats og en lille afvigelse fra hver måltone. Testen sendte lyden ind på samme lydur som mikrofonoptagelsen. De faktiske Web Audio-, pitch- og scoringfunktioner behandlede lyden.
+
+De syv runder indeholdt 5, 5, 5, 5, 5, 5 og 3 forsøg. Fra starttryk til opsummering gik der 5 minutter og 9 sekunder. Alle 33 forsøg blev gemt i rækkefølge uden ekstra tryk. Mikrofonen åbnede og lukkede én gang. Tonedækningen var mellem 92,5 og 98,3 % i de enkelte forsøg. De sidste tre gav 90, 85 og 80 point.
+
+Opsummeringen viste de fem første forsøg og lod os folde alle 33 ud. Alle knapper til afspilning var tilgængelige. Vi afspillede den sidste optagelse og kontrollerede, at historikken og adgangen til kapitel 2 var bevaret efter en ny åbning offline. Alle syv runder stod som gennemført.
+
 ## På telefonen
 
 Ved 320 × 568 pixels lå startknappen helt eller delvist under skærmkanten i 13 af 30 lektioner. På korte skærme deler ikon og overskrift nu en række. Valget af klaver eller sinus står på linje med teksten. Alle 30 lektioner kan startes uden først at rulle ned med standardindstillingerne.
@@ -76,11 +88,19 @@ Trinnets vindue viser fremgang, næste pointkrav og knappen **Open lesson**. Try
 
 I Chromium og WebKit kontrollerede vi alle 30 trin og to vinduer på en frisk profil ved otte skærmstørrelser fra 320 × 568 til 768 × 1.024 pixels, inklusive liggende format. I alle 512 kontroller kunne man se både hovedknappen og adgangen til målingerne uden først at rulle ned. Den automatiske prøve i `tests/session.spec.ts` dækker blandt andet, at en optjent bronze viser det næste mål, og at detaljer og tastaturbetjening virker.
 
+### Historik og betjening
+
+En tilgængelighedstest med axe-core i Chromium fandt et 18 pixels højt link ved siden af sletning og en tabel, der var utilgængelig med piletasterne. I **Settings → App & data** har **All saved results** og **Export history** nu hver deres knap med en målt højde på 49 pixels. Ved sletning får **Keep history** fokus. Både knappen og Escape annullerer og flytter fokus tilbage. Fejl ved lagring, eksport og sletning står ved den relevante handling.
+
+En ny kontrol af 16 skærme og tilstande fra forsiden til opvarmning, sang, resultat, indstillinger og historik gav ingen registrerede overtrædelser i de automatiske WCAG A- og AA-regler, som blev kørt. Den afgrænsede kontrol erstatter ikke en afprøvning med VoiceOver. I Chromium og WebKit kontrollerede vi også de tre handlinger ved 320 × 568, 390 × 844 og 844 × 390 pixels. I begge browsere kunne vi åbne fem tidligere forsøg og rulle tabellen med piletasterne.
+
 ## Opdatering med en ustabil forbindelse
 
 En ekstra prøve på GitHub Pages viste en opdatering, der sad fast efter en genopkobling. Ved at afbryde hentningen af Workbox i en lokal test kunne vi genskabe problemet. Browseren registrerede en ny service worker, som manglede koden til at aktivere opdateringen og svare offline.
 
 Koden ligger nu samlet i `sw.js`. Når en anden nødvendig fil mangler, skal den gamle version blive ved med at virke. En ny test i `tests/update.spec.ts` afbryder download af startsiden, åbner den gamle startside offline i et andet vindue, forbinder igen og kontrollerer opdateringen. En åben dialog på stien skjuler opdateringsknappen, så den ikke spærrer vejen til lektionen.
+
+Fire testinstallationer blev opdateret fra den offentlige adresse, herunder den tidligere afbrudte installation. Alle fire beholdt de fem oprindelige forsøg byte for byte og viste kapitel 2 i en genstartet browser uden net. En separat lokal test i Chromium og WebKit gik direkte fra den tidligere version med 33 trin til den nye med 30. Her gav en tidligere score på 73, fuld tonedækning og cirka 25 cents gennemsnitsfejl bronze i Match pitch 1.
 
 ## Kontrol
 
@@ -90,7 +110,25 @@ Koden ligger nu samlet i `sw.js`. Når en anden nødvendig fil mangler, skal den
 - `src/components/SessionSummary.test.ts` kontrollerer et sent træf med lav score og to for korte forsøg, hvor det bedste rammer i 0,95 sekunder.
 - `tests/first-lesson.spec.ts` bruger syntetisk mikrofon gennem Web Audio og Pitchy. Ét træf og fire forbiere skal stadig åbne næste kapitel efter genåbning offline.
 - `tests/session.spec.ts`, `tests/games.spec.ts` og `tests/evidence-history.spec.ts` kontrollerer bl.a. fasevisning, reference og egen stemme, skjult pitch, spilflader, nye historikmålinger og manglende gamle data.
+- `tests/evidence-history.spec.ts` kontrollerer også, at den eksporterede JSON-fil svarer til de gemte forsøg, og at annullering eller afvist adgang til lokalt lager bevarer historikken.
+
+På to nye installationer fra GitHub Pages prøvede vi den samme syntetiske mikrofontone uden net. Kun det første af fem forsøg lå i målfeltet. Chromium gav 63, 15, 14, 14 og 15 point. WebKit gav 64, 15, 15, 15 og 15. Begge viste 24 point i afrundet gennemsnit, tre sekunder på den første tone, bronze og adgang til Intervals 1. Vi kontrollerede, at en forespørgsel efter en fil uden for cachen fejlede, mens appen stadig kunne åbnes.
+
+En anden teststemme i Chromium startede for højt og gled ind på måltonen. Første forsøg gav 10 point og 1,45 sekunder på tonen. Det næste gav 18 point og 0,65 sekunder på tonen. Kun det første gav bronze. De resterende forsøg med stilhed, en oktav for lavt og 75 cents for højt gav alle nul sekunder på måltonen.
 
 Ved kontrol med en konstant testtone i to uafhængige Web Audio-ure leverede Chromium korte blokke med nulværdier i selve mikrofondataene. Der blev leveret 100 pakker pr. forsøg, men stemmedækningen var kun 97 % og 99 %. Med testtonen på optagelsens eget ur var der 100 pakker og 100 % stemmedækning i begge kontrolforsøg. Derfor bruger de tidskritiske browserprøver samme ur til den syntetiske kilde og lydopsamlingen. Andre prøver, herunder den første lektion med ét træf, bruger fortsat mikrofon via en separat MediaStream. Tærsklerne i pitchdetektion og scoring er uændrede.
 
-Fysisk mikrofonplacering, Bluetooth og sang på en rigtig iPhone kræver særskilt afprøvning. Medhørsbehandling og synkkalibrering er uændret.
+### Hvad sker der ved lydforsinkelse?
+
+I en separat prøve i WebKit på Linux gled en syntetisk stemme ind på tonen i sidste halvdel af et tre sekunder langt forsøg. Vi forsinkede indgangen med en Web Audio-forsinkelse på samme lydur og gentog forløbet med den kendte forsinkelse i appens eksisterende synkprofil.
+
+| Ekstra forsinkelse | Korrektion af mikrofonen | Tid på tonen | Første bronze |
+| ---: | ---: | ---: | --- |
+| 0 ms | 0 ms | 1,50 sekunder | Ja |
+| 450 ms | 450 ms | 1,45 sekunder | Ja |
+| 600 ms | 0 ms | 0,90 sekunder | Nej |
+| 600 ms | 600 ms | 1,45 sekunder | Ja |
+
+Uden korrektion faldt slutningen af det sene træf uden for sangvinduet. Med den kendte korrektion var forskellen ét måleinterval på 50 ms. Et andet træf på omkring 0,7 sekunder, stilhed, en forkert oktav og en tone 75 cents for højt gav ingen bronze i nogen af prøverne.
+
+Tallene er kunstige testværdier. Den reelle forsinkelse kan variere med enheden og lydforbindelsen. Prøven viser effekten af en kendt fast forsinkelse. Fysisk mikrofonplacering, Bluetooth og sang på en rigtig iPhone kræver særskilt afprøvning. Medhørsbehandling og synkkalibrering er uændret.
