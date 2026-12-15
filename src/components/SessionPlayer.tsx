@@ -45,12 +45,8 @@ import { SkillIcon, skillColors, skillLaneColors } from "./SkillIcon";
 import { scoreGame, GAME_INFO } from "../core/games";
 import { GameStage } from "./GameStage";
 import { GameTiming } from "./GameTiming";
-import {
-  LessonGoal,
-  SessionSummary,
-  TurnResult,
-  type Replay,
-} from "./SessionSummary";
+import { LessonGoal } from "./LessonGoal";
+import { SessionSummary, TurnResult, type Replay } from "./SessionSummary";
 import "../games.css";
 
 export function SessionPlayer({

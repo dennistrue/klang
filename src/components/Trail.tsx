@@ -1,6 +1,7 @@
 import { LEVELS, levelProgress } from "../core/levels";
 import { useEffect, useRef, useState } from "react";
-import { LockKeyhole, ArrowRight, X, Check, Play } from "./Icons";
+import { LessonGoal } from "./LessonGoal";
+import { LockKeyhole, ArrowRight, X, Check, Play, Headphones } from "./Icons";
 import {
   countsForChapter,
   isFirstMatch,
@@ -155,7 +156,7 @@ export function Trail({
   const passed = path.steps.filter((x) => x.progress.passed).length;
   const choice = path.steps.find((x) => x.step === selected);
   const progress = choice?.progress;
-  const unlocked = choice?.open;
+
   return (
     <section className="trail-page page-enter" aria-label="Your learning path">
       <div className="trail-heading">
@@ -366,7 +367,7 @@ export function Trail({
           <a href="#udvikling">View earlier measurements</a>
         </details>
       )}
-      {selected && (
+      {selected && choice && progress && (
         <div className="step-sheet-backdrop" onClick={() => setSelected(null)}>
           <section
             ref={sheet}
@@ -389,92 +390,98 @@ export function Trail({
             >
               <X size={21} />
             </button>
-            <span className="skill-emblem">
-              <SkillIcon
-                exerciseId={selected.exerciseId}
-                family={selected.family}
-                size={42}
-              />
-            </span>
-            <span className="eyebrow">
-              LEVEL {selected.tier} ·{" "}
-              {countsForChapter(selected) ? "CORE" : "EXTRA"}
-            </span>
-            <h2>{selected.title}</h2>
-            <p>{selected.description}</p>
-            {!choice?.fits && (
-              <p className="notice">
-                This lesson needs a wider training range. Keep singing
-                comfortably in your available steps. You can continue within
-                your range.
-              </p>
-            )}
-            {selected.aids.piano !== "none" && (
-              <p className="headphones-requirement">Headphones required</p>
-            )}
-            {selected.aids.selfCheck && (
-              <p className="aid-description">
-                By ear · Pitch feedback appears after singing.
-              </p>
-            )}
-            {unlocked ? (
-              <>
-                <div className="step-stats">
-                  <strong>
-                    {progress!.medal === "none" ? (
-                      "Bronze goal"
-                    ) : (
-                      <span className={`medal-text ${progress!.medal}`}>
-                        {progress!.medal} earned
-                      </span>
-                    )}
-                  </strong>
-                  {progress!.medal !== "gold" && (
-                    <p>
-                      {progress!.needed > 1 && (
-                        <b>
-                          {progress!.towardNext}/{progress!.needed} towards{" "}
-                          {progress!.nextMedal}.{" "}
-                        </b>
-                      )}
-                      {stepRequirement(selected, progress!.nextMedal, range)}
-                    </p>
-                  )}
-                  {progress!.best !== null && (
-                    <small>
-                      Best of your latest five · {progress!.best}/100
-                    </small>
-                  )}
-                </div>
-                <button className="primary" onClick={() => onStart(selected)}>
-                  {progress!.passed ? "Practise again" : "Start five sequences"}
-                  <ArrowRight size={18} />
-                </button>
-              </>
-            ) : (
-              choice?.fits &&
-              current && (
+            <div className="step-about">
+              <div className="step-heading">
+                <span className="skill-emblem">
+                  <SkillIcon
+                    exerciseId={selected.exerciseId}
+                    family={selected.family}
+                    size={46}
+                  />
+                </span>
+                <span className="eyebrow">
+                  LEVEL {selected.tier} ·{" "}
+                  {countsForChapter(selected) ? "CORE" : "EXTRA"}
+                  {selected.aids.selfCheck && " · BY EAR"}
+                </span>
+                <h2>{selected.title}</h2>
+              </div>
+              <p>{selected.description}</p>
+              {!choice.fits && (
+                <p className="notice">
+                  This lesson needs a wider training range. You can continue
+                  within your range.
+                </p>
+              )}
+              {selected.aids.piano !== "none" && (
+                <p className="headphones-requirement">
+                  <Headphones size={16} /> Headphones required
+                </p>
+              )}
+            </div>
+            <div className="step-actions">
+              {choice.open ? (
                 <>
-                  <p className="locked-explanation">
-                    <LockKeyhole size={16} />
-                    Reach the bronze goal in Chapter {current.chapter + 1} to
-                    keep going.
-                  </p>
-                  <button
-                    className="secondary"
-                    onClick={() => {
-                      setSelected(null);
-                      showStep(current.id);
-                    }}
-                  >
-                    Find my next step <ArrowRight size={17} />
+                  <div className="step-stats">
+                    {progress.passed && (
+                      <strong>
+                        <span className={`medal-text ${progress.medal}`}>
+                          {progress.medal}
+                        </span>{" "}
+                        earned
+                      </strong>
+                    )}
+                    {isFirstMatch(selected) && !progress.passed ? (
+                      <>
+                        <strong>Bronze goal</strong>
+                        <p>{stepRequirement(selected, "bronze", range)}</p>
+                      </>
+                    ) : (
+                      <LessonGoal
+                        step={selected}
+                        progress={progress}
+                        range={range}
+                      />
+                    )}
+                    {progress.best !== null && (
+                      <small>
+                        Best of your latest five · {progress.best}/100
+                      </small>
+                    )}
+                  </div>
+                  <button className="primary" onClick={() => onStart(selected)}>
+                    {progress.passed ? "Practise again" : "Open lesson"}
+                    <ArrowRight size={18} />
                   </button>
                 </>
-              )
-            )}
-            <button className="text-button" onClick={() => onHistory(selected)}>
-              Scores &amp; measurements <ArrowRight size={16} />
-            </button>
+              ) : (
+                choice.fits &&
+                current && (
+                  <>
+                    <p className="locked-explanation">
+                      <LockKeyhole size={16} />
+                      Reach the bronze goal in Chapter {current.chapter + 1} to
+                      keep going.
+                    </p>
+                    <button
+                      className="secondary"
+                      onClick={() => {
+                        setSelected(null);
+                        showStep(current.id);
+                      }}
+                    >
+                      Find my next step <ArrowRight size={17} />
+                    </button>
+                  </>
+                )
+              )}
+              <button
+                className="text-button"
+                onClick={() => onHistory(selected)}
+              >
+                Scores &amp; measurements <ArrowRight size={16} />
+              </button>
+            </div>
           </section>
         </div>
       )}

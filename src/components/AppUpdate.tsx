@@ -38,14 +38,23 @@ export function AppUpdate() {
       }
     };
     const check = () => {
+      const reg = registration.current;
       if (
+        !reg ||
+        reg.installing ||
         document.hidden ||
         !navigator.onLine ||
         Date.now() - lastCheck < 60000
       )
         return;
       lastCheck = Date.now();
-      void registration.current?.update().catch(() => {});
+      void reg.update().catch(() => {});
+    };
+    const reconnected = () => {
+      // A connection can drop mid-download and return before the one-minute
+      // visibility throttle expires. Retry without asking the singer to reload.
+      lastCheck = 0;
+      check();
     };
     const changed = () => {
       if (requested.current) window.location.reload();
@@ -54,7 +63,7 @@ export function AppUpdate() {
     const route = () => setSafe(canUpdate());
     navigator.serviceWorker.addEventListener("controllerchange", changed);
     window.addEventListener("hashchange", route);
-    window.addEventListener("online", check);
+    window.addEventListener("online", reconnected);
     document.addEventListener("visibilitychange", check);
     const timer = window.setInterval(check, 5 * 60000);
     void navigator.serviceWorker
@@ -80,7 +89,7 @@ export function AppUpdate() {
       );
       navigator.serviceWorker.removeEventListener("controllerchange", changed);
       window.removeEventListener("hashchange", route);
-      window.removeEventListener("online", check);
+      window.removeEventListener("online", reconnected);
       document.removeEventListener("visibilitychange", check);
     };
   }, []);

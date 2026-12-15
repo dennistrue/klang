@@ -111,6 +111,43 @@ test("unified path, duration choices and node details fit iPhone screens", async
   }
 });
 
+test("step panels keep the goal and lesson button together on a small phone and in landscape", async ({
+  page,
+}) => {
+  await page.addInitScript(
+    (h) => localStorage.setItem("klang.history.v1", JSON.stringify(h)),
+    passedThrough(5),
+  );
+  await page.goto("./");
+  const sheet = page.getByRole("dialog");
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const [id, threshold] of [
+      ["match-1", "90+"],
+      ["harmony-3", "75+"],
+      ["self-melody-2", "65+"],
+    ]) {
+      const step = page.locator(`#trin-${id} .trail-node`);
+      await step.click();
+      const goal = sheet.locator(".lesson-goal");
+      await expect(goal.locator("summary")).toContainText(`Score ${threshold}`);
+      await expect(goal.locator("p")).toBeHidden();
+      await expect(sheet.locator(".primary")).toBeInViewport({ ratio: 0.99 });
+      await expect(sheet.getByText("Scores & measurements")).toBeInViewport({
+        ratio: 0.99,
+      });
+      await goal.locator("summary").click();
+      await expect(goal.locator("p")).toContainText("cents on average");
+      await expect(goal.locator("p")).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(step).toBeFocused();
+    }
+  }
+});
+
 test("the start button fits every lesson on a small phone and after rotation", async ({
   page,
 }) => {
@@ -217,7 +254,7 @@ test("By-ear practice shows results directly, keeps real scoring and earns its o
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./#sti");
   await page.locator("#trin-self-match-1 .trail-node").click();
-  await page.getByRole("button", { name: "Start five sequences" }).click();
+  await page.getByRole("button", { name: "Open lesson" }).click();
   const start = page.getByRole("button", {
     name: "Start session",
     exact: true,

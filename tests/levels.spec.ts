@@ -52,17 +52,15 @@ test("chapter batches open together and optional lessons do not block progress",
   await page.goto("./#sti");
   await expect(page.locator(".trail-node")).toHaveCount(30);
   await page.locator("#trin-hold-1 .trail-node").click();
-  await expect(
-    page.getByRole("button", { name: "Start five sequences" }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open lesson" })).toBeVisible();
   await page.getByRole("button", { name: "Close step" }).click();
   await page.locator("#trin-match-2 .trail-node").click();
   await expect(page.getByRole("dialog")).toContainText(
     "Reach the bronze goal in Chapter 1",
   );
-  await expect(
-    page.getByRole("button", { name: "Start five sequences" }),
-  ).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Open lesson" })).toHaveCount(
+    0,
+  );
   await page.getByRole("button", { name: "Close step" }).click();
   await expect(
     page.getByRole("navigation", { name: "Main navigation" }),

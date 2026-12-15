@@ -39,6 +39,9 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // A dropped import can leave a worker "installed" without fetch or
+        // SKIP_WAITING handlers. Keep the whole updater in one download.
+        inlineWorkboxRuntime: true,
         globPatterns: ["**/*.{js,css,html,svg,png,woff2,mp3,webp}"],
         navigateFallback: "index.html",
       },

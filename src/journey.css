@@ -435,9 +435,10 @@ h3 {
 .step-sheet {
   position: relative;
   width: min(100%, 470px);
-  max-height: 90dvh;
+  max-height: calc(100dvh - max(14px, env(safe-area-inset-top)));
   overflow: auto;
-  padding: 30px 28px max(30px, env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+  padding: 24px clamp(18px, 6vw, 28px) max(16px, env(safe-area-inset-bottom));
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 28px 28px 0 0;
@@ -462,9 +463,6 @@ h3 {
   font-size: 14px;
   color: var(--text-secondary);
 }
-.step-sheet .small {
-  font-size: 12px;
-}
 .step-stats {
   display: flex;
   flex-direction: column;
@@ -472,10 +470,6 @@ h3 {
   font-size: 14px;
   padding: 15px 0;
   border-block: 1px solid var(--line);
-}
-.step-stats span {
-  font-size: 12px;
-  color: var(--text-secondary);
 }
 .locked-explanation {
   display: flex;
@@ -819,6 +813,9 @@ h3 {
 .session-summary > p.small {
   font-size: 11px;
   line-height: 1.45;
+}
+#root:has([aria-modal="true"]) .app-update {
+  display: none;
 }
 .app-update {
   position: fixed;

@@ -4,10 +4,6 @@ import {
   isFirstMatch,
   lessonLabel,
   pathProgress,
-  stepRequirement,
-  medalRule,
-  type SkillStep,
-  type skillProgress,
   qualifyingAttempt,
   stepById,
 } from "../core/curriculum";
@@ -28,6 +24,7 @@ import {
   Volume2,
 } from "./Icons";
 import { SkillIcon } from "./SkillIcon";
+import { LessonGoal } from "./LessonGoal";
 import { GameMeasurements } from "./GameStage";
 
 export function TurnResult({
@@ -61,32 +58,6 @@ export function TurnResult({
       <strong>{title}</strong>
       <p>{detail}</p>
     </div>
-  );
-}
-
-export function LessonGoal({
-  step,
-  progress,
-  range,
-}: {
-  step: SkillStep;
-  progress: ReturnType<typeof skillProgress>;
-  range: SessionPlan["range"];
-}) {
-  if (progress.medal === "gold") return null;
-  const { nextMedal, towardNext, needed } = progress;
-  const rule = medalRule(step, nextMedal);
-  return (
-    <details className="help-details lesson-goal">
-      <summary>
-        <span className={`medal-text ${nextMedal}`}>{nextMedal}</span>
-        <span>
-          {towardNext} of {needed} ·{" "}
-          {rule.firstMatch ? "1s on target" : `Score ${rule.score}+`}
-        </span>
-      </summary>
-      <p>{stepRequirement(step, nextMedal, range)}</p>
-    </details>
   );
 }
 

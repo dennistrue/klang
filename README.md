@@ -22,9 +22,11 @@ Udviklingsserver: port 3000. Mikrofonen kræver HTTPS eller localhost. På iPhon
 
 ## Opdatering af hjemmeskærmsappen
 
-`AppUpdate` registrerer service workeren uden browserens scriptcache og tjekker igen ved genåbning, når forbindelsen vender tilbage, og hvert femte minut (højst én kontrol i minuttet). En ny version downloades i baggrunden og viser **Update app** på de rolige menusider. Opdateringen aktiveres først ved tryk; der genindlæses ikke automatisk under sang, registertest, lydkalibrering eller mikrofontest. Andre åbne vinduer bliver heller ikke genindlæst midt i et pas. Historikken i localStorage ændres ikke.
+`AppUpdate` henter den samlede service worker uden browserens scriptcache. Den undersøger, om der er en opdatering ved genåbning og hvert femte minut, højst én gang i minuttet. Efter en afbrudt forbindelse kan den prøve igen med det samme. En ny version downloades i baggrunden. **Update app** vises i menuen, når alle filer til offlinebrug er klar og eventuelle dialogvinduer er lukket. Brugerens tryk aktiverer opdateringen. Sang, registertest, lydkalibrering og mikrofontest i andre vinduer kan fortsætte.
 
-Versioner fra før denne rettelse havde ingen opdateringsknap. Ved første opgradering skal brugeren lukke hjemmeskærmsappen helt og eventuelle Pitch Story-faner, og derefter genåbne online. Appen og browserdata skal ikke slettes. `tests/update.spec.ts` afprøver to rigtige Workbox-versioner, en ventende opdatering under et mikrofonpas, flere vinduer, bevaret historik og offline-genåbning efter opdatering.
+Hvis en ældre udgave ikke får knappen frem, kan du lukke hjemmeskærmsappen og eventuelle Pitch Story-faner helt og åbne appen igen med internetforbindelse. Behold appen og dens lokale data. Historikken ligger i `localStorage`.
+
+`tests/update.spec.ts` afprøver en ventende opdatering under et mikrofonpas, flere vinduer, afbrudte downloads, genopkobling, bevaret historik og genåbning offline.
 
 ## Visuel retning
 

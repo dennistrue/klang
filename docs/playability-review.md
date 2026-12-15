@@ -72,6 +72,16 @@ Ved 320 × 568 pixels lå startknappen helt eller delvist under skærmkanten i 1
 
 I liggende format ligger startvalg og vejledning ved siden af hinanden. Under sang bruger tonebanen eller spillet hele højden i højre side. I venstre side kan sangeren følge nedtællingen, se den resterende tid og sætte lektionen på pause. Funktionen kræver ingen ny optagelse, når telefonen drejes.
 
+Trinnets vindue viser fremgang, næste pointkrav og knappen **Open lesson**. Tryk på medaljemålet for at se alle krav. I den første lektion står reglen om ét sekund altid fremme. Når en medalje er opnået, skifter vinduet til målet for den næste medalje. Den optjente medalje bliver stående.
+
+I Chromium og WebKit kontrollerede vi alle 30 trin og to vinduer på en frisk profil ved otte skærmstørrelser fra 320 × 568 til 768 × 1.024 pixels, inklusive liggende format. I alle 512 kontroller kunne man se både hovedknappen og adgangen til målingerne uden først at rulle ned. Den automatiske prøve i `tests/session.spec.ts` dækker blandt andet, at en optjent bronze viser det næste mål, og at detaljer og tastaturbetjening virker.
+
+## Opdatering med en ustabil forbindelse
+
+En ekstra prøve på GitHub Pages viste en opdatering, der sad fast efter en genopkobling. Ved at afbryde hentningen af Workbox i en lokal test kunne vi genskabe problemet. Browseren registrerede en ny service worker, som manglede koden til at aktivere opdateringen og svare offline.
+
+Koden ligger nu samlet i `sw.js`. Når en anden nødvendig fil mangler, skal den gamle version blive ved med at virke. En ny test i `tests/update.spec.ts` afbryder download af startsiden, åbner den gamle startside offline i et andet vindue, forbinder igen og kontrollerer opdateringen. En åben dialog på stien skjuler opdateringsknappen, så den ikke spærrer vejen til lektionen.
+
 ## Kontrol
 
 - `src/core/feedback.test.ts` dækker tidsgrænser, dubletter, ugyldige signaler, udeladte toner, oktaver og forholdet mellem første bronze og den oprindelige score.
