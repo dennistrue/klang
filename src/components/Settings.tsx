@@ -493,10 +493,10 @@ function HistorySettings({ onClear }: { onClear: () => void }) {
         <h2>Your history stays with you</h2>
       </div>
       <p>
-        This browser holds your results, including those from earlier versions.
-        Export them before clearing browser data or switching devices.
-        Recordings stay on your device and are discarded when you leave a
-        lesson.
+        This browser holds your lesson results and song scores, including those
+        from earlier versions. Export them before clearing browser data or
+        switching devices. Recordings stay on your device and are discarded when
+        you leave a lesson.
       </p>
       <div className="history-actions">
         <a className="secondary" href="#udvikling">
@@ -516,7 +516,8 @@ function HistorySettings({ onClear }: { onClear: () => void }) {
           }}
         >
           <p id="delete-consequences">
-            Delete all saved attempts and level progress? This cannot be undone.
+            Delete all saved attempts, song scores and level progress? Your song
+            files will stay. This cannot be undone.
           </p>
           <div>
             <button

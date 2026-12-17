@@ -6,6 +6,12 @@ Pitch Story er en PWA med engelsk brugerflade til intonationstræning i sang. De
 
 **Første lektion** åbnes med **Start first lesson**. Lyt til én tone, følg nedtællingen og syng “ah”, når blokken når linjen. Ét sekund på måltonen i ét af fem forsøg giver bronze og åbner kapitel 2. Med **Warm up first** kan man først øve de samme toner uden point i hovedtelefoner. Ved problemer med tonelejet åbner **Find your range** en guidet registertest.
 
+## [Songs](https://dennistrue.github.io/klang/#songs)
+
+Fra forsiden kan du vælge **Songs** og synge hele afsnit eller udvalgte linjer fra *Auld Lang Syne* og *Silent Night*. En privat kopi af *No Surprises* kan tilføjes én gang med **Add song file**. Den gemmes på enheden.
+
+**Choose lines** sammensætter et forløb. **Preview** afspiller uden mikrofon. **Sing & score** giver 0–100 point pr. linje og pr. helt afsnit. I **Progress** kan du se ændringen over tid og prøve den valgte linje igen. Brug hovedtelefoner, så mikrofonen kun opfanger stemmen. Se [vejledning, målemetode og kilder](docs/songs.md).
+
 ## Kør lokalt
 
 Node 22+ og npm:
@@ -53,6 +59,7 @@ React + TypeScript + Vite. Web Audio afspiller klavertoner eller en valgt sinust
 - `src/hooks/useMonitoring.tsx`, `src/components/MonitoringControls.tsx`: sessionsbaseret medhør med hovedtelefonbekræftelse og lydstyrke.
 - `src/core/pitchGoal.ts`, `feedback.ts`, `evidence.ts`: tid på tonen, retning, feedback og sammenlignelige målinger pr. tone.
 - `src/core/scoring.ts`: ren, versioneret scoring uden UI-afhængigheder.
+- `src/songs/` rummer sangkatalog, nodeplan, lyd, sangskærm, linjevalg, resultater og afsnitshistorik.
 - `src/core/storage.ts`: versioneret localStorage, validering og JSON-eksport.
 - `src/core/games.ts`, `GameStage.tsx`, `games.css`: tre aktive spil med tre niveauer hver og historiske målinger for fire tidligere spil.
 - `src/core/curriculum.ts`: 30 stitrin, faste hjælpemidler, medaljer og kapiteloplåsning udledt af historikken.

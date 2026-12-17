@@ -7,7 +7,7 @@ chapter batches, 5/10/15/20 minute automatic practice, No headphones, a unified
 path home and per-node history. The second milestone adds seven distinct games,
 three levels each, and a 42-step / six-chapter curriculum. The reviewed game
 rules in [games-v1.md](games-v1.md) supersede earlier renderer/Return Home
-proposals below. Songs remains planned. Self Check is a reusable assessment
+proposals below. [Songs](songs.md) is available from the path with local line and section history. Self Check is a reusable assessment
 layer; Pitch Detective adds a separate judge-and-correct game.
 
 Latest feedback: whole-session self-assessment is removed; its hidden-pitch lessons are now labelled **By ear**. Their existing IDs and protocol fields are retained for history compatibility. Pitch Detective keeps its per-recording judgment. See [feedback-2026-12-08.md](feedback-2026-12-08.md).
@@ -66,7 +66,7 @@ never force the user to extend their selected comfortable vocal range.
 | **Songs**        | Apply several skills to an actual song or recognizable passage. This is a content category using the same singing engine.            | A short phrase → linked phrases → section → whole arrangement; slower practice and reduced support as appropriate. | A song-specific stage with phrase markers and section progress, using the note lane during singing.         |
 
 The first five types refine existing capabilities. Return Home needs an explicit
-memory task. Songs needs an arrangement/phrase data model.
+memory task. Songs uses the arrangement and phrase model in `src/songs`.
 
 **Self Check is an assessment layer across these types.** It can accompany a
 single note, an interval or a phrase. The current implementation includes three

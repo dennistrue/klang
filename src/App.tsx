@@ -1,6 +1,7 @@
+import { setSurface } from "./core/surface";
 import { RangeSuggestion } from "./components/RangeSuggestion";
-import { useEffect, useState } from "react";
-import { SlidersHorizontal, ArrowLeft } from "./components/Icons";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { SlidersHorizontal, ArrowLeft, Songbook } from "./components/Icons";
 import { EXERCISES, noteName, exerciseFitsRange } from "./core/exercises";
 import type { VoiceRange } from "./core/exercises";
 import { type Attempt, loadHistory, loadRange } from "./core/storage";
@@ -39,6 +40,7 @@ import { loadPracticeMode } from "./core/practice";
 import "./styles.css";
 import "./journey.css";
 import "./story.css";
+const Songs = lazy(() => import("./songs/Songs"));
 const readRoute = () => window.location.hash.slice(1) || "sti";
 export function navigate(route: string, replace = false) {
   if (replace) {
@@ -81,13 +83,7 @@ export default function App() {
     const stage = ["pas", "oevelse", "niveau", "registertest", "synk"].includes(
       section,
     );
-    document.documentElement.dataset.surface = stage ? "stage" : "paper";
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", stage ? "#211c2b" : "#fff8ee");
-    document
-      .querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')
-      ?.setAttribute("content", stage ? "black-translucent" : "default");
+    setSurface(stage ? "#211c2b" : undefined);
   }, [section]);
   const exercise =
     section === "oevelse" ? EXERCISES.find((e) => e.id === id) : undefined;
@@ -168,6 +164,18 @@ export default function App() {
         </p>
         <a href="#sti">Back to the path</a>
       </main>
+    );
+  if (section === "songs")
+    return (
+      <Suspense
+        fallback={
+          <main className="app-main" role="status">
+            Opening songs…
+          </main>
+        }
+      >
+        <Songs route={route} range={range} />
+      </Suspense>
     );
   if (section === "pas") {
     const kind = id;
@@ -251,6 +259,12 @@ export default function App() {
       <main className="app-main">
         <header className="mobile-header">
           <Brand />
+          {home && (
+            <a href="#songs" className="home-songs">
+              <Songbook size={20} />
+              Songs
+            </a>
+          )}
           <a
             href="#indstillinger"
             className="range-chip"

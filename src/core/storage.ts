@@ -1,3 +1,4 @@
+import { SONG_HISTORY } from "../songs/progress";
 import { isPracticeContext } from "./practice";
 import type { PracticeContext } from "./practice";
 import { loadVoiceSettings, saveManualRange } from "./voiceRange";
@@ -138,9 +139,29 @@ export function saveRange(range: VoiceRange) {
 }
 export function clearHistory() {
   localStorage.removeItem(HISTORY_KEY);
+  localStorage.removeItem(SONG_HISTORY);
 }
 export function exportHistory() {
-  const blob = new Blob([localStorage.getItem(HISTORY_KEY) || "[]"], {
+  const practice = localStorage.getItem(HISTORY_KEY) ?? "[]";
+  const songs = localStorage.getItem(SONG_HISTORY);
+  // Preserve the original array format for users with lesson history only.
+  // Recovery exports retain even unreadable records, without touching storage.
+  const read = (raw: string) => {
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return { unreadable: raw };
+    }
+  };
+  const exportData =
+    songs === null
+      ? practice
+      : JSON.stringify({
+          format: "pitch-story-history-v2",
+          lessons: read(practice),
+          songs: read(songs),
+        });
+  const blob = new Blob([exportData], {
     type: "application/json",
   });
   const url = URL.createObjectURL(blob),

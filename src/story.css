@@ -1635,3 +1635,57 @@
 .history-page .history-notes {
   min-width: 0;
 }
+
+/* A songbook beside the range shortcut keeps the path in view. */
+.unified-shell .mobile-header:has(.home-songs) {
+  gap: 12px;
+  align-items: center;
+}
+.home-songs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 15px;
+  letter-spacing: -0.3px;
+  font-weight: 750;
+  margin-left: auto;
+  color: #864352;
+  padding-inline: 9px;
+}
+.home-songs + .range-chip {
+  min-height: 44px;
+  padding-left: 4px;
+  gap: 5px;
+}
+@media (max-width: 425px) {
+  .unified-shell .mobile-header:has(.home-songs) {
+    gap: 5px;
+  }
+  .mobile-header:has(.home-songs) .pitch-story-wordmark {
+    font-size: clamp(21px, 6.35vw, 27px);
+    letter-spacing: -1.1px;
+  }
+  .mobile-header:has(.home-songs) .brand .pitch-story-mark {
+    width: 32px;
+    height: 32px;
+  }
+  .home-songs {
+    padding-inline: 6px;
+    gap: 4px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 350px) {
+  .home-songs {
+    padding-inline: 2px;
+  }
+  .home-songs + .range-chip {
+    font-size: 11px;
+    gap: 3px;
+  }
+  .mobile-header:has(.home-songs) .brand {
+    gap: 1px;
+  }
+}

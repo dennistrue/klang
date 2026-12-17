@@ -278,3 +278,37 @@ export const ChartNoAxesCombined = symbol(
     <circle cx="25" cy="6" r="2.4" fill="currentColor" stroke="none" />
   </>,
 );
+
+export const Songbook = symbol(
+  "songbook",
+  <>
+    <path d="M10 19.5V6.8L23 4v12.7M10 10.1 23 7.3" />
+    <ellipse
+      cx="6.9"
+      cy="19.9"
+      rx="3.5"
+      ry="2.7"
+      transform="rotate(-18 6.9 19.9)"
+      fill="currentColor"
+    />
+    <ellipse
+      cx="19.9"
+      cy="17.1"
+      rx="3.5"
+      ry="2.7"
+      transform="rotate(-18 19.9 17.1)"
+      fill="currentColor"
+    />
+  </>,
+);
+export const RepeatMix = symbol(
+  "loop",
+  <path d="M4 13v-2a5 5 0 0 1 5-5h14m-4-4 4 4-4 4M24 15v2a5 5 0 0 1-5 5H5m4 4-4-4 4-4" />,
+);
+export const RepeatLine = symbol(
+  "copy-line",
+  <>
+    <rect x="9" y="9" width="15" height="15" rx="3" />
+    <path d="M4 18V7a3 3 0 0 1 3-3h11M13 16.5h7m-3.5-3.5v7" />
+  </>,
+);

@@ -4,6 +4,7 @@ import { RefreshCw } from "./Icons";
 // A release may download during practice, but activating/reloading is always
 // explicit and only offered on navigation screens, where no recording is active.
 const canUpdate = () =>
+  window.location.hash === "#songs" ||
   /^(|traening|sti|practice|history|oevelser|udvikling)(\/|$)/.test(
     window.location.hash.slice(1),
   );

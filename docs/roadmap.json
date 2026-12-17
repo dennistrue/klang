@@ -1,8 +1,8 @@
 {
   "title": "Pitch Story — learning redesign",
-  "updated": "2026-12-15",
+  "updated": "2026-12-17",
   "baseline": "cad90503063d210cba63700253ea65f3cb91b1b1",
-  "implementationStatus": "first-lesson-and-chapter-progression-reviewed",
+  "implementationStatus": "songs-and-section-progress",
   "tasks": [
     {
       "id": "R01",
@@ -89,7 +89,8 @@
     },
     {
       "id": "I07",
-      "status": "todo",
+      "status": "done",
+      "evidence": "docs/songs.md, src/songs and tests/songs.spec.ts cover two original arrangements of public-domain songs, private import, mixes, note timing, scoring and offline progress",
       "title": "Byg Songs fra små fraser til sammenhængende sang",
       "dependsOn": [
         "I06"

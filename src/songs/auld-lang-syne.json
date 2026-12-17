@@ -1,0 +1,162 @@
+{
+  "id": "auld-lang-syne",
+  "name": "Auld Lang Syne",
+  "artist": "Traditional Scottish",
+  "version": 1,
+  "bar": 4,
+  "bpm": 96,
+  "initial": [4, 5],
+  "intro": false,
+  "prefix": "scots-",
+  "lines": [
+    {
+      "id": 0,
+      "title": "Should auld acquaintance be forgot",
+      "section": "Verse 1",
+      "words": ["Should", "auld", "acquaintance", "be", "forgot"],
+      "split": 2,
+      "cells": ["f", "c"],
+      "bridge": [],
+      "events": [
+        { "t": -1, "m": 48, "w": 0, "s": "Should", "d": 0.965 },
+        { "t": 0, "m": 53, "w": 1, "s": "auld", "d": 1.465 },
+        { "t": 1.5, "m": 53, "w": 2, "s": "ac", "d": 0.465 },
+        { "t": 2, "m": 53, "w": 2, "s": "quain", "d": 0.965 },
+        { "t": 3, "m": 57, "w": 2, "s": "tance", "d": 0.965 },
+        { "t": 4, "m": 55, "w": 3, "s": "be", "d": 1.465 },
+        { "t": 5.5, "m": 53, "w": 4, "s": "for", "d": 0.465 },
+        { "t": 6, "m": 55, "w": 4, "s": "got", "d": 0.87 }
+      ]
+    },
+    {
+      "id": 1,
+      "title": "And never brought to mind?",
+      "section": "Verse 1",
+      "words": ["And", "never", "brought", "to", "mind?"],
+      "split": 2,
+      "cells": ["a", "b"],
+      "bridge": [],
+      "events": [
+        { "t": -1, "m": 57, "w": 0, "s": "And", "d": 0.965 },
+        { "t": 0, "m": 53, "w": 1, "s": "ne", "d": 1.465 },
+        { "t": 1.5, "m": 53, "w": 1, "s": "ver", "d": 0.465 },
+        { "t": 2, "m": 57, "w": 2, "s": "brought", "d": 0.965 },
+        { "t": 3, "m": 60, "w": 3, "s": "to", "d": 0.965 },
+        { "t": 4, "m": 62, "w": 4, "s": "mind", "d": 2.72 }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Should auld acquaintance be forgot",
+      "section": "Verse 1",
+      "words": ["Should", "auld", "acquaintance", "be", "forgot"],
+      "split": 2,
+      "cells": ["d", "c"],
+      "bridge": [],
+      "events": [
+        { "t": -1, "m": 62, "w": 0, "s": "Should", "d": 0.965 },
+        { "t": 0, "m": 60, "w": 1, "s": "auld", "d": 1.465 },
+        { "t": 1.5, "m": 57, "w": 2, "s": "ac", "d": 0.465 },
+        { "t": 2, "m": 57, "w": 2, "s": "quain", "d": 0.965 },
+        { "t": 3, "m": 53, "w": 2, "s": "tance", "d": 0.965 },
+        { "t": 4, "m": 55, "w": 3, "s": "be", "d": 1.465 },
+        { "t": 5.5, "m": 53, "w": 4, "s": "for", "d": 0.465 },
+        { "t": 6, "m": 55, "w": 4, "s": "got", "d": 0.87 }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "And auld lang syne?",
+      "section": "Verse 1",
+      "words": ["And", "auld", "lang", "syne?"],
+      "split": null,
+      "cells": ["turn", "f6"],
+      "bridge": [],
+      "events": [
+        { "t": -1, "m": 57, "w": 0, "s": "And", "d": 0.965 },
+        { "t": 0, "m": 53, "w": 1, "s": "auld", "d": 1.5 },
+        { "t": 1.5, "m": 50, "w": 1, "s": "", "d": 0.465 },
+        { "t": 2, "m": 50, "w": 2, "s": "lang", "d": 1.0 },
+        { "t": 3, "m": 48, "w": 2, "s": "", "d": 0.965 },
+        { "t": 4, "m": 53, "w": 3, "s": "syne", "d": 2.72 }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "For auld lang syne, my jo",
+      "section": "Chorus",
+      "words": ["For", "auld", "lang", "syne,", "my", "jo"],
+      "split": 4,
+      "cells": ["wide", "c"],
+      "bridge": [],
+      "events": [
+        { "t": -1, "m": 62, "w": 0, "s": "For", "d": 0.965 },
+        { "t": 0, "m": 60, "w": 1, "s": "auld", "d": 1.5 },
+        { "t": 1.5, "m": 57, "w": 1, "s": "", "d": 0.465 },
+        { "t": 2, "m": 57, "w": 2, "s": "lang", "d": 1.0 },
+        { "t": 3, "m": 53, "w": 2, "s": "", "d": 0.965 },
+        { "t": 4, "m": 55, "w": 3, "s": "syne", "d": 1.465 },
+        { "t": 5.5, "m": 53, "w": 4, "s": "my", "d": 0.465 },
+        { "t": 6, "m": 55, "w": 5, "s": "jo", "d": 0.87 }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "For auld lang syne",
+      "section": "Chorus",
+      "words": ["For", "auld", "lang", "syne"],
+      "split": null,
+      "cells": ["a", "b"],
+      "bridge": [],
+      "events": [
+        { "t": -1, "m": 62, "w": 0, "s": "For", "d": 0.965 },
+        { "t": 0, "m": 60, "w": 1, "s": "auld", "d": 1.5 },
+        { "t": 1.5, "m": 57, "w": 1, "s": "", "d": 0.465 },
+        { "t": 2, "m": 57, "w": 2, "s": "lang", "d": 1.0 },
+        { "t": 3, "m": 60, "w": 2, "s": "", "d": 0.965 },
+        { "t": 4, "m": 62, "w": 3, "s": "syne", "d": 2.72 }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "We’ll tak a cup o’ kindness yet",
+      "section": "Chorus",
+      "words": ["We’ll", "tak", "a", "cup", "o’", "kindness", "yet"],
+      "split": 4,
+      "cells": ["d", "c"],
+      "bridge": [],
+      "events": [
+        { "t": -1, "m": 62, "w": 0, "s": "We’ll", "d": 0.965 },
+        { "t": 0, "m": 60, "w": 1, "s": "tak", "d": 1.465 },
+        { "t": 1.5, "m": 57, "w": 2, "s": "a", "d": 0.465 },
+        { "t": 2, "m": 57, "w": 3, "s": "cup", "d": 0.965 },
+        { "t": 3, "m": 53, "w": 4, "s": "o’", "d": 0.965 },
+        { "t": 4, "m": 55, "w": 5, "s": "kind", "d": 1.465 },
+        { "t": 5.5, "m": 53, "w": 5, "s": "ness", "d": 0.465 },
+        { "t": 6, "m": 55, "w": 6, "s": "yet", "d": 0.87 }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "For auld lang syne",
+      "section": "Chorus",
+      "words": ["For", "auld", "lang", "syne"],
+      "split": null,
+      "cells": ["turn", "f6"],
+      "bridge": [],
+      "events": [
+        { "t": -1, "m": 57, "w": 0, "s": "For", "d": 0.965 },
+        { "t": 0, "m": 53, "w": 1, "s": "auld", "d": 1.5 },
+        { "t": 1.5, "m": 50, "w": 1, "s": "", "d": 0.465 },
+        { "t": 2, "m": 50, "w": 2, "s": "lang", "d": 1.0 },
+        { "t": 3, "m": 48, "w": 2, "s": "", "d": 0.965 },
+        { "t": 4, "m": 53, "w": 3, "s": "syne", "d": 2.72 }
+      ]
+    }
+  ],
+  "keys": [
+    { "title": "D major", "shift": -3 },
+    { "title": "F major", "shift": 0 },
+    { "title": "B♭ major", "shift": 5 }
+  ]
+}

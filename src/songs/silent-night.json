@@ -1,0 +1,128 @@
+{
+  "id": "silent-night",
+  "name": "Silent Night",
+  "artist": "Franz Xaver Gruber",
+  "version": 1,
+  "bar": 2,
+  "bpm": 60,
+  "initial": [0, 1],
+  "intro": false,
+  "lines": [
+    {
+      "id": 0,
+      "title": "Silent night, holy night",
+      "section": "Verse 1",
+      "words": ["Silent", "night,", "holy", "night"],
+      "split": 2,
+      "cells": ["e", "a"],
+      "bridge": [],
+      "events": [
+        { "t": 0.0, "m": 58, "w": 0, "s": "Si", "d": 0.5 },
+        { "t": 0.5, "m": 60, "w": 0, "s": "", "d": 0.1666667 },
+        { "t": 0.6666667, "m": 58, "w": 0, "s": "lent", "d": 0.3333333 },
+        { "t": 1.0, "m": 55, "w": 1, "s": "night", "d": 1.0 },
+        { "t": 2.0, "m": 58, "w": 2, "s": "ho", "d": 0.5 },
+        { "t": 2.5, "m": 60, "w": 2, "s": "", "d": 0.1666667 },
+        { "t": 2.6666667, "m": 58, "w": 2, "s": "ly", "d": 0.3333333 },
+        { "t": 3.0, "m": 55, "w": 3, "s": "night", "d": 0.95 }
+      ]
+    },
+    {
+      "id": 1,
+      "title": "All is calm, all is bright",
+      "section": "Verse 1",
+      "words": ["All", "is", "calm,", "all", "is", "bright"],
+      "split": 3,
+      "cells": ["b", "f"],
+      "bridge": [],
+      "events": [
+        { "t": 0.0, "m": 65, "w": 0, "s": "All", "d": 0.6666667 },
+        { "t": 0.6666667, "m": 65, "w": 1, "s": "is", "d": 0.3333333 },
+        { "t": 1.0, "m": 62, "w": 2, "s": "calm", "d": 1.0 },
+        { "t": 2.0, "m": 63, "w": 3, "s": "all", "d": 0.6666667 },
+        { "t": 2.6666667, "m": 63, "w": 4, "s": "is", "d": 0.3333333 },
+        { "t": 3.0, "m": 58, "w": 5, "s": "bright", "d": 0.9333333 }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Round yon virgin, mother and child",
+      "section": "Verse 1",
+      "words": ["Round", "yon", "virgin,", "mother", "and", "child"],
+      "split": 3,
+      "cells": ["g", "e"],
+      "bridge": [],
+      "events": [
+        { "t": 0.0, "m": 60, "w": 0, "s": "Round", "d": 0.6666667 },
+        { "t": 0.6666667, "m": 60, "w": 1, "s": "yon", "d": 0.3333333 },
+        { "t": 1.0, "m": 63, "w": 2, "s": "vir", "d": 0.5 },
+        { "t": 1.5, "m": 62, "w": 2, "s": "", "d": 0.1666667 },
+        { "t": 1.6666667, "m": 60, "w": 2, "s": "gin", "d": 0.3333333 },
+        { "t": 2.0, "m": 58, "w": 3, "s": "mo", "d": 0.5 },
+        { "t": 2.5, "m": 60, "w": 3, "s": "ther", "d": 0.1666667 },
+        { "t": 2.6666667, "m": 58, "w": 4, "s": "and", "d": 0.3333333 },
+        { "t": 3.0, "m": 55, "w": 5, "s": "child", "d": 1.0 }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Holy infant so tender and mild",
+      "section": "Verse 1",
+      "words": ["Holy", "infant", "so", "tender", "and", "mild"],
+      "split": 2,
+      "cells": ["g", "e"],
+      "bridge": [],
+      "events": [
+        { "t": 0.0, "m": 60, "w": 0, "s": "Ho", "d": 0.6666667 },
+        { "t": 0.6666667, "m": 60, "w": 0, "s": "ly", "d": 0.3333333 },
+        { "t": 1.0, "m": 63, "w": 1, "s": "in", "d": 0.5 },
+        { "t": 1.5, "m": 62, "w": 1, "s": "fant", "d": 0.1666667 },
+        { "t": 1.6666667, "m": 60, "w": 2, "s": "so", "d": 0.3333333 },
+        { "t": 2.0, "m": 58, "w": 3, "s": "ten", "d": 0.5 },
+        { "t": 2.5, "m": 60, "w": 3, "s": "der", "d": 0.1666667 },
+        { "t": 2.6666667, "m": 58, "w": 4, "s": "and", "d": 0.3333333 },
+        { "t": 3.0, "m": 55, "w": 5, "s": "mild", "d": 0.9666667 }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Sleep in heavenly peace",
+      "section": "Verse 1",
+      "words": ["Sleep", "in", "heavenly", "peace"],
+      "split": 2,
+      "cells": ["b", "f"],
+      "bridge": [],
+      "events": [
+        { "t": 0.0, "m": 65, "w": 0, "s": "Sleep", "d": 0.6666667 },
+        { "t": 0.6666667, "m": 65, "w": 1, "s": "in", "d": 0.3333333 },
+        { "t": 1.0, "m": 68, "w": 2, "s": "heav", "d": 0.5 },
+        { "t": 1.5, "m": 65, "w": 2, "s": "en", "d": 0.1666667 },
+        { "t": 1.6666667, "m": 62, "w": 2, "s": "ly", "d": 0.3333333 },
+        { "t": 2.0, "m": 63, "w": 3, "s": "peace", "d": 1.9666667 }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Sleep in heavenly peace",
+      "section": "Verse 1",
+      "words": ["Sleep", "in", "heavenly", "peace"],
+      "split": 2,
+      "cells": ["e", "turn"],
+      "bridge": [],
+      "events": [
+        { "t": 0.0, "m": 63, "w": 0, "s": "Sleep", "d": 1.0 },
+        { "t": 1.0, "m": 58, "w": 1, "s": "in", "d": 0.5 },
+        { "t": 1.5, "m": 55, "w": 2, "s": "heav", "d": 0.1666667 },
+        { "t": 1.6666667, "m": 58, "w": 2, "s": "", "d": 0.3333333 },
+        { "t": 2.0, "m": 56, "w": 2, "s": "en", "d": 0.6666667 },
+        { "t": 2.6666667, "m": 53, "w": 2, "s": "ly", "d": 0.3333333 },
+        { "t": 3.0, "m": 51, "w": 3, "s": "peace", "d": 1.0 }
+      ]
+    }
+  ],
+  "keys": [
+    { "title": "C major", "shift": -3 },
+    { "title": "E♭ major", "shift": 0 },
+    { "title": "A♭ major", "shift": 5 }
+  ]
+}

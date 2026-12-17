@@ -1,6 +1,6 @@
 # Pitch Story — task board
 
-Updated 15 December 2026. **24 complete · 7 planned.**
+Updated 17 December 2026. **25 complete · 6 planned.**
 
 [30 mobilskærme i PDF](review/pitch-story-start-og-spil.pdf) · [Spilgennemgang, første lektion og krav til medaljer](playability-review.md). Ældre beskrivelser af spil, der er arkiveret, dokumenterer den tidligere udgave.
 
@@ -10,7 +10,6 @@ Specifications: [learning-redesign.md](learning-redesign.md), [games-v1.md](game
 
 ## Planned
 
-- [ ] **I07** Byg Songs fra små fraser til sammenhængende sang.
 - [ ] **Q02** Afslut med Taste, Impeccable og visuel oprydning.
 - [ ] **I08** Træn vokaler, stavelser og ord.
 - [ ] **I09** Tilføj harmonisk backing på tværs af øvelser.
@@ -76,6 +75,8 @@ målinger og hvilke historiske begrænsninger der fortsat gælder. Selve
 færdighedsvisningen og scoreformlerne er stadig åbne.
 
 ## Completed
+
+- [x] **I07** [Songs](songs.md) har to indbyggede sange, privat import af *No Surprises*, valg af linjer og afsnit, gentagelser, backing, pitchvisning, score og lokal udvikling pr. linje og samlet afsnit.
 
 - [x] **F07** Gennemgå progression, spil og fejl. Første bronze kan nu opnås med ét sekund på tonen i ét forsøg. Stien har 30 trin i seks kapitler. Transpose It er arkiveret med bevaret historik. Opvarmning, nedtælling, hjælp ved fejl og grafen On target følger den nye første lektion. Daily practice viser gentagelser og fremgang i hver runde. Historik og eksport har fået større trykfelter.
 - [x] **I11** Tonebanen viser glimt ved træf, en kort markering mellem toner og et målfelt for begyndere. By ear skjuler stemme og træfsignaler. Animationerne respekterer reduceret bevægelse.
