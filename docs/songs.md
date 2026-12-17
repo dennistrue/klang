@@ -1,6 +1,6 @@
 # Songs i Pitch Story
 
-[Åbn Songs](https://dennistrue.github.io/klang/#songs) fra toppen af stien. **Auld Lang Syne** og **Silent Night** følger med appen. Sangene er uafhængige af kapitler, medaljer og Daily practice.
+[Åbn Songs](https://dennistrue.github.io/klang/#songs) fra toppen af stien. **Auld Lang Syne** og **Silent Night** følger med appen. **Forrest Gump** og **No Surprises** åbnes direkte med et privat link. Sangene er uafhængige af kapitler, medaljer og Daily practice.
 
 ## Vælg, hvad du vil øve
 
@@ -28,13 +28,18 @@ Appen sammenligner samme sang og linje eller afsnit. Forskellige tonearter, okta
 - Hver nodes point ganges med dens andel af forventet sangtid med registreret stemme. En manglende node giver nul. Alle noder vægter lige i en linje, og alle linjer vægter lige i et helt afsnit. En linje med færre end tre tydelige målinger eller under 10 % dækning markeres som manglende signal og får ingen historikpost.
 - Bedømmelsen måler intonation. Udtale, korrekt tekst, klang og kunstnerisk udtryk bliver ikke vurderet.
 
-## Private sangfiler og offlinebrug
+## Åbn private sange på iPhone
 
-**No Surprises** er et privat øvearrangement af hovedstemmen med ny backing. Tekst, arrangement og tilhørende lyd leveres separat. Brug **Add song file** på sangkortet, og vælg din kopi af `No-Surprises.pitchstory` i Filer. Importen accepterer den tilhørende, versionskontrollerede fil. Den understøtter ikke vilkårlige lydfiler, tabs eller MIDI-filer. Ingen originalindspilning er inkluderet.
+- Har du allerede _No Surprises_ i Pitch Story, åbner du **Songs** med internetadgang efter opdateringen. Appen tilføjer _Forrest Gump_ automatisk. Den gamle sang og dine målinger forbliver tilgængelige, hvis forbindelsen ryger. Du kan også bruge en tidligere sangfil under **About your songs**.
+- Ellers kan du åbne det private link én gang. Begge sange bliver gemt på enheden, og afspilleren åbner _Forrest Gump_. Brug **Update app**, hvis linket lander på den tidligere version af stien.
+- Safari og appen på hjemmeskærmen kan have hver sit lager. Øver du fra hjemmeskærmen, kan du åbne **Songs → Unlock songs** dér og indsætte hele linket eller blot koden. Hold link og kode private. Alle med linket har adgang.
+- Giv appen internetadgang, til både opdateringen og sangene er hentet. Herefter virker øvelser og historik offline. **About your songs** lader dig fjerne hver sang separat og beholde målingerne. Din egen fjernelse udløser ingen automatisk geninstallation.
 
-På iPhone bør du importere i den instans, du træner i, fx appen på hjemmeskærmen. Safari og hjemmeskærmsappen kan have hvert sit lager. Giv første installation eller opdatering internetadgang til alle appens lydfiler. Både indbyggede og importerede sange kan derefter øves offline på den samme enhed.
+_Forrest Gump_ af Frank Ocean har 34 linjer i syv afsnit. Start med de fem linjer fra **Chorus 1**, eller vælg et af de andre omkvæd, et vers, **Bridge** eller **Outro**. Øveversionen er i 95 BPM og kan synges i F-, A- eller C-dur. Den samler hovedstemmen i én melodi med forenklede løb og en tilpasset afslutning. Talt intro, overlappende korstemmer og fløjtesolo indgår ikke. Hvert omkvæd har sin egen historik. _No Surprises_ af Radiohead har 23 linjer i ni afsnit. Begge har nye akkompagnementer. Originalindspilningerne indgår ikke.
 
-Sangfilen ligger i IndexedDB. Den bliver hverken sendt til en server eller lagt i udgivelsen. **About your songs** lader dig fjerne sangfilen og bevare målingerne. Tilføj filen igen for at se dem sammen med teksten. Gem en kopi af filen i Filer.
+## Lagring og adgang
+
+De to private arrangementer leveres som krypterede filer. Koden står efter `#` i det private link og fjernes fra adressen ved åbning. Den indgår ikke i forespørgsler til Pages. Afspilleren kontrollerer og dekrypterer filerne lokalt og gemmer dem i IndexedDB i én samlet transaktion. Den offentlige app og dens installationscache indeholder ingen nøgle. Koden sendes heller ikke med historieeksporten. Som ved anden lokal lagring kan andre med adgang til samme browserprofil bruge sangene.
 
 Hver afsluttet, målelig linje gemmes straks i `pitch-story.songs.history.v1`. Hvis du holder pause, frigives mikrofonen, og en afbrudt sanglinje får en ny optakt ved genoptagelse. Appen gemmer hverken stemmen eller sangteksten i historikken. **Settings → Export history** indeholder både lektioner og sangscorer i JSON, hvis der er sangresultater. **Delete history** fjerner begge typer målinger og lader sangfilerne blive. Rydning af browserdata kan slette begge dele.
 
@@ -42,4 +47,4 @@ Hver afsluttet, målelig linje gemmes straks i `pitch-story.songs.history.v1`. H
 
 - **Auld Lang Syne** har en traditionel skotsk melodi med ord efter Robert Burns, 1788. [Tekst og melodiforløb](https://en.wikipedia.org/wiki/Auld_Lang_Syne). Øveversionen omfatter et vers og et omkvæd i 4/4 med optakt. Øv indgangen før første taktslag og springet i begyndelsen af verset.
 - **Silent Night** har musik af Franz Xaver Gruber til Joseph Mohrs tekst, 1818. Engelske ord efter John Freeman Young, 1859. [Baggrund og tekst](https://en.wikipedia.org/wiki/Silent_Night#Lyrics). Øveversionen omfatter første vers i 6/8. Øv flere toner på én vokal og den holdte slutnote.
-- Begge omfatter nye akkompagnementer lavet til Pitch Story. Klaverlyd fra [Salamander Grand Piano](https://github.com/Tonejs/audio/tree/master/salamander) af Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Prøverne er beskåret, stemt, filtreret og mikset. Den private fil har egne krediteringer under sangtitlen.
+- Begge omfatter nye akkompagnementer lavet til Pitch Story. Klaverlyd fra [Salamander Grand Piano](https://github.com/Tonejs/audio/tree/master/salamander) af Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Prøverne er beskåret, stemt, filtreret og mikset. Begge private arrangementer har egne krediteringer under sangtitlen. For _Forrest Gump_ er [albumversionens lyduddrag](https://music.apple.com/us/album/forrest-gump/1440765580?i=1440766959), [tidsmarkeringer fra LRCLIB](https://lrclib.net/) og [akkorder på UkuTabs](https://ukutabs.com/f/frank-ocean/forrest-gump/) brugt som øvereferencer.

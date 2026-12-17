@@ -185,15 +185,98 @@ body:has(.song-paper) {
   background: #519282;
   border-radius: inherit;
 }
-.song-import {
-  display: grid;
-  gap: 14px;
-  padding: 16px 19px 19px;
-  overflow-wrap: anywhere;
+.song-import .book-link {
+  text-align: left;
 }
-.song-import strong {
+.song-paper .book-info {
+  min-height: 60px;
+}
+.song-unlock .book-heading p {
+  max-width: 32ch;
+}
+.unlock-pair {
+  background: #fffdf9;
+  border-radius: 23px;
+  padding: 0 16px;
+  box-shadow: 0 3px 0 #f1e4d7;
+  border: 1px solid var(--line);
+  margin-bottom: 30px;
+}
+.unlock-pair > div {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 15px 0;
+}
+.unlock-pair > div + div {
+  border-top: 1px solid #efdfd2;
+}
+.unlock-pair img {
+  flex: 0 0 auto;
+  width: clamp(75px, 24vw, 107px);
+  height: clamp(61px, 19vw, 84px);
+  object-fit: cover;
+  object-position: 76% 75%;
+  border-radius: 13px;
+}
+.unlock-pair h2 {
+  font-size: clamp(19px, 5.6vw, 26px);
+}
+.unlock-pair p {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.unlock-form,
+.unlock-progress {
+  display: grid;
+  gap: 16px;
+  text-align: center;
+}
+.unlock-form label {
+  text-align: left;
+  display: grid;
+  gap: 8px;
+  font-weight: 710;
+}
+.unlock-form input {
+  width: 100%;
+  height: 54px;
+  border: 1.5px solid #c9ab9b;
+  font:
+    500 16px "DM Sans",
+    sans-serif;
   color: var(--ink);
-  font-weight: 690;
+  background: #fffdf9;
+  border-radius: 15px;
+  padding: 0 15px;
+  min-width: 0;
+}
+.unlock-form input::placeholder {
+  color: var(--muted);
+}
+.unlock-form input:focus {
+  outline: 3px solid #d5a46966;
+  border-color: var(--tint);
+}
+.unlock-form .unlock-hint {
+  margin: 5px auto;
+  font-size: 14px;
+  max-width: 34ch;
+}
+.unlock-progress progress {
+  accent-color: #835054;
+  width: 100%;
+  height: 13px;
+}
+.unlock-progress {
+  font-size: 15px;
+  color: var(--muted);
+}
+.song-paper .unlock-form button:disabled {
+  background: #e8d8d1;
+  box-shadow: none;
+  color: #785968;
+  cursor: default;
 }
 .song-paper .book-primary,
 .song-paper .book-soft,
@@ -648,6 +731,32 @@ body:has(.song-stage) {
   background: #09181d;
   color-scheme: dark;
   overscroll-behavior: none;
+}
+.cover-forrest-gump {
+  --song-bg: #251e2f;
+  --song-soft: #3c2c40;
+  --song-quiet: #dfc5cf;
+  --song-rule: #624556;
+}
+.song-stage.cover-forrest-gump .song-title span {
+  text-shadow:
+    0 1px 3px #21162b,
+    0 0 6px #21162b,
+    0 0 16px #21162b;
+}
+.cover-forrest-gump .song-hero {
+  isolation: isolate;
+}
+.cover-forrest-gump .song-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 42% 34% at 50% 52%,
+    #30183155,
+    transparent
+  );
+  z-index: -1;
 }
 .cover-no-surprises {
   --song-bg: #11242a;

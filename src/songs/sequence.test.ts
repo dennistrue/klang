@@ -28,6 +28,36 @@ const mix: Mix = {
   loop: false,
 };
 describe("Song transport", () => {
+  it("keeps a half-bar phrase, a pickup and the full four-beat lead-in aligned", () => {
+    const demo: Song = {
+      ...song,
+      bar: 4,
+      bpm: 95,
+      cellBeats: { short: 2 },
+      lines: [
+        { ...song.lines[0], cells: ["short", "long"] },
+        {
+          ...song.lines[1],
+          cells: ["long"],
+          events: song.lines[1].events.map((e) => ({ ...e, t: e.t - 0.25 })),
+        },
+      ],
+    };
+    const p = sequence(demo, { ...mix, only: true });
+    const beat = 60 / 95;
+    expect(p.windows[0].begin).toBeCloseTo(pickup + 4 * beat);
+    expect(p.windows[1].begin).toBeCloseTo(pickup + 9.75 * beat);
+    expect(p.body).toBeCloseTo(14 * beat);
+    expect(p.events.filter((e) => e.kind === "click").map((e) => e.at)).toEqual(
+      [1, 2, 3],
+    );
+    expect(atTime(p, p.windows[1].begin).note?.order).toBe(1);
+    const one = sequence(demo, { ...mix, list: [1], only: true });
+    expect(one.windows[0].begin).toBeCloseTo(pickup + 3.75 * beat);
+    expect(
+      one.events.filter((e) => e.kind === "click").map((e) => e.at),
+    ).toEqual([0.75, 1.75, 2.75]);
+  });
   it("gives each chosen line one singing window, without the reference or breaths", () => {
     const plan = sequence(song, mix);
     expect(plan.windows).toHaveLength(2);

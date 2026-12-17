@@ -252,3 +252,44 @@ test("Songs recovers from a denied microphone without saving or disturbing a les
   ).toBeVisible();
   expect(await attempts(page)).toHaveLength(0);
 });
+
+test("private links disappear from the address, reject wrong codes locally and keep the songbook usable", async ({
+  page,
+}) => {
+  const invalid = "12345678-90abcdef-12345678-90abcdef";
+  const requests: string[] = [];
+  page.on("request", (r) => requests.push(r.url()));
+  await sampleClockMic(page);
+  await page.goto("./#sti/songs/add/" + invalid);
+  await expect(page.getByRole("alert")).toContainText("does not match");
+  await expect(page).toHaveURL(/#songs\/add$/);
+  expect(
+    await page.evaluate(() =>
+      JSON.stringify([history.state, localStorage, sessionStorage]),
+    ),
+  ).not.toContain(invalid);
+  await page.getByRole("link", { name: "Songs", exact: true }).click();
+  await expect(
+    page.getByRole("link", { name: "Unlock Forrest Gump" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Unlock No Surprises" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Unlock Forrest Gump" }).click();
+  await page
+    .getByLabel("Song code or private link")
+    .fill("https://example.org/#sti/songs/add/" + invalid);
+  await page.getByRole("button", { name: "Unlock songs" }).click();
+  await expect(page.getByRole("alert")).toContainText("does not match");
+  await page.getByRole("link", { name: "Songs", exact: true }).click();
+  await page.getByRole("link", { name: "Practise Auld Lang Syne" }).click();
+  await expect(page.locator(".song-hero h1")).toHaveText("Auld Lang Syne");
+  expect(
+    requests.some(
+      (r) =>
+        r.endsWith(".bin") || r.includes(invalid) || r.includes("example.org"),
+    ),
+  ).toBe(false);
+  expect(await attempts(page)).toHaveLength(0);
+  expect(await state(page)).toEqual([0, 0]);
+});

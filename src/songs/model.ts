@@ -1,8 +1,10 @@
 import { loadSupportSound, type SupportSound } from "../core/audioSettings";
 import type { VoiceRange } from "../core/exercises";
 
+export const privateSongs = ["forrest-gump", "no-surprises"] as const;
+export type PrivateSongId = (typeof privateSongs)[number];
 export const songIds = [
-  "no-surprises",
+  ...privateSongs,
   "auld-lang-syne",
   "silent-night",
 ] as const;
@@ -22,6 +24,16 @@ export const catalogue: Record<
     focus: string;
   }
 > = {
+  "forrest-gump": {
+    name: "Forrest Gump",
+    artist: "Frank Ocean",
+    lines: 34,
+    sections: 7,
+    art: "stadium",
+    base: "#251e2f",
+    focus:
+      "Follow the offbeat entrances and keep the last three notes light. The short runs and outro are arranged for one voice.",
+  },
   "no-surprises": {
     name: "No Surprises",
     artist: "Radiohead",
@@ -77,6 +89,8 @@ export type Song = {
   version: number;
   bpm: number;
   bar: number;
+  // A phrase can end on a half-bar without changing the underlying meter.
+  cellBeats?: Record<string, number>;
   intro: boolean;
   prefix?: string;
   keys: { title: string; shift: number }[];

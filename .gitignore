@@ -4,3 +4,6 @@ test-results/
 playwright-report/
 *.tsbuildinfo
 .env*
+# Local song archives and personal collection links must stay off Pages.
+*.pitchstory
+*.song-key

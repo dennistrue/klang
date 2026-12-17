@@ -41,7 +41,11 @@ import "./styles.css";
 import "./journey.css";
 import "./story.css";
 const Songs = lazy(() => import("./songs/Songs"));
-const readRoute = () => window.location.hash.slice(1) || "sti";
+const readRoute = () => {
+  const hash = window.location.hash.slice(1) || "sti";
+  // A link via the path also offers Update app in older installations.
+  return hash.startsWith("sti/songs/add/") ? hash.slice(4) : hash;
+};
 export function navigate(route: string, replace = false) {
   if (replace) {
     window.history.replaceState(null, "", `#${route}`);

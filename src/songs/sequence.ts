@@ -84,7 +84,7 @@ export function sequence(song: Song, mix: Mix, preview = false): Sequence {
       level: 1,
       rate: 1,
     });
-    t += song.bar;
+    t += song.cellBeats?.[name] ?? song.bar;
   }
   for (const [gi, g] of groups.entries()) {
     const range = lineRange(
