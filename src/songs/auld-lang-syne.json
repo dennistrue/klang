@@ -2,12 +2,11 @@
   "id": "auld-lang-syne",
   "name": "Auld Lang Syne",
   "artist": "Traditional Scottish",
-  "version": 1,
+  "version": 2,
   "bar": 4,
   "bpm": 96,
   "initial": [4, 5],
   "intro": false,
-  "prefix": "scots-",
   "lines": [
     {
       "id": 0,

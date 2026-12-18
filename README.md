@@ -10,7 +10,9 @@ Pitch Story er en PWA med engelsk brugerflade til intonationstræning i sang. De
 
 Fra forsiden kan du vælge **Songs** og synge hele afsnit eller udvalgte linjer. _Auld Lang Syne_ og _Silent Night_ følger med. Et privat link åbner _Forrest Gump_ og _No Surprises_ i appen. Du kan også indsætte linket eller koden under **Unlock songs**. En tidligere installeret kopi af _No Surprises_ giver automatisk adgang til _Forrest Gump_, når du åbner **Songs** med internetforbindelse. Begge kan derefter øves offline.
 
-**Choose lines** sammensætter et forløb. **Preview** afspiller uden mikrofon. **Sing & score** giver 0–100 point pr. linje og pr. helt afsnit. I **Progress** kan du se ændringen over tid og prøve den valgte linje igen. Brug hovedtelefoner, så mikrofonen kun opfanger stemmen. Se [vejledning, målemetode og kilder](docs/songs.md).
+Alle fire sange har klaverakkompagnement. Vælg et forløb i **Choose lines**. Under **Preview** kan du slå **Melody** fra og lytte til akkompagnementet alene. Når du selv synger, spiller klaveret kun akkorderne, medmindre du slår **Melody guide** til. Brug hovedtelefoner, så mikrofonen kun opfanger stemmen.
+
+**Sing & score** giver 0–100 point pr. linje og pr. helt afsnit. I **Progress** kan du se ændringen over tid og prøve den valgte linje igen. Tidligere forsøg med band er bevaret i deres egne serier. Se [vejledning, målemetode og kilder](docs/songs.md).
 
 ## Kør lokalt
 

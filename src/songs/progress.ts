@@ -150,7 +150,7 @@ export function conditions(song: Song, mix: Mix, sync: AudioSync): Conditions {
     key: mix.key,
     octave: mix.octave,
     guide: mix.guide,
-    sound: mix.guide ? (mix.sound ?? "piano") : "piano",
+    sound: "piano",
     only: mix.only,
     perLine: mix.perLine,
     sync: sync.enabled ? sync.id : "",
@@ -176,11 +176,15 @@ export function sameSeries(a: SongAttempt, b: SongAttempt) {
 export function describeSetup(song: Song, c: Conditions) {
   return [
     song.keys[c.key].title + (c.octave ? " ↑8" : ""),
-    c.guide
-      ? c.sound === "sine"
-        ? "With sine tone"
-        : "With piano"
-      : "Backing only",
+    c.chart === 1
+      ? c.guide
+        ? c.sound === "sine"
+          ? "Band + sine guide"
+          : "Band + piano guide"
+        : "Band only"
+      : c.guide
+        ? "Piano + melody"
+        : "Piano chords",
     c.only ? "Sing only" : "Listen & sing",
     c.perLine ? "Line by line" : "Joined",
   ].join(" · ");

@@ -1,4 +1,3 @@
-import { loadSupportSound, type SupportSound } from "../core/audioSettings";
 import type { VoiceRange } from "../core/exercises";
 
 export const privateSongs = ["forrest-gump", "no-surprises"] as const;
@@ -52,7 +51,7 @@ export const catalogue: Record<
     art: "loch",
     base: "#201f30",
     focus:
-      "Come in on the upbeat after three clicks. Listen for the opening leap in the verse.",
+      "Come in on the upbeat after three piano notes. Listen for the opening leap in the verse.",
   },
   "silent-night": {
     name: "Silent Night",
@@ -92,15 +91,12 @@ export type Song = {
   // A phrase can end on a half-bar without changing the underlying meter.
   cellBeats?: Record<string, number>;
   intro: boolean;
-  prefix?: string;
   keys: { title: string; shift: number }[];
   lines: Line[];
   initial: number[];
 };
-export type Sample = { samples: number; first: number; mp3?: string };
 export type SongFile = {
   song: Song;
-  bank: Record<string, Sample>;
   credits: string;
 };
 export type Mix = {
@@ -108,7 +104,6 @@ export type Mix = {
   key: number;
   octave: boolean;
   guide: boolean;
-  sound?: SupportSound;
   only: boolean;
   perLine: boolean;
   loop: boolean;
@@ -189,12 +184,10 @@ export function fitKey(song: Song, mix: Mix, range: VoiceRange) {
   );
 }
 export function initialMix(song: Song, range: VoiceRange): Mix {
-  const sound = loadSupportSound();
   const fallback = fitKey(
     song,
     {
       list: song.initial,
-      sound,
       key: 1,
       octave: false,
       guide: false,
@@ -220,7 +213,16 @@ export function initialMix(song: Song, range: VoiceRange): Mix {
         (k) => typeof c[k] === "boolean",
       )
     )
-      return { ...c, sound };
+      // Old mixes can contain a sine setting. Songs now use piano throughout.
+      return {
+        list: c.list,
+        key: c.key,
+        octave: c.octave,
+        guide: c.guide,
+        only: c.only,
+        perLine: c.perLine,
+        loop: c.loop,
+      };
   } catch {
     /* Blocked storage does not prevent singing. */
   }

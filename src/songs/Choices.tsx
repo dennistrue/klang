@@ -375,7 +375,7 @@ export function RangeChooser({
     >
       <div className="song-scroll">
         <p>
-          Your training range is {rangeLabel(range)}. The backing follows your
+          Your training range is {rangeLabel(range)}. The piano follows your
           chosen key.
         </p>
         <div className="song-keys">

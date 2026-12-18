@@ -277,7 +277,7 @@ function Book() {
       <PaperHeader back="#sti" caption="Your path" />
       <div className="book-heading">
         <h1>Songs</h1>
-        <p>Choose a line or sing a whole verse.</p>
+        <p>Sing a line or a whole verse with piano.</p>
       </div>
       {warning && <p role="alert">{warning}</p>}
       {problem && <p role="alert">{problem}</p>}
@@ -368,7 +368,7 @@ function Book() {
       </div>
       <p className="headphone-line">
         <Headphones size={20} />
-        Use headphones when singing so the backing stays out of your score.
+        Use headphones so the microphone picks up your voice without the piano.
       </p>
       <details className="book-details">
         <summary>About your songs</summary>
@@ -389,7 +389,7 @@ function Book() {
           </a>{" "}
           by Alexander Holm,{" "}
           <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.
-          Samples trimmed and tuned.
+          Samples trimmed, tuned and balanced for headphones and phone speakers.
         </p>
         {local && !local.includes("no-surprises") && (
           <LegacyFile onError={setProblem} />

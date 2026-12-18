@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import raw from "./silent-night.json";
-import samples from "./audio.json";
+import { pianoSample } from "../core/piano";
 import { atTime, cyclePosition, pickup, sequence } from "./sequence";
 import {
   catalogue,
@@ -33,12 +33,13 @@ describe("Song transport", () => {
       ...song,
       bar: 4,
       bpm: 95,
-      cellBeats: { short: 2 },
+      id: "forrest-gump",
+      cellBeats: { head: 2 },
       lines: [
-        { ...song.lines[0], cells: ["short", "long"] },
+        { ...song.lines[0], cells: ["head", "bright"] },
         {
           ...song.lines[1],
-          cells: ["long"],
+          cells: ["home"],
           events: song.lines[1].events.map((e) => ({ ...e, t: e.t - 0.25 })),
         },
       ],
@@ -48,14 +49,14 @@ describe("Song transport", () => {
     expect(p.windows[0].begin).toBeCloseTo(pickup + 4 * beat);
     expect(p.windows[1].begin).toBeCloseTo(pickup + 9.75 * beat);
     expect(p.body).toBeCloseTo(14 * beat);
-    expect(p.events.filter((e) => e.kind === "click").map((e) => e.at)).toEqual(
+    expect(p.events.filter((e) => e.kind === "count").map((e) => e.at)).toEqual(
       [1, 2, 3],
     );
     expect(atTime(p, p.windows[1].begin).note?.order).toBe(1);
     const one = sequence(demo, { ...mix, list: [1], only: true });
     expect(one.windows[0].begin).toBeCloseTo(pickup + 3.75 * beat);
     expect(
-      one.events.filter((e) => e.kind === "click").map((e) => e.at),
+      one.events.filter((e) => e.kind === "count").map((e) => e.at),
     ).toEqual([0.75, 1.75, 2.75]);
   });
   it("gives each chosen line one singing window, without the reference or breaths", () => {
@@ -71,27 +72,38 @@ describe("Song transport", () => {
     }
     expect(
       plan.events.some(
-        (e) => e.kind === "piano" && e.at >= plan.phases[1].start,
+        (e) => e.kind === "melody" && e.at >= plan.phases[1].start,
       ),
     ).toBe(false);
     expect(
       sequence(song, { ...mix, guide: true }).events.filter(
-        (e) => e.kind === "piano",
+        (e) => e.kind === "melody",
       ),
     ).toHaveLength(28);
     expect(sequence(song, mix, true).windows).toHaveLength(0);
   });
-  it("honours the chosen support sound on the sung pass while keeping the piano reference", () => {
-    const p = sequence(song, { ...mix, guide: true, sound: "sine" });
-    expect(p.events.filter((e) => e.kind === "piano")).toHaveLength(14);
+  it("ignores old sine preferences and keeps the optional piano melody separate from the chords", () => {
+    const saved = { ...mix, guide: true, sound: "sine" as const };
+    const p = sequence(song, saved);
+    const unguided = sequence(song, mix);
     expect(
-      p.events.filter((e) => e.kind === "sine").map((e) => e.midi),
+      p.events.every((e) => ["chord", "count", "melody"].includes(e.kind)),
+    ).toBe(true);
+    expect(p.events.filter((e) => e.kind !== "melody")).toEqual(
+      unguided.events.filter((e) => e.kind !== "melody"),
+    );
+    const start = p.phases[1].start;
+    expect(
+      p.events
+        .filter((e) => e.kind === "melody" && e.at >= start)
+        .map((e) => e.midi),
     ).toEqual(p.windows.flatMap((w) => w.targets.map((t) => t.midi)));
+    const preview = sequence(song, saved, true);
+    expect(preview.windows).toHaveLength(0);
+    expect(preview.events.filter((e) => e.kind === "melody")).toHaveLength(14);
     expect(
-      sequence(song, { ...mix, guide: true, sound: "sine" }, true).events.some(
-        (e) => e.kind === "sine",
-      ),
-    ).toBe(false);
+      unguided.events.some((e) => e.kind === "chord" && e.at >= start),
+    ).toBe(true);
   });
   it("handles every pair of lines, with repeated entries, key shifts and silent gaps", () => {
     for (const a of song.lines)
@@ -113,9 +125,11 @@ describe("Song transport", () => {
             expect(
               plan.windows[0].begin + plan.windows[0].duration,
             ).toBeLessThanOrEqual(plan.windows[1].begin + 0.00001);
-            for (const ev of plan.events)
-              if (ev.kind !== "sine")
-                expect(Object.hasOwn(samples, ev.src)).toBe(true);
+            expect(
+              plan.events.every(
+                (e) => e.length > 0 && e.midi >= 33 && e.midi <= 85,
+              ),
+            ).toBe(true);
             for (const phase of plan.phases) {
               expect(
                 atTime(plan, pickup + (phase.first - 1.6) * plan.beat).count,
@@ -134,9 +148,7 @@ describe("Song transport", () => {
       loop: true,
     });
     expect(plan.phases).toHaveLength(8);
-    expect(
-      plan.events.some((e) => e.kind !== "sine" && e.src.endsWith("-final")),
-    ).toBe(false);
+    expect(plan.events.some((e) => e.at >= plan.body / plan.beat)).toBe(false);
     expect(
       cyclePosition(plan, plan.body * 100 + pickup + 0.7).position,
     ).toBeCloseTo(pickup + 0.7);
@@ -180,7 +192,7 @@ describe("Song transport", () => {
 });
 
 describe("Offline song arrangements", () => {
-  it("starts on each pickup, keeps count-in clicks on the beat and fits a new key to the chorus", () => {
+  it("starts on each pickup, keeps piano count-ins on the beat and fits a new key to the chorus", () => {
     const auld: Song = { ...scots, id: "auld-lang-syne" };
     const chosen = fitKey(
       auld,
@@ -189,7 +201,7 @@ describe("Offline song arrangements", () => {
     );
     expect(chosen.key).toBe(2);
     const p = sequence(auld, { ...chosen, only: true });
-    const clicks = p.events.filter((e) => e.kind === "click").map((c) => c.at);
+    const clicks = p.events.filter((e) => e.kind === "count").map((c) => c.at);
     expect(clicks).toEqual([0, 1, 2]);
     expect(p.windows[0].begin).toBeCloseTo(pickup + (3 * 60) / 96);
     expect(p.windows[1].begin - p.windows[0].begin).toBeCloseTo((8 * 60) / 96);
@@ -219,13 +231,11 @@ describe("Offline song arrangements", () => {
             guide: true,
           });
           const names = new Set(
-            plan.events.flatMap((e) => (e.kind === "sine" ? [] : [e.src])),
+            plan.events.map((e) => pianoSample(e.midi).file),
           );
           for (const name of names) {
-            const meta = file!.bank[name];
-            expect(meta.samples).toBeGreaterThan(meta.first);
             expect(
-              readFileSync("public/audio/songs/" + name + ".mp3").length,
+              readFileSync("public/audio/piano/" + name).length,
             ).toBeGreaterThan(800);
           }
           for (const [i, w] of plan.windows.entries()) {

@@ -26,6 +26,7 @@ test("Songs has an offline player, private file validation, and an editable orde
   page,
   context,
 }) => {
+  test.setTimeout(52000);
   await sampleClockMic(page);
   await page.goto("./");
   await page.getByRole("link", { name: "Songs", exact: true }).click();
@@ -51,10 +52,35 @@ test("Songs has an offline player, private file validation, and an editable orde
   await expect(
     page.getByRole("img", { name: /Verse 1 · All is calm/ }),
   ).toBeVisible();
+  const keys: string[] = [];
+  page.on("request", (req) => {
+    const path = new URL(req.url()).pathname;
+    if (path.includes("/audio/")) keys.push(path);
+  });
+  const guide = page.getByRole("switch", { name: "Melody guide" });
+  await expect(guide).toHaveAttribute("aria-checked", "false");
+  await guide.click();
+  await expect(guide).toHaveAttribute("aria-checked", "true");
   await page.getByRole("button", { name: "Preview", exact: true }).click();
+  const melody = page.getByRole("switch", { name: "Melody", exact: true });
+  await expect(melody).toHaveAttribute("aria-checked", "true");
+  expect(keys.length).toBeGreaterThan(1);
+  expect(keys.every((path) => /\/audio\/piano\/[^/]+\.mp3$/.test(path))).toBe(
+    true,
+  );
+  await melody.click();
+  await expect(page.locator(".stage-tip")).toContainText("Piano chords only");
   await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await expect(melody).toHaveAttribute("aria-checked", "false");
+  await melody.click();
+  await expect(melody).toHaveAttribute("aria-checked", "true");
   await page.getByRole("button", { name: "Resume", exact: true }).click();
+  await expect(page.locator(".mix-status")).toContainText("Piano preview");
+  await expect(melody).toHaveAttribute("aria-checked", "true");
+  await melody.click();
+  await expect(melody).toHaveAttribute("aria-checked", "false");
   await page.getByRole("button", { name: "Stop", exact: true }).click();
+  await expect(guide).toHaveAttribute("aria-checked", "true");
   expect(await state(page)).toEqual([0, 0]);
   expect(await attempts(page)).toHaveLength(0);
 });
@@ -203,6 +229,12 @@ test("Progress keeps whole choruses, individual lines and guide settings distinc
   );
   await page.goto("./#songs/auld-lang-syne/history/section-4");
   await expect(page.locator(".trend-stats strong").first()).toHaveText("74");
+  await expect(page.locator(".trend-baseline")).toContainText(
+    "band arrangement",
+  );
+  await expect(page.getByLabel("Compare like for like")).toContainText(
+    "Band + sine guide",
+  );
   await expect(page.locator(".song-ledger details")).toHaveCount(1);
   await page.getByLabel("Compare like for like").selectOption({ index: 1 });
   await expect(page.locator(".trend-stats strong")).toHaveText([
@@ -223,9 +255,11 @@ test("Progress keeps whole choruses, individual lines and guide settings distinc
   await expect(page.locator(".trend-stats strong").first()).toHaveText("21¢");
   await page.getByText("Practise this line", { exact: true }).click();
   await expect(
-    page.getByRole("switch", { name: "Sine on my turn" }),
+    page.getByRole("switch", { name: "Melody guide" }),
   ).toHaveAttribute("aria-checked", "true");
   await expect(page.locator(".edit-mix")).toContainText("1 line · B♭ major");
+  await expect(page.locator(".stage-hint")).toContainText("Piano + melody");
+  expect(await attempts(page)).toEqual(entries);
 });
 
 test("Songs recovers from a denied microphone without saving or disturbing a lesson", async ({

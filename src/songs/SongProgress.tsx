@@ -165,12 +165,19 @@ function Trend({
             Since first<strong>{rows.length > 1 ? change + unit : "—"}</strong>
           </span>
         </div>
-        {shown.length === 1 ? (
+        {last.chart === 1 && (
+          <p className="trend-baseline">
+            These scores used the band arrangement. New attempts with piano have
+            their own trend.
+          </p>
+        )}
+        {shown.length === 1 && last.chart !== 1 && (
           <p className="trend-baseline">
             First score saved. Sing this part again with the same settings to
             see your trend.
           </p>
-        ) : (
+        )}
+        {shown.length > 1 && (
           <>
             <div className="trend-plot">
               <span>

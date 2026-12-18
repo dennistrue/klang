@@ -5,6 +5,7 @@ import { NO_SYNC } from "../core/sync";
 import {
   SONG_HISTORY,
   scoreLine,
+  describeSetup,
   outcome,
   sameSeries,
   readScores,
@@ -151,7 +152,7 @@ describe("The same score every time", () => {
       { octave: true },
       { version: 85 },
       { only: true },
-      { chart: 2 },
+      { chart: 1 },
       { perLine: true },
       { line: 1 },
       { song: "no-surprises" as const },
@@ -166,6 +167,18 @@ describe("The same score every time", () => {
       ),
     ).toBe(false);
     expect(sameSeries(base, { ...base, sound: "sine" })).toBe(true);
+  });
+  it("preserves old attempts as their own series and identifies the piano arrangement", () => {
+    const piano = first[0],
+      band = { ...piano, chart: 1 };
+    expect(piano.chart).toBe(2);
+    expect(piano.sound).toBe("piano");
+    expect(sameSeries(piano, band)).toBe(false);
+    expect(describeSetup(song, piano)).toContain("Piano chords");
+    expect(describeSetup(song, band)).toContain("Band only");
+    expect(
+      describeSetup(song, { ...band, guide: true, sound: "sine" }),
+    ).toContain("Band + sine guide");
   });
   it("counts full sections once, including repeats, never combining partial or reordered takes", () => {
     const get = (r: SongAttempt[]) => sectionAttempts(song, r);

@@ -23,22 +23,32 @@ export function codeBytes(value: string) {
   ).buffer;
 }
 
+async function derive(prefix: string, input: ArrayBuffer) {
+  const tag = new TextEncoder().encode(prefix);
+  const bytes = new Uint8Array(tag.length + input.byteLength);
+  bytes.set(tag);
+  bytes.set(new Uint8Array(input), tag.length);
+  return (await crypto.subtle.digest("SHA-256", bytes)).slice(0, 16);
+}
+const importKey = (bits: ArrayBuffer) =>
+  crypto.subtle.importKey("raw", bits, "AES-GCM", false, ["decrypt"]);
+
 export async function collectionKey(input: string | ArrayBuffer) {
-  let bits: ArrayBuffer;
-  if (typeof input === "string") {
-    bits = codeBytes(input);
-  } else {
-    const prefix = new TextEncoder().encode("Pitch Story / collection 1\0");
-    const bytes = new Uint8Array(prefix.length + input.byteLength);
-    bytes.set(prefix);
-    bytes.set(new Uint8Array(input), prefix.length);
-    bits = (await crypto.subtle.digest("SHA-256", bytes)).slice(0, 16);
-  }
+  const bits =
+    typeof input === "string"
+      ? codeBytes(input)
+      : await derive("Pitch Story / collection 1\0", input);
   if ((await checksum(bits)) !== manifest.check)
     throw Error(
       "This code does not match your songs. Check the link and try again.",
     );
-  return crypto.subtle.importKey("raw", bits, "AES-GCM", false, ["decrypt"]);
+  return importKey(bits);
+}
+
+// A verified first chart grants access to the second song even after
+// deleting it on purpose. Never use a public chart checksum as a key.
+export async function companionKey(chart: ArrayBuffer) {
+  return importKey(await derive("Pitch Story / companion 2\0", chart));
 }
 
 export async function unseal(

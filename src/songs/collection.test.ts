@@ -1,11 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { privateSongs } from "./model";
+import { readPackage } from "./catalogue";
 import manifest from "./collection.json";
 import {
   checksum,
   codeBytes,
   collectionKey,
+  companionKey,
   download,
   unseal,
 } from "./collection";
@@ -56,6 +58,30 @@ async function fixture() {
 }
 
 describe("Private songs on this device", () => {
+  it("only accepts verified old song files and leaves their band recordings behind", async () => {
+    for (const id of privateSongs) {
+      const song = { id, version: 1, lines: [{ id: 0 }] };
+      const old = encode(JSON.stringify({ song, bank: { values: "unused" } }));
+      const current = { ...song, version: 2 };
+      const bytes = encode(JSON.stringify(current)).buffer;
+      const track = manifest.tracks[id];
+      track.legacyHash = await checksum(old.buffer);
+      track.hash = await checksum(bytes);
+
+      const migrated = await readPackage(old.buffer, id);
+      expect(migrated.song).toEqual(current);
+      expect(migrated).not.toHaveProperty("bank");
+      expect(migrated).toEqual(await readPackage(bytes, id));
+
+      // If either checksum disagrees, even a valid JSON file must not load.
+      track.hash = previous.tracks[id].hash;
+      await expect(readPackage(old.buffer, id)).rejects.toThrow();
+      track.hash = await checksum(bytes);
+      old[old.length - 4] ^= 1;
+      await expect(readPackage(old.buffer, id)).rejects.toThrow();
+    }
+  });
+
   it("ships two distinct encrypted archives with the public catalog", () => {
     expect(
       new Set(privateSongs.map((id) => manifest.tracks[id].name)).size,
@@ -67,11 +93,16 @@ describe("Private songs on this device", () => {
           "-" +
           track.hash.slice(0, 16) +
           "-" +
-          manifest.check.slice(0, 8) +
+          (id === "no-surprises"
+            ? manifest.check
+            : manifest.tracks["no-surprises"].hash
+          ).slice(0, 8) +
           ".bin",
       );
       const archive = readFileSync("public/songs/" + track.name);
-      expect(archive.length).toBeGreaterThan(500000);
+      expect(archive.length).toBeGreaterThan(1000);
+      expect(archive.length).toBeLessThan(50000);
+      expect(track.legacyHash).not.toBe(track.hash);
       expect(archive.includes("Pitch Story song 1")).toBe(false);
       expect(archive.includes('"mp3":')).toBe(false);
     }
@@ -86,6 +117,40 @@ describe("Private songs on this device", () => {
       expect(key.extractable).toBe(false);
       expect(await unseal(id, envelope, key)).toEqual(payload);
     }
+  });
+  it("opens a companion chart only with the actual prior chart, never its public hash", async () => {
+    const { id, legacy, payload } = await fixture();
+    const prefix = "Pitch Story / companion 2\0";
+    const raw = await crypto.subtle.digest(
+      "SHA-256",
+      encode(prefix + new TextDecoder().decode(legacy)),
+    );
+    const seal = await crypto.subtle.importKey(
+      "raw",
+      raw.slice(0, 16),
+      "AES-GCM",
+      false,
+      ["encrypt"],
+    );
+    const nonce = crypto.getRandomValues(new Uint8Array(12));
+    const cipher = await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv: nonce, additionalData: encode(id) },
+      seal,
+      payload,
+    );
+    const envelope = new Uint8Array(12 + cipher.byteLength);
+    envelope.set(nonce);
+    envelope.set(new Uint8Array(cipher), 12);
+    const key = await companionKey(legacy);
+    expect(key.extractable).toBe(false);
+    expect(await unseal(id, envelope.buffer, key)).toEqual(payload);
+    await expect(
+      unseal(
+        id,
+        envelope.buffer,
+        await companionKey(encode(await checksum(legacy)).buffer),
+      ),
+    ).rejects.toThrow("incomplete");
   });
   it("rejects a wrong code locally and never treats the public package checksum as a key", async () => {
     const { legacy } = await fixture();

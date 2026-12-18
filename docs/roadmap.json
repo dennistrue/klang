@@ -90,7 +90,7 @@
     {
       "id": "I07",
       "status": "done",
-      "evidence": "docs/songs.md, src/songs and tests/songs.spec.ts cover two public-domain arrangements, in-app activation of two private arrangements, migration, mixes, note timing, scoring and offline progress",
+      "evidence": "docs/songs.md, src/songs and tests/songs.spec.ts cover two public-domain arrangements, in-app activation of two private arrangements, piano-only accompaniment, optional melody, migration, mixes, note timing, scoring and offline progress",
       "title": "Byg Songs fra små fraser til sammenhængende sang",
       "dependsOn": [
         "I06"

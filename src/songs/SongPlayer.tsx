@@ -60,7 +60,7 @@ function startMix(
     (r) => r.song === song.id && encodeURIComponent(configKey(r)) === setup,
   );
   if (!attempt) return fitKey(song, { ...saved, list }, range);
-  const { key, octave, only, guide, perLine, sound } = attempt;
+  const { key, octave, only, guide, perLine } = attempt;
   return {
     list,
     key,
@@ -68,7 +68,6 @@ function startMix(
     only,
     guide,
     perLine,
-    sound: guide ? sound : saved.sound,
     loop: false,
   };
 }
@@ -84,7 +83,8 @@ export function SongPlayer({
   setup?: string;
 }) {
   const { song } = file;
-  const [audio] = useState(() => new SongAudio(file));
+  const [audio] = useState(() => new SongAudio());
+  const [previewMelody, setPreviewMelody] = useState(true);
   const [mix, setMix] = useState(() => startMix(file, range, initial, setup));
   const normal = useMemo(() => sequence(song, mix), [song, mix]);
   const [run, setRun] = useState<Run | null>(null);
@@ -314,14 +314,25 @@ export function SongPlayer({
         ) : (
           <div className="mix-status" aria-live="polite">
             {busy ? (
-              <span>
-                {preview ? "Loading instruments…" : "Opening microphone…"}
-              </span>
+              <span>{preview ? "Loading piano…" : "Opening microphone…"}</span>
+            ) : preview ? (
+              <>
+                <span>
+                  <b>{paused ? "Preview paused" : "Piano preview"}</b>
+                  <small>{subtitle}</small>
+                </span>
+                <Toggle
+                  label="Melody"
+                  checked={previewMelody}
+                  onChange={() => {
+                    audio.setPreviewMelody(!previewMelody);
+                    setPreviewMelody(!previewMelody);
+                  }}
+                />
+              </>
             ) : paused ? (
-              <span>
-                {preview ? "Preview paused" : "Paused · Finished lines kept"}
-              </span>
-            ) : !preview && latest ? (
+              <span>Paused · Finished lines kept</span>
+            ) : latest ? (
               <>
                 <span>
                   <small>
@@ -336,24 +347,10 @@ export function SongPlayer({
             ) : (
               <>
                 <span>
-                  <b>
-                    {preview
-                      ? "Preview · Mic off"
-                      : mix.guide
-                        ? mix.sound === "sine"
-                          ? "Singing with sine tone"
-                          : "Singing with piano"
-                        : "Singing to the backing"}
-                  </b>
+                  <b>{mix.guide ? "Piano + melody" : "Piano chords"}</b>
                   <small>{subtitle}</small>
                 </span>
-                {plan.mix.loop ? (
-                  <RepeatMix size={22} />
-                ) : preview ? (
-                  <Play size={22} />
-                ) : (
-                  <Mic size={22} />
-                )}
+                {plan.mix.loop ? <RepeatMix size={22} /> : <Mic size={22} />}
               </>
             )}
           </div>
@@ -398,9 +395,7 @@ export function SongPlayer({
                 </select>
               </label>
               <Toggle
-                label={
-                  mix.sound === "sine" ? "Sine on my turn" : "Piano on my turn"
-                }
+                label="Melody guide"
                 checked={mix.guide}
                 onChange={() => apply({ ...mix, guide: !mix.guide })}
               />
@@ -433,7 +428,9 @@ export function SongPlayer({
             </div>
             <p className="stage-tip">
               {preview
-                ? "Listen to the piano and follow the words."
+                ? previewMelody
+                  ? "Turn off Melody to hear just the chords."
+                  : "Piano chords only. Your mic is off."
                 : paused
                   ? "An interrupted line starts again after the count."
                   : "Sing as the notes cross the white line."}
@@ -443,7 +440,7 @@ export function SongPlayer({
         {idle && !alert && (
           <p className="stage-hint">
             <Headphones size={14} />
-            Use headphones for accurate scores.
+            {mix.guide ? "Piano + melody" : "Piano chords"} · Use headphones
           </p>
         )}
         {alert && (
@@ -493,10 +490,13 @@ export function SongPlayer({
           <div className="song-scroll song-about">
             <p className="song-focus">{catalogue[song.id].focus}</p>
             <p>
-              Use Preview to hear the melody without a microphone. Sing &amp;
-              score gives you a count-in and scores each line on this device. A
-              dot on a note means to carry the previous vowel. Change the guide
-              for your turn in Settings under Support sound.
+              Preview plays the piano without the microphone. Switch Melody off
+              to hear the chords alone. This only changes your preview.
+            </p>
+            <p>
+              Sing &amp; score starts with a piano count-in. Melody guide adds
+              your vocal line to the chords during your turn. A dot on a note
+              means to carry the previous vowel.
             </p>
             <p>
               Choose lines in any order. Tap Only for a whole section. Use +

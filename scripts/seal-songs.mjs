@@ -25,19 +25,34 @@ const key = createHash("sha256")
   .update(tracks[0])
   .digest()
   .subarray(0, 16);
+// Distribute just the notation. The original access code still opens No
+// Surprises. Either installed edition of its chart can then unlock Forrest
+// Gump, without retaining a key or the old multimegabyte backing in storage.
+const charts = tracks.map((track, i) => {
+  const { song, format } = JSON.parse(track);
+  if (
+    format !== "Pitch Story song 1" ||
+    song.id !== ["no-surprises", "forrest-gump"][i]
+  )
+    throw Error("Check package order or format.");
+  return Buffer.from(JSON.stringify({ ...song, version: 2 }));
+});
+const secondKey = createHash("sha256")
+  .update("Pitch Story / companion 2\0")
+  .update(charts[0])
+  .digest()
+  .subarray(0, 16);
 const manifest = { check: digest(key), tracks: {} };
 for (const [i, id] of ["no-surprises", "forrest-gump"].entries()) {
-  const input = tracks[i];
-  const { song, format } = JSON.parse(input);
-  if (format !== "Pitch Story song 1" || song.id !== id)
-    throw Error("Check package order or format.");
+  const input = charts[i];
   const hash = digest(input);
-  const name =
-    id + "-" + hash.slice(0, 16) + "-" + manifest.check.slice(0, 8) + ".bin";
+  // A change in the first chart also rotates the companion key and URL.
+  const keyTag = i ? digest(charts[0]) : manifest.check;
+  const name = id + "-" + hash.slice(0, 16) + "-" + keyTag.slice(0, 8) + ".bin";
   const file = resolve(folder, name);
   if (!existsSync(file)) {
     const nonce = randomBytes(12);
-    const cipher = createCipheriv("aes-128-gcm", key, nonce);
+    const cipher = createCipheriv("aes-128-gcm", i ? secondKey : key, nonce);
     cipher.setAAD(Buffer.from(id));
     const output = Buffer.concat([
       nonce,
@@ -47,7 +62,7 @@ for (const [i, id] of ["no-surprises", "forrest-gump"].entries()) {
     ]);
     writeFileSync(file, output);
   }
-  manifest.tracks[id] = { hash, name };
+  manifest.tracks[id] = { hash, name, legacyHash: digest(tracks[i]) };
 }
 writeFileSync(
   resolve(root, "src/songs/collection.json"),

@@ -1,22 +1,21 @@
 import { loadVolume, setAudioMode } from "../core/audioSettings";
-import { sineVoice } from "../core/sine";
+import { pianoSample } from "../core/piano";
+import { countNote } from "./accompaniment";
+import { fetchKey, strike, type Key } from "./grand";
 import { VoiceDetector } from "../core/pitch";
 import type { CapturePacket } from "../core/capture";
 import captureUrl from "../core/capture.worklet.ts?worker&url";
 import type { PitchFrame } from "../core/scoring";
 import { effectiveSync } from "../core/sync";
-import type { SongFile } from "./model";
 import {
   cyclePosition,
   pickup,
   atTime,
-  type ClipEvent,
   type Sequence,
   type Window,
 } from "./sequence";
 import { outcome, type Outcome } from "./progress";
 
-type Clip = { audio: AudioBuffer; trim: number; seconds: number };
 type Callbacks = {
   playing: () => void;
   line: (row: Outcome) => void;
@@ -50,96 +49,29 @@ export function audioOffset(
     : estimate;
   return { output, input: output + sync.inputMs / 1000 };
 }
-async function decode(
-  ctx: AudioContext,
-  file: SongFile,
-  name: string,
-): Promise<Clip> {
-  const sample = file.bank[name];
-  let data: ArrayBuffer;
-  if (sample.mp3) {
-    const decoded = atob(sample.mp3),
-      bytes = new Uint8Array(decoded.length);
-    for (let i = 0; i < decoded.length; i++) bytes[i] = decoded.charCodeAt(i);
-    data = bytes.buffer;
-  } else {
-    const response = await fetch(
-      import.meta.env.BASE_URL + "audio/songs/" + name + ".mp3",
-    );
-    if (!response.ok) throw Error("Missing audio");
-    data = await response.arrayBuffer();
-  }
-  const audio = await ctx.decodeAudioData(data);
-  // Some iPhone decoders include the MP3 encoder delay. Check the first
-  // transient of this exact sample against its measured, gapless position.
-  const seconds = sample.samples / 44100,
-    delta = audio.duration - seconds;
-  let trim = 0;
-  if (delta > 0.009) {
-    const first = audio.getChannelData(0).findIndex((s) => Math.abs(s) > 0.012);
-    const shift = first / audio.sampleRate - sample.first / 44100;
-    trim = shift > 0.009 && shift < 0.058 ? shift : Math.min(delta, 0.02506);
-  }
-  return { audio, trim, seconds };
-}
-function schedule(
-  ctx: AudioContext,
-  output: AudioNode,
-  clip: Clip,
-  event: ClipEvent,
-  start: number,
-  skip: number,
-) {
-  const duration = Math.min(
-    clip.seconds / event.rate,
-    event.length ? event.length + 0.24 : 99,
-  );
-  if (skip >= duration - 0.004) return;
-  const source = ctx.createBufferSource(),
-    env = ctx.createGain(),
-    g = env.gain,
-    vol = event.level;
-  source.buffer = clip.audio;
-  source.playbackRate.value = event.rate;
-  source.connect(env);
-  env.connect(output);
-  if (event.length) {
-    const attack = 0.004,
-      release = Math.min(0.18, event.length * 0.21),
-      tail = Math.max(attack, event.length - 0.048);
-    const from =
-      skip > tail ? vol * Math.exp((-4.3 * (skip - tail)) / release) : vol;
-    g.setValueAtTime(skip > 0 ? from : 0, start);
-    if (skip < attack) g.linearRampToValueAtTime(vol, start + attack - skip);
-    if (skip < tail) g.setValueAtTime(vol, start + tail - skip);
-    g.exponentialRampToValueAtTime(
-      0.00005,
-      start + Math.max(0.006, tail + release - skip),
-    );
-  } else g.value = vol;
-  source.onended = () => {
-    env.disconnect();
-    source.disconnect();
-  };
-  source.start(
-    start,
-    clip.trim + skip * event.rate,
-    (duration - skip) * event.rate,
-  );
-}
-// Asset cache is scoped to the open player. Decode just the current key.
+// Keep only the keys used by the current selection on this screen.
 export class SongAudio {
-  private clips = new Map<string, Clip>();
+  private keys = new Map<string, Key>();
+  private previewBus?: GainNode;
+  private previewMelody = true;
+  // Only an unscored Preview can change the guide mid-phrase.
+  setPreviewMelody(enabled: boolean) {
+    this.previewMelody = enabled;
+    const bus = this.previewBus;
+    if (bus)
+      bus.gain.setTargetAtTime(enabled ? 1 : 0, bus.context.currentTime, 0.009);
+  }
+
   private cancel?: () => void;
   private readTime?: () => number;
   private next = 0;
   private token = 0;
-  constructor(private file: SongFile) {}
   stop() {
     this.token++;
     this.cancel?.();
     this.cancel = undefined;
     this.readTime = undefined;
+    this.previewBus = undefined;
   }
   time() {
     return this.readTime?.() ?? 0;
@@ -221,18 +153,16 @@ export class SongAudio {
         if (!valid()) return;
       }
       message =
-        "Could not load the instruments. Open Pitch Story online once to finish the download.";
-      const keys = new Set(
-        plan.events.flatMap((e) => (e.kind === "sine" ? [] : [e.src])),
-      );
-      for (const name of this.clips.keys())
-        if (!keys.has(name)) this.clips.delete(name);
-      const queue = [...keys].filter((k) => !this.clips.has(k));
+        "Could not load the piano. Open Pitch Story online once to finish the download.";
+      const files = new Set(plan.events.map((e) => pianoSample(e.midi).file));
+      for (const name of this.keys.keys())
+        if (!files.has(name)) this.keys.delete(name);
+      const queue = [...files].filter((k) => !this.keys.has(k));
       const load = async () => {
         while (valid() && queue.length) {
           const k = queue.shift()!;
-          const clip = await decode(ac, this.file, k);
-          if (valid()) this.clips.set(k, clip);
+          const key = await fetchKey(ac, k);
+          if (valid()) this.keys.set(k, key);
         }
       };
       await Promise.all([load(), load(), load()]);
@@ -250,6 +180,19 @@ export class SongAudio {
       limiter.ratio.value = 8;
       limiter.attack.value = 0.001;
       limiter.release.value = 0.082;
+      // Softer upper partials in the left hand and chords keep the
+      // foreground melody distinct, including on a phone speaker.
+      const chords = ac.createBiquadFilter(),
+        melody = ac.createGain();
+      chords.type = "highshelf";
+      chords.frequency.value = 1650;
+      chords.gain.value = -5;
+      chords.connect(bus);
+      melody.connect(bus);
+      if (plan.preview) {
+        this.previewBus = melody;
+        melody.gain.value = this.previewMelody ? 1 : 0;
+      }
       bus.connect(limiter);
       limiter.connect(ac.destination);
       const level = (loadVolume() * 0.93) / 0.85;
@@ -331,6 +274,7 @@ export class SongAudio {
       // Re-enter a joined line after pausing, with the same count a fresh
       // selection would get. Do not send the preceding guide to the speaker.
       const restart = plan.windows[resume.next % plan.windows.length];
+      let guideFrom = 0;
       if (restart && resume.time > 0) {
         const first =
           zero +
@@ -341,21 +285,14 @@ export class SongAudio {
           first - start <= count * plan.beat + 0.06 &&
           !plan.phases.some((p) => p.first === restart.part.begin)
         ) {
+          guideFrom = first;
           for (let q = 1; q <= count; q++) {
-            const click: ClipEvent = {
-              kind: "click",
-              at: 0,
-              src: q === 1 ? "count1" : "count0",
-              level: 1,
-              rate: 1,
-            };
-            schedule(
+            strike(
               ac,
               bus,
-              this.clips.get(click.src)!,
-              click,
+              this.keys,
+              countNote(plan.song, plan.mix.key, 0, q),
               first - q * plan.beat,
-              0,
             );
           }
         }
@@ -382,18 +319,21 @@ export class SongAudio {
             interrupt();
             return;
           }
-          if (event.kind === "sine") {
-            if (at >= start && at + event.length > begin)
-              sineVoice(ac, event.midi, begin, event.length - (begin - at));
-          } else if (at >= start || rejoinReference || event.kind === "music")
-            schedule(
-              ac,
-              bus,
-              this.clips.get(event.src)!,
-              event,
-              begin,
-              begin - at,
-            );
+          if (
+            event.kind === "chord" ||
+            (event.kind === "count" && at >= start) ||
+            (event.kind === "melody" &&
+              at + 1e-6 >= guideFrom &&
+              (at >= start || rejoinReference))
+          ) {
+            const output =
+              event.kind === "chord"
+                ? chords
+                : event.kind === "melody"
+                  ? melody
+                  : bus;
+            strike(ac, output, this.keys, event, begin, begin - at);
+          }
           cursor++;
           if (plan.mix.loop && cursor === plan.events.length) {
             cursor = 0;

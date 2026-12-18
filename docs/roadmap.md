@@ -76,7 +76,7 @@ færdighedsvisningen og scoreformlerne er stadig åbne.
 
 ## Completed
 
-- [x] **I07** [Songs](songs.md) har to indbyggede sange, privat adgang til _Forrest Gump_ og _No Surprises_ direkte i appen, valg af linjer og afsnit, gentagelser, backing, pitchvisning, score og lokal udvikling pr. linje og samlet afsnit.
+- [x] **I07** [Songs](songs.md) har to indbyggede sange, privat adgang til _Forrest Gump_ og _No Surprises_ direkte i appen, valg af linjer og afsnit, gentagelser, klaverakkompagnement med valgfri melodi, pitchvisning, score og lokal udvikling pr. linje og samlet afsnit.
 
 - [x] **F07** Gennemgå progression, spil og fejl. Første bronze kan nu opnås med ét sekund på tonen i ét forsøg. Stien har 30 trin i seks kapitler. Transpose It er arkiveret med bevaret historik. Opvarmning, nedtælling, hjælp ved fejl og grafen On target følger den nye første lektion. Daily practice viser gentagelser og fremgang i hver runde. Historik og eksport har fået større trykfelter.
 - [x] **I11** Tonebanen viser glimt ved træf, en kort markering mellem toner og et målfelt for begyndere. By ear skjuler stemme og træfsignaler. Animationerne respekterer reduceret bevægelse.

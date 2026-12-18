@@ -7,6 +7,7 @@ import {
   type Syllable,
 } from "./model";
 import type { Target } from "../core/exercises";
+import { countNote, pianoCell, type PianoNote } from "./accompaniment";
 
 export const pickup = 0.14;
 export type Note = Syllable & {
@@ -34,16 +35,6 @@ export type Phase = {
   low: number;
   high: number;
 };
-export type ClipEvent = {
-  kind: "music" | "click" | "piano";
-  at: number;
-  src: string;
-  level: number;
-  rate: number;
-  length?: number;
-};
-export type Event =
-  ClipEvent | { kind: "sine"; at: number; midi: number; length: number };
 export type Window = {
   part: Part;
   begin: number;
@@ -57,15 +48,14 @@ export type Sequence = {
   beat: number;
   body: number;
   duration: number;
-  events: Event[];
+  events: PianoNote[];
   phases: Phase[];
   windows: Window[];
 };
 export function sequence(song: Song, mix: Mix, preview = false): Sequence {
   const beat = 60 / song.bpm,
-    shift = song.keys[mix.key].shift,
     transpose = shiftBy(song, mix);
-  const events: Event[] = [],
+  const events: PianoNote[] = [],
     phases: Phase[] = [],
     windows: Window[] = [];
   const groups: { id: number; order: number }[][] = [];
@@ -77,13 +67,7 @@ export function sequence(song: Song, mix: Mix, preview = false): Sequence {
   if (!groups.length) throw Error("Choose a line to play.");
   let t = 0;
   function cell(name: string) {
-    events.push({
-      kind: "music",
-      at: t,
-      src: shift + "-" + (song.prefix ?? "") + name,
-      level: 1,
-      rate: 1,
-    });
+    events.push(...pianoCell(song, mix.key, name, t));
     t += song.cellBeats?.[name] ?? song.bar;
   }
   for (const [gi, g] of groups.entries()) {
@@ -103,8 +87,7 @@ export function sequence(song: Song, mix: Mix, preview = false): Sequence {
           at = t;
         line.cells.forEach(cell);
         const melody = line.events.map((n) => {
-          const pitch = n.m + transpose,
-            base = Math.min(78, Math.max(42, Math.round(pitch / 3) * 3));
+          const pitch = n.m + transpose;
           const note = {
             ...n,
             at: at + n.t,
@@ -113,17 +96,14 @@ export function sequence(song: Song, mix: Mix, preview = false): Sequence {
             order,
           };
           const length = n.d * beat;
-          if (sing && mix.guide && mix.sound === "sine")
-            events.push({ kind: "sine", at: note.at, midi: pitch, length });
-          else if (!sing || mix.guide)
+          if (!sing || mix.guide)
             events.push({
-              kind: "piano",
+              kind: "melody",
               at: note.at,
-              src: "p" + base,
+              midi: pitch,
               level:
-                (sing ? 0.71 : 1) *
+                (sing ? 0.79 : 1) *
                 (length < 0.5 ? 1.035 : length > 1.3 ? 1.05 : 1),
-              rate: 2 ** ((pitch - base) / 12),
               length,
             });
           return note;
@@ -150,19 +130,37 @@ export function sequence(song: Song, mix: Mix, preview = false): Sequence {
       }
       const first = notes[0].at;
       for (let q = 1; q <= Math.min(3, song.bar); q++)
-        events.push({
-          kind: "click",
-          at: first - q,
-          src: q === 1 ? "count1" : "count0",
-          level: sing ? 1.04 : 0.75,
-          rate: 1,
-        });
+        events.push(countNote(song, mix.key, first - q, q));
       phases.push({ start, end: t, first, ...range, sing, parts, notes });
     }
   }
   const body = t * beat;
   if (!mix.loop) cell("final");
   events.sort((a, b) => a.at - b.at);
+  // Let the singer (or the optional melody) carry a shared key. Avoid two
+  // near-simultaneous attacks on the same strings and soften close clashes.
+  // This is independent of the guide switch, so both passes keep the same part.
+  const vocal = phases.flatMap((p) => p.notes);
+  let next = 0;
+  for (const e of events) {
+    if (e.kind !== "chord") continue;
+    while (next < vocal.length && vocal[next].until <= e.at) next++;
+    for (
+      let i = next;
+      i < vocal.length && vocal[i].at < e.at + e.length / beat;
+      i++
+    ) {
+      const n = vocal[i];
+      if (n.pitch === e.midi) {
+        e.level *= Math.abs(n.at - e.at) * beat < 0.08 ? 0.24 : 0.54;
+        break;
+      }
+      if (Math.abs(n.pitch - e.midi) === 1 && e.midi >= 48) {
+        e.level *= 0.42;
+        break;
+      }
+    }
+  }
   return {
     song,
     mix,

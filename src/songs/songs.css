@@ -1084,6 +1084,12 @@ body:has(.song-sheet[open]) {
   gap: 10px;
   letter-spacing: -0.12px;
 }
+.mix-status .song-toggle {
+  flex-shrink: 0;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 610;
+}
 .song-toggle i {
   display: block;
   width: 38px;
