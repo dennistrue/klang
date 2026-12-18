@@ -167,6 +167,45 @@ test("a loop saves each sung line once, keeps a comparable trend offline, and ex
   expect(await attempts(page)).toHaveLength(0);
 });
 
+test("the piano and scoring keep going across a delayed browser timer", async ({
+  page,
+}) => {
+  test.setTimeout(42000);
+  await sampleClockMic(page, { hz: 233.08188 });
+  type DelayedClock = ClockMic & { firstTick?: number };
+  await page.addInitScript(() => {
+    // Let audio and the real microphone worklet run while withholding the
+    // player's first few timer callbacks, as seen on busy WebKit devices.
+    const state = window as unknown as DelayedClock;
+    const timers: Window = window;
+    const native = timers.setInterval.bind(timers);
+    timers.setInterval = (callback, delay, ...args) => {
+      const clock = state.testVoice?.context;
+      if (!clock || typeof callback !== "function")
+        return native(callback, delay, ...args);
+      const start = clock.currentTime;
+      return native(() => {
+        const elapsed = clock.currentTime - start;
+        if (elapsed < 4.5) return;
+        state.firstTick ??= elapsed;
+        callback(...args);
+      }, delay);
+    };
+  });
+  await firstLine(page);
+  await page.getByRole("switch", { name: "Melody guide" }).click();
+  await page.getByRole("button", { name: "Sing & score" }).click();
+  await expect(page.locator(".song-results")).toBeVisible({ timeout: 22000 });
+  expect(
+    await page.evaluate(() => (window as unknown as DelayedClock).firstTick),
+  ).toBeGreaterThanOrEqual(4.5);
+  const rows = await attempts(page);
+  expect(rows).toHaveLength(1);
+  expect(rows[0]).toMatchObject({ line: 0, guide: true, sound: "piano" });
+  expect(await state(page)).toEqual([1, 1]);
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
 test("an interrupted line and a silent mic leave no invented scores", async ({
   page,
 }) => {

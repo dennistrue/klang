@@ -303,11 +303,15 @@ export class SongAudio {
           interrupt();
           return;
         }
-        const horizon = ac.currentTime + 3;
+        const now = ac.currentTime;
+        // WebKit can deliver more than three seconds of audio between
+        // timer callbacks. Queue the piano ahead on the audio clock. The guide,
+        // pause and stop act on the buses/context and remain immediate.
+        const horizon = now + 8;
         if (
           source &&
           (plan.mix.loop || captureCycle === 0) &&
-          zero + captureCycle * plan.body <= horizon
+          zero + captureCycle * plan.body <= now + 3
         )
           connect(captureCycle++);
         while (cursor < plan.events.length) {
@@ -340,12 +344,12 @@ export class SongAudio {
             cycle++;
           }
         }
-        const now = this.time();
-        if (!plan.mix.loop && now >= plan.duration) {
+        const elapsed = this.time();
+        if (!plan.mix.loop && elapsed >= plan.duration) {
           if (this.next >= plan.windows.length) {
             this.stop();
             cb.done();
-          } else if (now > plan.duration + 2) interrupt();
+          } else if (elapsed > plan.duration + 2) interrupt();
         }
       };
       ac.onstatechange = () => {
