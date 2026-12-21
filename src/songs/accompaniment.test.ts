@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { pianoSample } from "../core/piano";
 import { countNote, pianoCell, type PianoNote } from "./accompaniment";
-import { prepareKey, strike } from "./grand";
+import { prepareKey, strike } from "../core/grand";
 import type { Song } from "./model";
 import silent from "./silent-night.json";
 

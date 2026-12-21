@@ -1,8 +1,8 @@
 {
   "title": "Pitch Story — learning redesign",
-  "updated": "2026-12-17",
+  "updated": "2026-12-21",
   "baseline": "cad90503063d210cba63700253ea65f3cb91b1b1",
-  "implementationStatus": "songs-and-section-progress",
+  "implementationStatus": "pyramids-and-interval-variations",
   "tasks": [
     {
       "id": "R01",
@@ -86,6 +86,13 @@
       ],
       "acceptance": "Pitch Detective, Missing Notes, Transpose It, Glide & Land, Hold Your Ground, Harmony Builder and Pitch Memory; 3 levels each; 42 path nodes across 6 chapters; shared daily credit, safe migration and Imagegen art.",
       "evidence": "Seven games × three levels released; 42-node path; 253 unit and 51 browser checks pass; fresh public build, Imagegen art, monitoring entry and offline reload verified."
+    },
+    {
+      "id": "I14",
+      "status": "done",
+      "title": "Tilføj pyramider med faste og skiftende intervaller",
+      "specification": "pyramids.md",
+      "evidence": "src/pyramids and tests/pyramids.spec.ts cover the two original runs, pitch range adaptation, fixed and changing intervals, unscored previews, timing, note scores, replay and local history."
     },
     {
       "id": "I07",

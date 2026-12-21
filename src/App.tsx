@@ -1,7 +1,12 @@
 import { setSurface } from "./core/surface";
 import { RangeSuggestion } from "./components/RangeSuggestion";
 import { lazy, Suspense, useEffect, useState } from "react";
-import { SlidersHorizontal, ArrowLeft, Songbook } from "./components/Icons";
+import {
+  SlidersHorizontal,
+  ArrowLeft,
+  Songbook,
+  PyramidSteps,
+} from "./components/Icons";
 import { EXERCISES, noteName, exerciseFitsRange } from "./core/exercises";
 import type { VoiceRange } from "./core/exercises";
 import { type Attempt, loadHistory, loadRange } from "./core/storage";
@@ -41,6 +46,7 @@ import "./styles.css";
 import "./journey.css";
 import "./story.css";
 const Songs = lazy(() => import("./songs/Songs"));
+const Pyramids = lazy(() => import("./pyramids/Pyramids"));
 const readRoute = () => {
   const hash = window.location.hash.slice(1) || "sti";
   // A link via the path also offers Update app in older installations.
@@ -168,6 +174,18 @@ export default function App() {
         </p>
         <a href="#sti">Back to the path</a>
       </main>
+    );
+  if (section === "pyramids")
+    return (
+      <Suspense
+        fallback={
+          <main className="app-main" role="status">
+            Opening pyramids…
+          </main>
+        }
+      >
+        <Pyramids key={`${range.low}-${range.high}`} range={range} page={id} />
+      </Suspense>
     );
   if (section === "songs")
     return (
@@ -299,11 +317,24 @@ export default function App() {
               onStart={(s) => navigate(`pas/path/${s.id}`)}
               onDaily={() => navigate("practice")}
             />
-            <DailyPracticeCard
-              plan={plan!}
-              history={stored.attempts}
-              onOpen={() => navigate("practice")}
-            />
+            <div className="practice-shortcuts">
+              <DailyPracticeCard
+                plan={plan!}
+                history={stored.attempts}
+                onOpen={() => navigate("practice")}
+              />
+              <a
+                className="pyramids-link"
+                href="#pyramids"
+                aria-label="Pyramids"
+              >
+                <PyramidSteps size={25} />
+                <span>
+                  <strong>Pyramids</strong>
+                  <small>Sing up &amp; down</small>
+                </span>
+              </a>
+            </div>
             <RangeSuggestion
               key={`${range.low}-${range.high}-${route}`}
               history={stored.attempts}

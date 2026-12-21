@@ -2,13 +2,8 @@ import type { Song, SongId } from "./model";
 
 // Onsets share the chart's beat grid. Lengths are seconds at the Web Audio
 // boundary, so releases, count-ins and melody can use the same piano player.
-export type PianoNote = {
-  kind: "chord" | "melody" | "count";
-  at: number;
-  midi: number;
-  length: number;
-  level: number;
-};
+import type { PianoNote } from "../core/grand";
+export type { PianoNote } from "../core/grand";
 
 const tonic: Record<SongId, number> = {
   "forrest-gump": 69,

@@ -6,6 +6,12 @@ Pitch Story er en PWA med engelsk brugerflade til intonationstræning i sang. De
 
 **Første lektion** åbnes med **Start first lesson**. Lyt til én tone, følg nedtællingen og syng “ah”, når blokken når linjen. Ét sekund på måltonen i ét af fem forsøg giver bronze og åbner kapitel 2. Med **Warm up first** kan man først øve de samme toner uden point i hovedtelefoner. Ved problemer med tonelejet åbner **Find your range** en guidet registertest.
 
+## [Pyramids](https://dennistrue.github.io/klang/#pyramids)
+
+Vælg **Pyramids** ved siden af **Daily practice**. Syng *i* på slag 1–2–3 og slip på 4. Syng toppen to gange med en pause imellem. **Major scale** med **2** eller **12** giver de to originale forløb, tilpasset dit register. Prøv også faste intervaller eller **Mixed intervals** med nye spring i hver pyramide. **Key & sound** styrer første tone, afstanden mellem pyramiderne og valget af klaver, sinustone eller korte stiktoner i pauserne.
+
+**Preview** virker uden mikrofon. **Sing & score** giver særskilt score for hver tone og pyramide. I **Progress** kan du følge din udvikling eller øve en bestemt pyramide igen. [Se tonefølger, lyd og bedømmelse](docs/pyramids.md).
+
 ## [Songs](https://dennistrue.github.io/klang/#songs)
 
 Fra forsiden kan du vælge **Songs** og synge hele afsnit eller udvalgte linjer. _Auld Lang Syne_ og _Silent Night_ følger med. Et privat link åbner _Forrest Gump_ og _No Surprises_ i appen. Du kan også indsætte linket eller koden under **Unlock songs**. En tidligere installeret kopi af _No Surprises_ giver automatisk adgang til _Forrest Gump_, når du åbner **Songs** med internetforbindelse. Begge kan derefter øves offline.
@@ -61,6 +67,7 @@ React + TypeScript + Vite. Web Audio afspiller klavertoner eller en valgt sinust
 - `src/hooks/useMonitoring.tsx`, `src/components/MonitoringControls.tsx`: sessionsbaseret medhør med hovedtelefonbekræftelse og lydstyrke.
 - `src/core/pitchGoal.ts`, `feedback.ts`, `evidence.ts`: tid på tonen, retning, feedback og sammenlignelige målinger pr. tone.
 - `src/core/scoring.ts`: ren, versioneret scoring uden UI-afhængigheder.
+- `src/pyramids/` rummer intervalmønstre, toneartsskift, lydguide, visning og separat historik for pyramider. `src/core/grand.ts` afspiller det samme klaver i Pyramids og Songs.
 - `src/songs/` rummer sangkatalog, nodeplan, lyd, sangskærm, linjevalg, resultater og afsnitshistorik.
 - `src/core/storage.ts`: versioneret localStorage, validering og JSON-eksport.
 - `src/core/games.ts`, `GameStage.tsx`, `games.css`: tre aktive spil med tre niveauer hver og historiske målinger for fire tidligere spil.

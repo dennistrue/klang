@@ -46,6 +46,17 @@ export const ArrowDownRight = symbol(
   <path d="m6 6 16 16M10 22h12V10" />,
 );
 export const ChevronRight = symbol("next", <path d="m11 7 7 7-7 7" />);
+export const PyramidSteps = symbol(
+  "pyramids",
+  <>
+    <path d="M2 21h3.5M7 16h3.5M12 11h4m1.5 5H21m1.5 5H26" strokeWidth="3.1" />
+    <path
+      d="m15 1 .8 2.4L18 4.5l-2.2 1L15 8l-1-2.5-2.1-1L14 3.4Z"
+      stroke="none"
+      fill="currentColor"
+    />
+  </>,
+);
 export const ChevronDown = symbol("expand", <path d="m7 11 7 7 7-7" />);
 export const X = symbol("close", <path d="m8 8 12 12M20 8 8 20" />);
 export const Check = symbol(

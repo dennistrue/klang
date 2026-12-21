@@ -16,6 +16,10 @@ export function PitchLane({
   rhythmOnly = false,
   starter = false,
   phase,
+  formatNote = noteName,
+  cueLabel,
+  laneHeight,
+  scale,
 }: {
   targets: Target[];
   frames: PitchFrame[];
@@ -25,12 +29,17 @@ export function PitchLane({
   rhythmOnly?: boolean;
   starter?: boolean;
   phase?: SessionPosition["phase"];
+  formatNote?: typeof noteName;
+  cueLabel?: string;
+  laneHeight?: number;
+  scale?: number[];
 }) {
   if (rhythmOnly) frames = [];
   const clip = useId();
-  const height = tall ? 500 : 315;
-  const low = Math.min(...targets.map((t) => t.midi)) - 2,
-    high = Math.max(...targets.map((t) => t.midi)) + 2;
+  const height = laneHeight ?? (tall ? 500 : 315);
+  const pitches = targets.map((t) => t.midi);
+  const low = Math.min(...pitches, ...(scale ?? [])) - 2,
+    high = Math.max(...pitches, ...(scale ?? [])) + 2;
   const hitX = 105 + Math.min(100, inputDelayMs * 0.092),
     speed = 92,
     x = (t: number) => hitX + (t - time) * speed;
@@ -106,7 +115,9 @@ export function PitchLane({
         )}
         {!rhythmOnly &&
           rows
-            .filter((_, i) => rows.length <= 12 || i % 2 === 0)
+            .filter((n, i) =>
+              scale ? scale.includes(n) : rows.length <= 12 || i % 2 === 0,
+            )
             .map((n) => (
               <g key={n}>
                 <line
@@ -122,7 +133,7 @@ export function PitchLane({
                   textAnchor="end"
                   className="axis-label"
                 >
-                  {noteName(n)}
+                  {formatNote(n)}
                 </text>
               </g>
             ))}
@@ -153,7 +164,7 @@ export function PitchLane({
                   x={Math.max(hitX + 15, x(t.start) + 12)}
                   y={y(t.midi) + 4}
                 >
-                  {noteName(t.midi)}
+                  {formatNote(t.midi)}
                 </text>
               )}
             </g>
@@ -205,13 +216,14 @@ export function PitchLane({
           <circle cx={markerX} cy={markerY} r="7" className="voice-dot" />
         )}
         <text x={hitX} y={height - 5} textAnchor="middle" className="hit-label">
-          {phase === "reference" || phase === "ready"
-            ? "LISTEN"
-            : time < 0
-              ? "READY"
-              : singing
-                ? "SING"
-                : "NOW"}
+          {cueLabel ??
+            (phase === "reference" || phase === "ready"
+              ? "LISTEN"
+              : time < 0
+                ? "READY"
+                : singing
+                  ? "SING"
+                  : "NOW")}
         </text>
       </svg>
       <div className="lane-legend">

@@ -1,5 +1,11 @@
-import { pianoSample } from "../core/piano";
-import type { PianoNote } from "./accompaniment";
+import { pianoSample } from "./piano";
+export type PianoNote = {
+  kind: "chord" | "melody" | "count";
+  at: number;
+  midi: number;
+  length: number;
+  level: number;
+};
 
 // Use the same sampled grand as lessons. Several of the close stereo mics
 // partly cancel in mono. Align their polarity and keep a little stereo width.

@@ -1689,3 +1689,73 @@
     gap: 1px;
   }
 }
+
+/* The two practice shortcuts keep the first stop visible on the path. */
+.practice-shortcuts {
+  width: min(100%, 560px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px auto 14px;
+}
+.practice-shortcuts .daily-practice-card,
+.pyramids-link {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  min-height: 76px;
+  gap: 11px;
+  width: 100%;
+  margin: 0;
+  border: 1px solid #e7d5c6;
+  background: var(--surface);
+  color: #482d43;
+  border-radius: 18px;
+  padding: 12px clamp(10px, 3vw, 18px);
+}
+.pyramids-link > svg {
+  color: #35695d;
+}
+.pyramids-link {
+  background: #f1f5e9;
+  border-color: #d6e0cf;
+}
+.practice-shortcuts .daily-practice-card > svg {
+  flex: 0 0 23px;
+}
+.practice-shortcuts strong,
+.practice-shortcuts small {
+  display: block;
+  line-height: 1.35;
+}
+.practice-shortcuts strong {
+  font-size: clamp(14px, 3.8vw, 16px);
+  letter-spacing: -0.3px;
+  margin-bottom: 2px;
+}
+.practice-shortcuts small {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+@media (max-width: 405px) {
+  .practice-shortcuts {
+    gap: 8px;
+  }
+  .practice-shortcuts .daily-practice-card,
+  .pyramids-link {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+  .practice-shortcuts svg {
+    width: 22px;
+  }
+}
+@media (max-width: 364px) {
+  .practice-shortcuts .daily-practice-card,
+  .pyramids-link {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding-block: 10px;
+  }
+}

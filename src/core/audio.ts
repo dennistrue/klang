@@ -27,6 +27,7 @@ export class AudioEngine {
   private source?: MediaStreamAudioSourceNode;
   private capture?: AudioWorkletNode;
   private capturing = false;
+  private scheduledTrack = false;
   private loadedContext?: AudioContext;
   private timer?: ReturnType<typeof setInterval>;
   private voices: PianoVoice[] = [];
@@ -71,9 +72,10 @@ export class AudioEngine {
     this.onMicrophoneChange?.(null);
     this.source = undefined;
     this.capture = undefined;
-    if (this.capturing) {
+    if (this.capturing || this.scheduledTrack) {
       this.capturing = false;
-      // A fresh playback context prevents retaining iOS's microphone route/gain.
+      this.scheduledTrack = false;
+      // This also cancels all future notes in a pre-scheduled preview.
       void this.context?.close().catch(() => {});
       this.context = undefined;
     }
@@ -599,6 +601,116 @@ export class AudioEngine {
           lastCount = remaining;
           countdown(remaining);
         }
+      }, 25);
+    } catch (error) {
+      if (generation !== this.generation) return;
+      this.stop();
+      throw error;
+    }
+  }
+  /** One continuous, metered performance with intentional gaps. The same
+   * score and clock drive the piano, moving lane and isolated note windows. */
+  async perform(
+    music: { targets: Target[]; duration: number },
+    prepare: (ctx: AudioContext) => Promise<(start: number) => void>,
+    callbacks: {
+      position: (time: number) => void;
+      frame: (frame: PitchFrame) => void;
+      result: (
+        index: number,
+        frames: PitchFrame[],
+        pcm: Float32Array[],
+        rate: number,
+      ) => void;
+      done: () => void;
+      fail: (message: string) => void;
+    },
+    options: { preview: boolean; sync: AudioSync; monitorLevel: number },
+  ) {
+    this.stop();
+    this.scheduledTrack = true;
+    const generation = this.generation;
+    const { preview, sync } = options;
+    try {
+      const ctx = preview
+        ? await this.unlock()
+        : await this.openInput(generation, callbacks.fail);
+      if (!ctx || generation !== this.generation) return;
+      if (preview) this.watchDevices(generation, callbacks.fail);
+      const schedule = await prepare(ctx);
+      if (generation !== this.generation) return;
+      if (ctx.state !== "running") await ctx.resume();
+      if (generation !== this.generation) return;
+      const delay = sync.enabled
+        ? (preview ? sync.playbackMs : sync.captureOutputMs) / 1000
+        : Math.min(0.65, (ctx.baseLatency || 0) + (ctx.outputLatency || 0));
+      const start = ctx.currentTime + 0.3;
+      const heard = start + delay;
+      const healthy = () =>
+        ctx.state === "running" &&
+        !this.stream
+          ?.getAudioTracks()
+          .some((t) => t.readyState === "ended" || t.muted);
+      const interrupt = () => {
+        this.stop();
+        callbacks.fail(
+          "Audio was interrupted. Check your sound and resume when ready.",
+        );
+      };
+      let completed = 0;
+      if (!preview) {
+        this.setMonitoring(options.monitorLevel);
+        const windows = music.targets.map((t) => ({
+          startFrame: Math.ceil(
+            (heard + t.start + (sync.enabled ? sync.inputMs / 1000 : 0)) *
+              ctx.sampleRate,
+          ),
+          duration: t.duration,
+        }));
+        let frames: PitchFrame[] = [],
+          pcm: Float32Array[] = [];
+        this.connectCapture(
+          ctx,
+          0,
+          1,
+          (packet) => {
+            if (!healthy()) {
+              interrupt();
+              return;
+            }
+            const index = packet.window!;
+            const hz = this.detector.detect(packet.samples, ctx.sampleRate);
+            frames.push({ time: packet.time, hz });
+            pcm.push(packet.pcm);
+            callbacks.frame({
+              time: music.targets[index].start + packet.time,
+              hz,
+            });
+            if (packet.done) {
+              completed++;
+              callbacks.result(index, frames, pcm, ctx.sampleRate);
+              frames = [];
+              pcm = [];
+            }
+          },
+          callbacks.fail,
+          windows,
+        );
+      }
+      schedule(start);
+      callbacks.position(ctx.currentTime - heard);
+      this.timer = setInterval(() => {
+        if (!healthy()) {
+          interrupt();
+          return;
+        }
+        const time = ctx.currentTime - heard;
+        callbacks.position(Math.min(time, music.duration));
+        if (time < music.duration) return;
+        if (preview || completed === music.targets.length) {
+          this.stop();
+          callbacks.done();
+        } else if (time > music.duration + 2) interrupt();
       }, 25);
     } catch (error) {
       if (generation !== this.generation) return;

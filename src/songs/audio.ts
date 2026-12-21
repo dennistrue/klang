@@ -1,7 +1,7 @@
 import { loadVolume, setAudioMode } from "../core/audioSettings";
 import { pianoSample } from "../core/piano";
 import { countNote } from "./accompaniment";
-import { fetchKey, strike, type Key } from "./grand";
+import { fetchKey, strike, type Key } from "../core/grand";
 import { VoiceDetector } from "../core/pitch";
 import type { CapturePacket } from "../core/capture";
 import captureUrl from "../core/capture.worklet.ts?worker&url";

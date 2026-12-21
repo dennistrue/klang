@@ -27,6 +27,7 @@ export type Attempt = {
   evidence?: Evidence;
 };
 const HISTORY_KEY = "klang.history.v1";
+export const PYRAMID_HISTORY = "pitch-story.pyramids.v1";
 export function loadHistory(): { attempts: Attempt[]; warning: string } {
   try {
     const raw = localStorage.getItem(HISTORY_KEY);
@@ -140,10 +141,12 @@ export function saveRange(range: VoiceRange) {
 export function clearHistory() {
   localStorage.removeItem(HISTORY_KEY);
   localStorage.removeItem(SONG_HISTORY);
+  localStorage.removeItem(PYRAMID_HISTORY);
 }
 export function exportHistory() {
   const practice = localStorage.getItem(HISTORY_KEY) ?? "[]";
   const songs = localStorage.getItem(SONG_HISTORY);
+  const pyramids = localStorage.getItem(PYRAMID_HISTORY);
   // Preserve the original array format for users with lesson history only.
   // Recovery exports retain even unreadable records, without touching storage.
   const read = (raw: string) => {
@@ -154,12 +157,13 @@ export function exportHistory() {
     }
   };
   const exportData =
-    songs === null
+    songs === null && pyramids === null
       ? practice
       : JSON.stringify({
           format: "pitch-story-history-v2",
           lessons: read(practice),
-          songs: read(songs),
+          songs: read(songs ?? "[]"),
+          ...(pyramids === null ? {} : { pyramids: read(pyramids) }),
         });
   const blob = new Blob([exportData], {
     type: "application/json",

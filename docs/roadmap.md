@@ -1,6 +1,6 @@
 # Pitch Story — task board
 
-Updated 17 December 2026. **25 complete · 6 planned.**
+Updated 21 December 2026. **26 complete · 6 planned.**
 
 [30 mobilskærme i PDF](review/pitch-story-start-og-spil.pdf) · [Spilgennemgang, første lektion og krav til medaljer](playability-review.md). Ældre beskrivelser af spil, der er arkiveret, dokumenterer den tidligere udgave.
 
@@ -75,6 +75,8 @@ målinger og hvilke historiske begrænsninger der fortsat gælder. Selve
 færdighedsvisningen og scoreformlerne er stadig åbne.
 
 ## Completed
+
+- [x] **I14** [Pyramids](pyramids.md) med de to oprindelige forløb, faste og skiftende intervaller, tilpasning til stemmeregisteret, støtte, score pr. tone og lokal historik.
 
 - [x] **I07** [Songs](songs.md) har to indbyggede sange, privat adgang til _Forrest Gump_ og _No Surprises_ direkte i appen, valg af linjer og afsnit, gentagelser, klaverakkompagnement med valgfri melodi, pitchvisning, score og lokal udvikling pr. linje og samlet afsnit.
 

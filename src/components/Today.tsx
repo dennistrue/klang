@@ -169,13 +169,12 @@ export function DailyPracticeCard({
         <strong>Daily practice</strong>
         <small>
           {finished
-            ? "A new mix, whenever you’re ready."
+            ? "Try a new mix"
             : completed.size
-              ? "Continue your saved session."
-              : "Choose a mix of 5–20 minutes."}
+              ? "Continue session"
+              : "5–20 min mix"}
         </small>
       </span>
-      <ArrowRight size={20} />
     </button>
   );
 }
